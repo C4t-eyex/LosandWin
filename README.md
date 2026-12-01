@@ -1,11 +1,63 @@
 # LosandWin
 
-Registro de gastos desde el celular Android, con envío al PC.
+<img src="docs/brand/losandwin-logo-512.png" alt="Logo de LosandWin" width="96" align="right">
 
-Base: fork de [PennyWise](https://github.com/sarim2000/pennywiseai-tracker) (AGPL-3.0).
-Por eso este repositorio también es AGPL-3.0 y debe seguir siendo **privado** mientras no se publique.
+**LosandWin** es una variante personal de **[PennyWise](https://github.com/sarim2000/pennywiseai-tracker)**,
+el registro de gastos para Android que lee los SMS del banco dentro del celular, sin enviar
+tus datos a ningún servidor.
 
-- Diseño: `docs/specs/2026-11-30-losandwin-design.md`
-- Los datos financieros reales NUNCA entran al repo (ver `.gitignore`).
-- README original de PennyWise: `docs/README-PennyWise.md`
-- Remoto `upstream`: PennyWise, para traer sus actualizaciones (`git fetch upstream && git merge upstream/main`).
+> **Esta app no es mía de origen.** Todo el trabajo de fondo —la lectura de SMS de más de
+> 170 bancos, la interfaz, la IA en el dispositivo, las copias de seguridad, los widgets—
+> es de **[Sarim Ahmed (sarim2000)](https://github.com/sarim2000)** y de quienes contribuyen a
+> PennyWise. LosandWin solo agrega lo que necesitaba para usarla en Colombia.
+> Si te sirve, **usa y apoya la app original**: [github.com/sarim2000/pennywiseai-tracker](https://github.com/sarim2000/pennywiseai-tracker).
+
+## Por qué existe esta variante
+
+Quería llevar mis gastos en Colombia desde el celular y tener los movimientos también en
+una hoja de cálculo del PC. PennyWise ya hacía casi todo, así que la uso como base y le
+agrego lo que faltaba para ese uso personal:
+
+| Qué agrega | Detalle |
+|---|---|
+| Bancos colombianos | Lector de SMS de **Bancolombia** actualizado (remitente 85784, montos en `COP45.900,00` y `$55,000.00`, tarjeta de crédito, compras en USD) y lectores nuevos para **Nequi** y **Ualá**. |
+| Español completo | Los ~1.070 textos que faltaban, en español neutro con términos de Colombia (cupo, extracto, CDT). |
+| Enviar al PC | En *Ajustes → Gestión de datos → Enviar al PC*: guarda todos los movimientos en un JSON dentro de una carpeta que tú eliges (por ejemplo, Google Drive), una vez al día o con el botón *Enviar ahora*. No incluye el texto de los SMS. |
+| Nombre e icono | Se llama LosandWin y tiene icono propio (una línea que baja y sube formando una W). |
+| Sin avisos de propina | En la variante F-Droid, que ya trae todas las funciones Pro desbloqueadas como en el original, se quitaron los avisos de "apoya el desarrollo". El apoyo al autor sigue estando aquí arriba. |
+
+Todo lo demás es PennyWise tal cual. El README original está en
+[`docs/README-PennyWise.md`](docs/README-PennyWise.md).
+
+## Compilar
+
+Necesitas un JDK 21 (el script lo busca solo).
+
+```bash
+./init.sh parser                    # pruebas de los lectores de SMS
+./gradlew :app:assembleFdroidDebug  # APK con todo desbloqueado
+```
+
+El APK queda en `app/build/outputs/apk/fdroid/debug/`.
+
+## Traer cambios del original
+
+```bash
+git remote add upstream https://github.com/sarim2000/pennywiseai-tracker.git
+git fetch upstream && git merge upstream/main
+```
+
+## Privacidad
+
+- La app procesa los SMS **solo en el celular**, igual que PennyWise.
+- Este repositorio no contiene datos financieros reales. Los ejemplos de SMS de las pruebas
+  son sintéticos.
+
+## Licencia y créditos
+
+- Código original: **PennyWise** © Sarim Ahmed y contribuidores, bajo
+  [GNU AGPL-3.0](LICENSE).
+- LosandWin es una obra derivada y se publica bajo la misma licencia AGPL-3.0, con su
+  código fuente completo en este repositorio.
+- "PennyWise" es el nombre del proyecto original. LosandWin no es una versión oficial ni
+  está respaldada por su autor.
