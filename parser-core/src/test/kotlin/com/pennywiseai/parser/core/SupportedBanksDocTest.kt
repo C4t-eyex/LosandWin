@@ -174,6 +174,9 @@ class SupportedBanksDocTest {
         return readme.substring(startIdx, endIdx + endMarker.length)
     }
 
+    /** True si el README tiene el bloque generado de bancos (el de PennyWise lo tenía). */
+    private fun hasReadmeMarkers(readme: String) = readme.contains("<!-- SUPPORTED_BANKS:START")
+
     private val summaryStart = "<!-- BANKS_SUMMARY -->"
     private val summaryEnd = "<!-- /BANKS_SUMMARY -->"
 
@@ -224,8 +227,12 @@ class SupportedBanksDocTest {
             jsonFile.writeText(json)
             webJsonFile.parentFile.mkdirs()
             webJsonFile.writeText(json)
-            val updated = replaceSummary(replaceMarkers(readmeFile.readText(), block), summary)
-            readmeFile.writeText(updated)
+            // LosandWin: el README propio no lleva el catálogo de bancos; solo se
+            // regenera si tiene los marcadores.
+            if (hasReadmeMarkers(readmeFile.readText())) {
+                val updated = replaceSummary(replaceMarkers(readmeFile.readText(), block), summary)
+                readmeFile.writeText(updated)
+            }
             if (listingFile.exists()) {
                 listingFile.writeText(listingFile.readText().replace(listingClaim, claim))
             }
@@ -250,6 +257,8 @@ class SupportedBanksDocTest {
                 "run scripts/update-supported-banks.sh"
         )
         val readme = readmeFile.readText()
+        // LosandWin: sin marcadores en el README no hay bloque que comprobar.
+        if (!hasReadmeMarkers(readme)) return
         assertEquals(
             block,
             extractBlock(readme),
