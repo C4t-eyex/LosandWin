@@ -1,6 +1,6 @@
-# GastosApp — diseño (BORRADOR, pendiente de aprobación)
+# LosandWin — diseño (antes GastosApp)
 
-Fecha: 2026-11-30. Estado: borrador para que Marcos lo apruebe antes de escribir código.
+Fecha: 2026-11-30. Estado: aprobado por Marcos el 2026-11-30 para empezar el desarrollo.
 
 ## Intención
 Hoy los gastos se recogen a mano y Claude tiene que preguntar cada vez qué se gastó.
@@ -53,10 +53,10 @@ para `Cuentas-2026.xlsx` y `PLAN-TARJETAS.md`.
 - Licencia AGPL-3.0 heredada: repo privado; si algún día se publica, publicar el código.
 - Sin datos financieros reales en el repo; los ejemplos de prueba van anonimizados.
 
-## Pendiente de decidir (Marcos)
-- Carpeta del puente: OneDrive o Google Drive. Ojo: la bitácora tiene una regla previa
-  (“finanzas solo por Drive, nunca por OneDrive”) y hoy se pidió moverlas a OneDrive.
-- Repo remoto: crear el privado en GitHub desde el portátil.
+## Decisiones tomadas (2026-11-30)
+- Carpeta del puente: OneDrive. Las finanzas ya viven en `%OneDrive%\Finanzas` y
+  reemplazan la regla vieja “solo por Drive”.
+- Repo remoto: privado en GitHub, `C4t-eyex/LosandWin`.
 
 ## A cargo del constructor
 - Detalles de parsers, formato exacto del archivo de exportación, categorías iniciales
