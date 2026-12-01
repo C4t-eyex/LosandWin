@@ -75,6 +75,8 @@ import com.pennywiseai.tracker.ui.components.cards.GroupedRow
 import com.pennywiseai.tracker.ui.components.cards.IconTile
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.RowLabels
+import com.pennywiseai.tracker.ui.components.mascot.MascotPet
+import com.pennywiseai.tracker.ui.components.mascot.MascotSkin
 import com.pennywiseai.tracker.ui.effects.overScrollVertical
 import com.pennywiseai.tracker.ui.theme.Dimensions
 import com.pennywiseai.tracker.ui.theme.Spacing
@@ -101,6 +103,7 @@ fun SettingsScreen(
     val hub by hubViewModel.state.collectAsStateWithLifecycle()
     var showUpgradeSheet by remember { mutableStateOf(false) }
     var showSupportDialog by remember { mutableStateOf(false) }
+    var showPetDialog by remember { mutableStateOf(false) }
     // Search takes over the bar and the page; Back closes it before it leaves Settings.
     var searching by rememberSaveable { mutableStateOf(false) }
     // Saved so rotation requests focus again when the field was focused. Set when search
@@ -282,6 +285,15 @@ fun SettingsScreen(
                         }
                     ),
                 )
+                // LosandWin: elegir el animal de la mascota (botón de la IA y demás).
+                HubRow(
+                    icon = Icons.Default.Pets,
+                    title = "Mascota",
+                    subtitle = "El animal del botón de la IA",
+                    onClick = { showPetDialog = true },
+                    position = ListItemPosition.Middle,
+                    trailingText = MascotSkin.pet.emoji + " " + MascotSkin.pet.label,
+                )
                 HubRow(
                     icon = Icons.Default.Language,
                     title = stringResource(R.string.settings_formats_title),
@@ -367,6 +379,34 @@ fun SettingsScreen(
 
     if (showSupportDialog) {
         SupportDevelopmentDialog(onDismiss = { showSupportDialog = false })
+    }
+
+    if (showPetDialog) {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        AlertDialog(
+            onDismissRequest = { showPetDialog = false },
+            title = { Text("Mascota") },
+            text = {
+                Column {
+                    MascotPet.entries.forEach { pet ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    MascotSkin.select(context, pet)
+                                    showPetDialog = false
+                                }
+                                .padding(vertical = Spacing.sm),
+                        ) {
+                            RadioButton(selected = MascotSkin.pet == pet, onClick = null)
+                            Text(pet.emoji + "  " + pet.label, modifier = Modifier.padding(start = Spacing.sm))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showPetDialog = false }) { Text("Cerrar") } },
+        )
     }
 }
 

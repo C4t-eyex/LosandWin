@@ -72,13 +72,10 @@ internal fun MascotShape.geometry(value: Float = 0f): MascotGeometry = when (thi
         // A solid round face with soft-tipped ears. Its eye rings and diamond beak are cut
         // out of it, and so are the pill eyes inside the rings (Mascot.kt).
         // ic_notification.xml is the same drawing.
-        // LosandWin: el búho es ahora un gato. Sin anillos: solo la nariz, la boca y los
-        // bigotes se recortan de la cara (owlBeak); los ojos de píldora siguen igual.
-        body = Path.combine(
-            PathOperation.Difference,
-            union(svgPath(OWL_FACE), stroked(svgPath(OWL_FACE), OwlEye.LINE)),
-            owlBeak(),
-        ),
+        // LosandWin: el búho es ahora el animal elegido en Ajustes (MascotPet.kt). Sin
+        // anillos: solo nariz, boca y demás rasgos se recortan de la cara (owlBeak); los
+        // ojos de píldora siguen igual.
+        body = Path.combine(PathOperation.Difference, petFace(), owlBeak()),
         eyes = EyeSpec(x = 50f, y = OwlEye.Y, spacing = OwlEye.RIGHT_X - OwlEye.LEFT_X, scale = 1.1f),
         pivot = STANDING,
     )
@@ -264,24 +261,81 @@ private fun union(vararg parts: Path): Path = parts.reduce { a, b -> Path.combin
 
 private fun svgPath(d: String): Path = PathParser().parsePathString(d).toPath()
 
-// LosandWin: cara de gato, cabeza redonda con orejas en punta.
+// LosandWin: las caras de cada animal (caja 0..100, de pie en y=88, ojos en y=54).
 private const val OWL_FACE =
     "M50 30 C58 30 64 31 69 33 L80 13 Q83 9 84 15 L86 38 C88 43 89 48 89 55 C89 75 72 89 50 89 " +
         "C28 89 11 75 11 55 C11 48 12 43 14 38 L16 15 Q17 9 20 13 L31 33 C36 31 42 30 50 30 Z"
-// Nariz de gato (triángulo invertido).
 private const val OWL_BEAK = "M46 64 L54 64 L50 69 Z"
-// Boca en "w" bajo la nariz y tres bigotes a cada lado.
 private const val CAT_MOUTH = "M50 69 Q47 74 43 71 M50 69 Q53 74 57 71"
 private const val CAT_WHISKERS =
     "M19 63 L35 66 M18 70 L35 70 M20 77 L35 74 M81 63 L65 66 M82 70 L65 70 M80 77 L65 74"
 
-/** The owl's beak as cut out of its face: the diamond with its rounded edge. */
-internal fun owlBeak(): Path = union(
-    svgPath(OWL_BEAK),
-    stroked(svgPath(OWL_BEAK), OwlEye.BEAK_LINE),
-    stroked(svgPath(CAT_MOUTH), 2.5f),
-    stroked(svgPath(CAT_WHISKERS), 2.5f),
-)
+// Lobo: orejas altas y en punta, cara que baja en un hocico con barbilla.
+private const val WOLF_FACE =
+    "M50 34 C56 34 61 35 66 37 L78 8 Q81 4 83 10 L84 40 C88 46 89 52 88 58 C86 70 74 78 62 84 " +
+        "L54 90 Q50 93 46 90 L38 84 C26 78 14 70 12 58 C11 52 12 46 16 40 L17 10 Q19 4 22 8 L34 37 " +
+        "C39 35 44 34 50 34 Z"
+private const val WOLF_NOSE = "M45 70 L55 70 L50 76 Z"
+private const val WOLF_LINES = "M50 76 L50 80 M50 80 Q46 84 42 81 M50 80 Q54 84 58 81 M23 15 L29 33 M77 15 L71 33"
+
+// Hámster: cara ancha y redonda con orejitas redondas y cachetes.
+private const val HAMSTER_FACE =
+    "M50 26 C71 26 91 39 91 59 C91 77 73 89 50 89 C27 89 9 77 9 59 C9 39 29 26 50 26 Z"
+private const val HAMSTER_NOSE = "M47 66 L53 66 L50 69 Z"
+private const val HAMSTER_LINES = "M50 69 L50 72 M50 72 Q47 75 45 73 M50 72 Q53 75 55 73"
+
+// Perro salchicha: cabeza alargada con hocico y orejas largas caídas a los lados.
+private const val DACHS_HEAD =
+    "M50 22 C66 22 76 32 77 48 C78 60 72 70 64 76 L60 86 Q50 92 40 86 L36 76 C28 70 22 60 23 48 " +
+        "C24 32 34 22 50 22 Z"
+private const val DACHS_EARS =
+    "M27 30 C15 32 7 50 9 68 C10 77 18 79 22 72 C26 61 29 46 30 34 Z " +
+        "M73 30 C85 32 93 50 91 68 C90 77 82 79 78 72 C74 61 71 46 70 34 Z"
+private const val DACHS_NOSE = "M44 75 Q50 70 56 75 Q50 81 44 75 Z"
+private const val DACHS_LINES = "M50 80 L50 84 M29 34 C28 47 26 61 22 72 M71 34 C72 47 74 61 78 72"
+
+/** La cara del animal elegido, con el borde redondeado. */
+internal fun petFace(): Path {
+    val face = when (MascotSkin.pet) {
+        MascotPet.Cat -> svgPath(OWL_FACE)
+        MascotPet.Wolf -> svgPath(WOLF_FACE)
+        MascotPet.Hamster -> union(
+            svgPath(HAMSTER_FACE),
+            Path().apply { addOval(circle(27f, 30f, 10f)) },
+            Path().apply { addOval(circle(73f, 30f, 10f)) },
+        )
+        MascotPet.Dachshund -> union(svgPath(DACHS_HEAD), svgPath(DACHS_EARS))
+    }
+    return union(face, stroked(face, OwlEye.LINE))
+}
+
+/** Lo que se recorta de la cara del animal elegido: nariz y líneas (boca, bigotes, orejas). */
+internal fun owlBeak(): Path = when (MascotSkin.pet) {
+    MascotPet.Cat -> union(
+        svgPath(OWL_BEAK),
+        stroked(svgPath(OWL_BEAK), OwlEye.BEAK_LINE),
+        stroked(svgPath(CAT_MOUTH), 2.5f),
+        stroked(svgPath(CAT_WHISKERS), 2.5f),
+    )
+    MascotPet.Wolf -> union(
+        svgPath(WOLF_NOSE),
+        stroked(svgPath(WOLF_NOSE), OwlEye.BEAK_LINE),
+        stroked(svgPath(WOLF_LINES), 2.5f),
+    )
+    MascotPet.Hamster -> union(
+        svgPath(HAMSTER_NOSE),
+        stroked(svgPath(HAMSTER_NOSE), OwlEye.BEAK_LINE),
+        stroked(svgPath(HAMSTER_LINES), 2.5f),
+        // Los cachetes.
+        stroked(Path().apply { addOval(circle(23f, 69f, 6f)) }, 2f),
+        stroked(Path().apply { addOval(circle(77f, 69f, 6f)) }, 2f),
+    )
+    MascotPet.Dachshund -> union(
+        svgPath(DACHS_NOSE),
+        stroked(svgPath(DACHS_NOSE), OwlEye.BEAK_LINE),
+        stroked(svgPath(DACHS_LINES), 2.5f),
+    )
+}
 
 /** The middle of [owlBeak]: it grows from here as a morph becomes the owl. */
 internal val OWL_BEAK_CENTER = Offset(50f, 68f)

@@ -101,6 +101,8 @@ class PennyWiseApplication : Application(), Configuration.Provider {
         // Opt into M3's fixed Snackbar layout (multi-line text aligns vertically); must precede any composition.
         ComposeMaterial3Flags.isSnackbarStylingFixEnabled = true
         super.onCreate()
+        // LosandWin: el animal elegido para la mascota.
+        com.pennywiseai.tracker.ui.components.mascot.MascotSkin.load(this)
         // Create CategoryMapping's snapshot-state map before any composition exists.
         // Left to its first use, it could be created after a composition's snapshot
         // was taken, and reading it inside that snapshot crashed with "Reading a
