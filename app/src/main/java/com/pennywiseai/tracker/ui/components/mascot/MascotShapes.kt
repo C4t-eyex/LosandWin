@@ -270,13 +270,15 @@ private const val CAT_MOUTH = "M50 69 Q47 74 43 71 M50 69 Q53 74 57 71"
 private const val CAT_WHISKERS =
     "M19 63 L35 66 M18 70 L35 70 M20 77 L35 74 M81 63 L65 66 M82 70 L65 70 M80 77 L65 74"
 
-// Lobo: orejas altas y en punta, cara que baja en un hocico con barbilla.
+// Lobo: orejas en punta, mechones de pelo en las mejillas y barbilla redondeada.
 private const val WOLF_FACE =
-    "M50 34 C56 34 61 35 66 37 L78 8 Q81 4 83 10 L84 40 C88 46 89 52 88 58 C86 70 74 78 62 84 " +
-        "L54 90 Q50 93 46 90 L38 84 C26 78 14 70 12 58 C11 52 12 46 16 40 L17 10 Q19 4 22 8 L34 37 " +
-        "C39 35 44 34 50 34 Z"
-private const val WOLF_NOSE = "M45 70 L55 70 L50 76 Z"
-private const val WOLF_LINES = "M50 76 L50 80 M50 80 Q46 84 42 81 M50 80 Q54 84 58 81 M23 15 L29 33 M77 15 L71 33"
+    "M50 30 C56 30 61 31 65 32 L74 12 Q77 7 80 12 L84 36 C88 42 90 48 90 54 L95 60 L88 62 L92 68 " +
+        "L84 69 C80 78 68 86 56 90 Q50 92 44 90 C32 86 20 78 16 69 L8 68 L12 62 L5 60 L10 54 " +
+        "C10 48 12 42 16 36 L20 12 Q23 7 26 12 L35 32 C39 31 44 30 50 30 Z"
+private const val WOLF_NOSE = "M44 70 Q50 67 56 70 L50 76 Z"
+// Boca, interior de las orejas y la "V" de la frente.
+private const val WOLF_LINES =
+    "M50 76 L50 79 M50 79 Q46 83 42 80 M50 79 Q54 83 58 80 M24 17 L30 31 M76 17 L70 31 M44 42 L50 47 L56 42"
 
 // Hámster: cara ancha y redonda con orejitas redondas y cachetes.
 private const val HAMSTER_FACE =
