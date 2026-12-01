@@ -12,16 +12,25 @@ import javax.inject.Singleton
 class FolderBackupWriter @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
-    fun canWriteToFolder(treeUri: String): Boolean {
+    // LosandWin: fileName/tempFileName permiten reusar este escritor para "Enviar al PC".
+    fun canWriteToFolder(
+        treeUri: String,
+        fileName: String = ScheduledFolderBackupConstants.BACKUP_FILE_NAME
+    ): Boolean {
         val folder = DocumentFile.fromTreeUri(context, Uri.parse(treeUri)) ?: return false
         if (!folder.isDirectory || !folder.canWrite()) return false
 
-        val existing = folder.findFile(ScheduledFolderBackupConstants.BACKUP_FILE_NAME)
+        val existing = folder.findFile(fileName)
         return existing == null || existing.canWrite()
     }
 
     /** Copies the backup [file] into the folder, streamed rather than loaded into memory. */
-    fun writeBackup(treeUri: String, file: File): Result {
+    fun writeBackup(
+        treeUri: String,
+        file: File,
+        fileName: String = ScheduledFolderBackupConstants.BACKUP_FILE_NAME,
+        tempFileName: String = ScheduledFolderBackupConstants.TEMP_BACKUP_FILE_NAME
+    ): Result {
         val folder = DocumentFile.fromTreeUri(context, Uri.parse(treeUri))
             ?: return Result.Failure("Backup folder is no longer accessible")
 
@@ -32,10 +41,10 @@ class FolderBackupWriter @Inject constructor(
         // Write to a sibling temp file first, then swap it into place. SAF has no atomic
         // replace, so writing straight to the backup file would truncate the previous
         // (good) backup on open and leave nothing behind if the write is interrupted.
-        folder.findFile(ScheduledFolderBackupConstants.TEMP_BACKUP_FILE_NAME)?.delete()
+        folder.findFile(tempFileName)?.delete()
         val tempFile = folder.createFile(
             "application/octet-stream",
-            ScheduledFolderBackupConstants.TEMP_BACKUP_FILE_NAME
+            tempFileName
         ) ?: return Result.Failure("Could not create backup file in the selected folder")
 
         val writeError = copyFile(file, tempFile.uri)
@@ -46,8 +55,8 @@ class FolderBackupWriter @Inject constructor(
 
         // Temp now holds a complete backup. Remove the old file, then rename temp -> final.
         // If interrupted between the two, the fresh data still exists under the temp name.
-        folder.findFile(ScheduledFolderBackupConstants.BACKUP_FILE_NAME)?.delete()
-        if (tempFile.renameTo(ScheduledFolderBackupConstants.BACKUP_FILE_NAME)) {
+        folder.findFile(fileName)?.delete()
+        if (tempFile.renameTo(fileName)) {
             return Result.Success
         }
 
@@ -55,7 +64,7 @@ class FolderBackupWriter @Inject constructor(
         // final file; the temp is left in place as a recoverable copy on failure.
         val finalFile = folder.createFile(
             "application/octet-stream",
-            ScheduledFolderBackupConstants.BACKUP_FILE_NAME
+            fileName
         ) ?: return Result.Failure("Could not finalize backup file")
 
         val finalError = copyFile(file, finalFile.uri)

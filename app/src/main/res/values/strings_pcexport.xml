@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LosandWin "Send to PC". Spanish in values-es; other locales fall back to English. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="pc_export_header">Send to PC</string>
+    <string name="pc_export_folder_title">Folder</string>
+    <string name="pc_export_folder_none">Pick a Google Drive folder</string>
+    <string name="pc_export_daily_title">Send every day</string>
+    <string name="pc_export_daily_subtitle">Around 2 AM, all transactions to the folder</string>
+    <string name="pc_export_now_title">Send now</string>
+    <string name="pc_export_now_sending">Sending…</string>
+    <string name="pc_export_now_failed">Could not send. Check the folder and try again</string>
+    <string name="pc_export_now_last">Last sent: %1$s</string>
+    <string name="pc_export_now_never">Not sent yet</string>
+</resources>

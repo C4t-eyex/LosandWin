@@ -58,6 +58,16 @@ para `Cuentas-2026.xlsx` y `PLAN-TARJETAS.md`.
   reemplazan la regla vieja “solo por Drive”.
 - Repo remoto: privado en GitHub, `C4t-eyex/LosandWin`.
 
+## Decisiones tomadas (2026-12-01)
+- Puente al PC: **Google Drive**, carpeta `LosandWin` de la cuenta personal (la misma del correo).
+  OneDrive en Android no deja que otras apps escriban en sus carpetas (no aparece en el
+  selector de carpetas del sistema); Drive sí. No hace falta la copia de seguridad de Google.
+- El PC lee el archivo con la API de Drive en **solo lectura** (sin instalar Drive para escritorio).
+- "Enviar al PC" es función propia (Ajustes > Datos): archivo `losandwin-movimientos.json`
+  con todos los movimientos (monto como texto, moneda por movimiento, sin texto del SMS),
+  reemplazado en cada envío; diario hacia las 2 a. m. y con botón "Enviar ahora".
+- Nu y Nequi probablemente por correo (punto 4); Bancolombia por SMS.
+
 ## A cargo del constructor
 - Detalles de parsers, formato exacto del archivo de exportación, categorías iniciales
   (tomarlas de la hoja “Comercios” del Excel), estructura del script del PC.

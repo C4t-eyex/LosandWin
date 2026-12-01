@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LosandWin "Enviar al PC". -->
+<resources>
+    <string name="pc_export_header">Enviar al PC</string>
+    <string name="pc_export_folder_title">Carpeta</string>
+    <string name="pc_export_folder_none">Elige una carpeta de Google Drive</string>
+    <string name="pc_export_daily_title">Enviar todos los días</string>
+    <string name="pc_export_daily_subtitle">Hacia las 2 a. m., todos los movimientos a la carpeta</string>
+    <string name="pc_export_now_title">Enviar ahora</string>
+    <string name="pc_export_now_sending">Enviando…</string>
+    <string name="pc_export_now_failed">No se pudo enviar. Revisa la carpeta e inténtalo de nuevo</string>
+    <string name="pc_export_now_last">Último envío: %1$s</string>
+    <string name="pc_export_now_never">Aún no se ha enviado</string>
+</resources>
