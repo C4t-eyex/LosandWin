@@ -33,13 +33,32 @@ internal object ChatMessageFacts {
         "k" to 1_000L, "thousand" to 1_000L, "الف" to 1_000L, "ألف" to 1_000L, "آلاف" to 1_000L, "हजार" to 1_000L, "हज़ार" to 1_000L,
         "lakh" to 100_000L, "lakhs" to 100_000L, "lac" to 100_000L, "lacs" to 100_000L, "लाख" to 100_000L,
         "million" to 1_000_000L, "مليون" to 1_000_000L,
+        // Spanish: "15 mil", "2 millones", "20 lucas" (luca = mil pesos).
+        "mil" to 1_000L, "luca" to 1_000L, "lucas" to 1_000L, "millon" to 1_000_000L, "millón" to 1_000_000L, "millones" to 1_000_000L,
         "crore" to 10_000_000L, "crores" to 10_000_000L, "करोड़" to 10_000_000L
     )
     private val SCALE_PATTERN = SCALES.keys.joinToString("|")
-    private val NUMBER = regex("(\\d[\\d,]*(?:\\.\\d+)?)(?:\\s*($SCALE_PATTERN)(?![\\p{L}\\p{M}]))?")
+    // "(?:\\.\\d{3})*(?!\\d)": more dot groups of three, "1.500.000". Not before a fourth digit ("05.12.2024").
+    private val NUMBER = regex("(\\d[\\d,]*(?:\\.\\d+)?(?:\\.\\d{3})*(?!\\d))(?:\\s*($SCALE_PATTERN)(?![\\p{L}\\p{M}]))?")
 
     // Thousands groups only, Indian (1,50,000) or Western (1,500). "12,50" is ambiguous: 12.5 or 1250?
     private val PLAIN_NUMBER = Regex("\\d+(?:\\.\\d+)?|\\d{1,3}(?:,\\d{2,3})*,\\d{3}(?:\\.\\d+)?")
+    // Colombian thousands: a dot before exactly three digits, "15.000" or "1.500.000". A single group
+    // ("1.500") reads as 1500 too. "12.50" and "1.5" stay decimals (not three digits), and so does
+    // "0.500" (a group never starts with 0). Dot form only: "1.500,50" stays unread.
+    private val THOUSANDS_DOT = Regex("[1-9]\\d{0,2}(?:\\.\\d{3})+")
+
+    // "1,5 millones": a decimal comma counts only when a scale word follows. "12,50" alone stays ambiguous.
+    private val DECIMAL_COMMA = Regex("\\d+,\\d{1,2}")
+
+    /** [number] as a value, or null when ambiguous or not a number. [scaled]: a scale word follows it. */
+    private fun readNumber(number: String, scaled: Boolean): BigDecimal? = when {
+        THOUSANDS_DOT.matches(number) -> number.replace(".", "")
+        scaled && DECIMAL_COMMA.matches(number) -> number.replace(',', '.')
+        PLAIN_NUMBER.matches(number) -> number.replace(",", "")
+        else -> null
+    }?.toBigDecimalOrNull()
+
     private val AMOUNT_TEXT = regex("[^\\d]*?([\\d.,]+)(?:\\s*($SCALE_PATTERN)(?![\\p{L}\\p{M}]))?[^\\d]*")
 
     /**
@@ -54,8 +73,7 @@ internal object ChatMessageFacts {
 
     private fun parseAmountText(text: String): BigDecimal? {
         val match = AMOUNT_TEXT.matchEntire(latin(text.trim()).lowercase()) ?: return null
-        val number = match.groupValues[1].takeIf { PLAIN_NUMBER.matches(it) } ?: return null
-        val value = number.replace(",", "").toBigDecimalOrNull() ?: return null
+        val value = readNumber(match.groupValues[1], match.groupValues[2].isNotEmpty()) ?: return null
         val scale = SCALES[match.groupValues[2]] ?: return value
         return value.multiply(BigDecimal(scale))
     }
@@ -78,11 +96,14 @@ internal object ChatMessageFacts {
 
     /** Every usable number in [text], scale included, with where it stands. */
     private fun statedNumbers(text: String): List<Pair<IntRange, BigDecimal>> = NUMBER.findAll(text).mapNotNull { m ->
-        val number = m.groupValues[1].trimEnd(',').takeIf { PLAIN_NUMBER.matches(it) } ?: return@mapNotNull null
+        val number = m.groupValues[1].trimEnd(',')
         // ".50" is half a unit, but the dot in "rs.500" only ends an abbreviation.
         val start = m.range.first
         val fraction = text.getOrNull(start - 1) == '.' && text.getOrNull(start - 2)?.isLetter() != true
-        val value = (if (fraction) "0.$number" else number).replace(",", "").toBigDecimalOrNull() ?: return@mapNotNull null
+        val value = (
+            if (fraction) number.takeIf { PLAIN_NUMBER.matches(it) }?.let { "0.$it".replace(",", "").toBigDecimalOrNull() }
+            else readNumber(number, m.groupValues[2].isNotEmpty())
+            ) ?: return@mapNotNull null
         // A comma right after the number ends a clause, not the number.
         val end = if (m.groupValues[2].isEmpty()) start + number.length - 1 else m.range.last
         start..end to value.multiply(BigDecimal(SCALES[m.groupValues[2].lowercase()] ?: 1L))
@@ -92,7 +113,7 @@ internal object ChatMessageFacts {
 
     // A dot only ends a sentence before a space: "12.50" and "rs.500" go on.
     private val CLAUSE_MARK = Regex("[,;\\n]|\\.\\s")
-    private val CLAUSE_WORD = regex("\\s(?:and|then|also|but|plus)\\s")
+    private val CLAUSE_WORD = regex("\\s(?:and|then|also|but|plus|y|luego|despu[eé]s|tambi[eé]n|pero|m[aá]s)\\s")
 
     /**
      * The part of [message] that belongs to each of [amounts], in order, or null when they
@@ -132,9 +153,17 @@ internal object ChatMessageFacts {
     /** Also a name ("JD Sports", "Sr manager"), so it counts only beside a number. */
     private fun beside(mark: String) = "(?<=\\p{Nd}\\s{0,3})$mark|$mark(?=\\s*\\p{Nd})"
 
+    /** Currencies with a "$" symbol and the word "peso". */
+    private val PESOS = listOf("COP", "MXN", "ARS", "CLP", "UYU")
+
     /** A word for money, and the currencies it can mean, most likely first. */
     private val CURRENCY_WORDS = listOf(
-        regex("\\$|${word("dollars?|bucks?")}|دولار|डॉलर") to listOf("USD", "CAD", "AUD", "NZD", "SGD", "HKD"),
+        // "$" is also the peso: the base wins when it's one (COP, MXN...), otherwise USD comes first.
+        regex("\\$") to listOf("USD", "CAD", "AUD", "NZD", "SGD", "HKD") + PESOS,
+        regex("${word("dollars?|bucks?|d[oó]lar(?:es)?")}|دولار|डॉलर") to listOf("USD", "CAD", "AUD", "NZD", "SGD", "HKD"),
+        regex(word("pesos?")) to PESOS,
+        // "Luca" and "Lucas" are names too, so "lucas" counts only beside a number.
+        regex(word(beside("lucas?"))) to listOf("COP"),
         regex("${word("euros?")}|يورو|यूरो") to listOf("EUR"),
         // "2 pounds of apples" and "a 5-pound bag" are weights.
         // ponytail: "2 pounds apples for 300" still reads as money; the card shows the currency.
@@ -147,8 +176,9 @@ internal object ChatMessageFacts {
     )
 
     /** Marks with one meaning: they name that currency whatever the user's base is. */
-    private val CURRENCY_MARKS = (CURRENCY_WORDS.flatMap { it.second }.distinct() - "MAD")
-        .map { regex(word(it)) to it } + listOf(Regex("₹") to "INR", Regex("€") to "EUR")
+    // Peso codes only in upper case: "cop" is a word.
+    private val CURRENCY_MARKS = (CURRENCY_WORDS.flatMap { it.second }.distinct() - "MAD" - PESOS.toSet())
+        .map { regex(word(it)) to it } + PESOS.map { Regex(word(it)) to it } + listOf(Regex("₹") to "INR", Regex("€") to "EUR")
 
     /**
      * The currency to record: [base] unless the message names another. "dollars" means the

@@ -278,4 +278,55 @@ class ChatMessageFactsTest {
         assertEquals(null, clauses("received 450 refund, then paid 450 for haircut", 450, 450))
         assertEquals(null, clauses("paid 450 for haircut and 200 at Shop 450", 450, 200))
     }
+
+    @Test
+    fun `Colombian amounts read dots as thousands and mil or millones as scales`() {
+        assertAmount("15000", "15.000")
+        assertAmount("1500000", "\$1.500.000")
+        assertAmount("15000", "15 mil")
+        assertAmount("2000000", "2 millones")
+        assertAmount("1000000", "1 millón")
+        assertAmount("1500000", "1,5 millones")
+        assertAmount("20000", "20 lucas")
+        // English decimals and the ambiguous comma are unchanged.
+        assertAmount("12.5", "12.50")
+        assertAmount("1.5", "1.5")
+        assertNull(ChatMessageFacts.parseAmount("12,50"))
+        assertTrue(states("gasté 15.000 en mercado", "15000"))
+        assertTrue(states("pagué 1.500.000 de arriendo", "1500000"))
+        assertTrue(states("me sobraron 2 millones", "2000000"))
+        assertTrue(states("compré pan por 15 mil", "15000"))
+        assertFalse(states("gasté 15.000", "15"))
+        assertFalse(ChatMessageFacts.hasUnreadNumber("gasté 15.000 y 1.500.000, el 05.12.2024"))
+        assertTrue(ChatMessageFacts.hasUnreadNumber("gasté 12,50"))
+    }
+
+    @Test
+    fun `pesos and lucas are the peso, and a dollar sign follows the base when it is a peso`() {
+        assertEquals("COP", currency("pagué 15 mil pesos", "", "USD"))
+        assertEquals("COP", currency("pagué 20 lucas", "", "USD"))
+        assertEquals("MXN", currency("pagué 200 pesos", "", "MXN"))
+        assertEquals("COP", currency("gasté \$15.000", "", "COP"))
+        assertEquals("MXN", currency("gasté \$200", "", "MXN"))
+        assertEquals("USD", currency("gasté \$15", "", "INR"))
+        assertEquals("USD", currency("gasté \$15", "", "USD"))
+        assertEquals("USD", currency("gasté 15 dólares", "", "COP"))
+        assertEquals("USD", currency("gasté 15 dolares", "", "COP"))
+        assertEquals("COP", currency("COP \$15.000", "", "USD"))
+        // "Lucas" is a name, so it needs a number beside it.
+        assertEquals("COP", currency("almuerzo con Lucas 15.000", "", "COP"))
+        assertEquals("INR", currency("almuerzo con Lucas", "", "INR"))
+    }
+
+    @Test
+    fun `Spanish conjunctions cut a message into clauses`() {
+        assertEquals(listOf("gasté 15.000 en mercado", "pagué 200.000 de arriendo"), clauses("gasté 15.000 en mercado y pagué 200.000 de arriendo", 15000, 200000))
+        assertEquals(listOf("compré pan 5.000", "café 3.000"), clauses("compré pan 5.000 luego café 3.000", 5000, 3000))
+        assertEquals(listOf("compré pan 5.000", "café 3.000"), clauses("compré pan 5.000 después café 3.000", 5000, 3000))
+        assertEquals(listOf("pan 5.000", "café 3.000"), clauses("pan 5.000 también café 3.000", 5000, 3000))
+        assertEquals(listOf("pan 5.000", "café 3.000"), clauses("pan 5.000 pero café 3.000", 5000, 3000))
+        assertEquals(listOf("pan 5.000", "café 3.000"), clauses("pan 5.000 más café 3.000", 5000, 3000))
+        // A conjunction with no second amount cuts nothing.
+        assertEquals(null, clauses("pan 5.000 y café", 5000, 3000))
+    }
 }

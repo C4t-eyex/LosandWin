@@ -348,4 +348,62 @@ class TransactionDraftTest {
         assertEquals(listOf(ReviewRow.Check.NOT_A_PAYMENT, ReviewRow.Check.NOT_A_PAYMENT), checks("my brother spent 200 on coffee and 400 on lunch", item(400), item(200)))
         assertEquals(listOf(ReviewRow.Check.NOT_A_PAYMENT, ReviewRow.Check.NOT_A_PAYMENT), checks("I will pay 100 for rent and buy shoes for 200", item(100), item(200)))
     }
+
+    @Test
+    fun `Spanish verbs and nouns decide the type, with or without accents and in capitals`() {
+        fun type(text: String, model: String) = turn(text, item(500, model)).single().type
+        listOf(
+            "gasté 500 en el cine", "gaste 500 en el cine", "GASTÉ 500", "pagué 500 de luz", "pague 500 de luz", "compré 500 de pan",
+            "invertí 500 en un CDT", "di 500 de propina", "abono 500 a la tarjeta", "abone 500 a la tarjeta", "me costó 500 el taxi", "se me fue 500 en el mercado"
+        ).forEach { assertEquals(it, TransactionType.EXPENSE, type(it, "INCOME")) }
+        listOf(
+            "recibí 500 de un amigo", "recibi 500 de un amigo", "me pagaron 500", "me llegó 500", "me llegaron 500", "me consignaron 500",
+            "me devolvieron 500", "reembolso de 500", "cashback de 500", "RECIBÍ 500"
+        ).forEach { assertEquals(it, TransactionType.INCOME, type(it, "EXPENSE")) }
+        listOf("factura de agua 500", "cuota del carro 500", "arriendo 500", "recarga a celular 500", "suscripción 500", "suscripcion 500", "servicios 500", "mercado 500")
+            .forEach { assertEquals(it, TransactionType.EXPENSE, type(it, "INCOME")) }
+        listOf("salario 500", "sueldo 500", "quincena 500", "prima 500", "bono 500", "intereses 500")
+            .forEach { assertEquals(it, TransactionType.INCOME, type(it, "EXPENSE")) }
+        // A spend verb beats an income noun, as in English.
+        assertEquals(TransactionType.EXPENSE, type("pagué 500 de mi salario", "INCOME"))
+        // "Me llegó la factura" is a bill arriving, not money coming in.
+        assertEquals(TransactionType.EXPENSE, type("me llegó la factura de 500", "INCOME"))
+    }
+
+    @Test
+    fun `Spanish amounts with dots, mil and millones are rows of their own`() {
+        val rows = turn(
+            "gasté 15.000 en mercado y recibí 2 millones de salario",
+            item(15000, "INCOME"), item(2000000, "EXPENSE")
+        )
+        assertEquals(listOf(TransactionType.EXPENSE, TransactionType.INCOME), rows.map { it.type })
+        assertEquals(listOf(true, true), rows.map { it.amountInMessage })
+        assertEquals(listOf(TransactionType.EXPENSE, TransactionType.EXPENSE), turn("pagué 15 mil de bus luego 1.500.000 de arriendo", item(15000), item(1500000)).map { it.type })
+        assertEquals(TransactionType.INCOME, turn("recibí 1,5 millones", item(1500000, "EXPENSE")).single().type)
+        assertEquals(true, turn("compré pan por 20 lucas", item(20000)).single().amountInMessage)
+        // Not stated: the amount is checked.
+        assertEquals(false, turn("gasté 15.000", item(15)).single().amountInMessage)
+    }
+
+    @Test
+    fun `a Spanish plan, doubt or question starts unticked`() {
+        fun check(text: String) = TransactionDraft.reviewRows(turn(text, item(500))).single().check
+        listOf(
+            "voy a pagar 500 de arriendo", "vamos a comprar pan por 500", "mañana pago 500", "manana pago 500", "pagaré 500 de luz", "pagare 500 de luz",
+            "compraré un libro por 500", "tengo que pagar 500", "debo pagar 500", "si gasto 500 en cine", "quizás gaste 500", "quizas gaste 500",
+            "tal vez compre algo por 500", "¿pagué 500 ayer", "¿cuánto es 500?", "pagué 500 de luz?"
+        ).forEach { assertEquals(it, ReviewRow.Check.NOT_A_PAYMENT, check(it)) }
+        listOf("pagué 500 de luz", "gasté 500 en el cine ayer", "compré pan por 500, sí").forEach { assertEquals(it, null, check(it)) }
+        fun checks(text: String, vararg items: Map<String, Any?>) = TransactionDraft.reviewRows(turn(text, *items)).map { it.check }
+        assertEquals(
+            listOf(null, ReviewRow.Check.NOT_A_PAYMENT),
+            checks("pagué 50 de almuerzo y voy a pagar 100 de arriendo", item(50), item(100))
+        )
+        // A row with no verb of its own follows the plan before it.
+        assertEquals(
+            listOf(ReviewRow.Check.NOT_A_PAYMENT, ReviewRow.Check.NOT_A_PAYMENT),
+            checks("voy a pagar 100 de arriendo y 200 de luz", item(100), item(200))
+        )
+        assertEquals(listOf(ReviewRow.Check.NOT_A_PAYMENT, null), checks("voy a pagar 100 de arriendo y compré pan por 200", item(100), item(200)))
+    }
 }

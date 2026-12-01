@@ -42,21 +42,30 @@ data class TransactionDraft(
             "|$MY_MONEY\\s+رجع(?:وا|و|ت)?(?![\\p{L}\\p{M}])"
         private fun arabicWord(words: String) = "(?<![\\p{L}\\p{M}])[وفب]?(?:ال)?(?:$words)"
         private fun hindiWord(words: String) = "(?<![\\p{L}\\p{M}])(?:$words)(?![\\p{L}\\p{M}])"
+        // Spanish: with and without the accent ("gasté", "gaste"), written as classes like "gast[eé]".
+        private fun spanishWord(words: String) = hindiWord(words)
 
         // The model flips EXPENSE→INCOME on plain spends ~1 in 6 times, so the user's own words decide.
         private val SPEND_VERBS = Regex(
             "\\b(spent|spend|(?<!got )paid|pay|bought|buy|purchased|gave|sent|ordered|donated|diya|diye|kharch|kharida|bhara)\\b" +
-                "|${arabicWord("دفعت|اشتريت|شريت|صرفت|سددت")}|${hindiWord("दिया|दिए|खर्च|खरीदा|खरीदी|भरा|चुकाया")}",
+                "|${arabicWord("دفعت|اشتريت|شريت|صرفت|سددت")}|${hindiWord("दिया|दिए|खर्च|खरीदा|खरीदी|भरा|चुकाया")}" +
+                "|${spanishWord("gast[eé]|pagu[eé]|compr[eé]|di|invert[ií]|abon[eé]|abono|me\\s+cost[oó]|se\\s+me\\s+fue")}",
             RegexOption.IGNORE_CASE
         )
         private val RECEIVE_VERBS = Regex(
             "\\b(received|refund|refunded|cashback|credited|sold|won|earned|reimburse\\w*)\\b" +
-                "|${arabicWord("استلمت|قبضت|تقاضيت|$MONEY_CAME_BACK|استرجعت|استرجاع|استرداد|كاش باك")}|${hindiWord("रिफंड|कैशबैक")}",
+                "|${arabicWord("استلمت|قبضت|تقاضيت|$MONEY_CAME_BACK|استرجعت|استرجاع|استرداد|كاش باك")}|${hindiWord("रिफंड|कैशबैक")}" +
+                "|${spanishWord("recib[ií]|me\\s+pagaron|me\\s+lleg(?:[oó]|aron)(?!\\s+(?:(?:la|el|una?)\\s+)?(?:factura|cuenta|recibo|cobro|extracto))|me\\s+consignaron|me\\s+devolvieron|reembolso")}",
             RegexOption.IGNORE_CASE
         )
-        private val SPEND_NOUNS = Regex("\\b(bill|fee|fees|rent|recharge|subscription)\\b", RegexOption.IGNORE_CASE)
+        private val SPEND_NOUNS = Regex(
+            "\\b(bill|fee|fees|rent|recharge|subscription)\\b" +
+                "|${spanishWord("facturas?|cuotas?|arriendo|recargas?|suscripci[oó]n|suscripciones|servicios|mercado")}",
+            RegexOption.IGNORE_CASE
+        )
         private val INCOME_NOUNS = Regex(
-            "\\b(salary|bonus|interest|income|aayi|tankha)\\b|${arabicWord("راتب")}|${hindiWord("सैलरी|वेतन")}",
+            "\\b(salary|bonus|interest|income|aayi|tankha)\\b|${arabicWord("راتب")}|${hindiWord("सैलरी|वेतन")}" +
+                "|${spanishWord("salario|sueldo|quincena|prima|bono|intereses")}",
             RegexOption.IGNORE_CASE
         )
 
@@ -80,12 +89,18 @@ data class TransactionDraft(
             RECEIVE_VERBS.containsMatchIn(text) || INCOME_NOUNS.containsMatchIn(text) || ChatMessageFacts.gotMoney(text)
 
         const val MAX_ROWS = 10
-        private val DONE_VERBS = Regex("\\b(spent|paid|bought|purchased|ordered|gave|sent|received|got|earned|sold)\\b", RegexOption.IGNORE_CASE)
+        private val DONE_VERBS = Regex(
+            "\\b(spent|paid|bought|purchased|ordered|gave|sent|received|got|earned|sold)\\b" +
+                "|${spanishWord("gast[eé]|pagu[eé]|compr[eé]|recib[ií]|invert[ií]|abon[eé]|me\\s+pagaron")}",
+            RegexOption.IGNORE_CASE
+        )
 
         // Qwen2.5 records plans and other people's spending whatever the prompt says. English only for now.
         private val NOT_YET_PAID = Regex(
             "\\?\\s*$|\\b(plan to|plans to|planning|might|going to|gonna|will|would|should i|could i|can i|tomorrow|next (?:week|month|year)|" +
-                "haven't|have not|fictional|example|if i|my (?:brother|sister|friend|mom|dad|wife|husband|boss|son|daughter) (?:spent|bought|paid(?! me)))\\b",
+                "haven't|have not|fictional|example|if i|my (?:brother|sister|friend|mom|dad|wife|husband|boss|son|daughter) (?:spent|bought|paid(?! me)))\\b" +
+                // Spanish: plans ("voy a", "pagaré"), doubt ("si", "quizás") and "¿...?" questions.
+                "|¿|${spanishWord("voy\\s+a|vamos\\s+a|ma[nñ]ana|(?:pag|compr|gast)ar(?:[eé]|emos)|tengo\\s+que|debo\\s+pagar|si|quiz[aá]s?|tal\\s+vez")}",
             RegexOption.IGNORE_CASE
         )
 
