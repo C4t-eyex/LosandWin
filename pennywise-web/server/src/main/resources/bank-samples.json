@@ -968,6 +968,17 @@
       "reference": "42343244@4234234",
       "balance": null
     },
+    "Nequi": {
+      "sender": "85954",
+      "message": "Hola!, Ya esta lista tu recarga de 10000 en tu Civica. Recuerda pasarla por una maquina lectora de saldo para que quede cargado.",
+      "currency": "COP",
+      "amount": "10000",
+      "type": "EXPENSE",
+      "merchant": "Cívica",
+      "accountLast4": null,
+      "reference": null,
+      "balance": null
+    },
     "Opay": {
       "sender": "Opay",
       "message": "Dear OPay user, N150.00 has been debited for Transfer via E-Channel on 12-Jun-2026 16:28.",
@@ -1286,6 +1297,17 @@
       "accountLast4": null,
       "reference": "3",
       "balance": "22400.00"
+    },
+    "Ualá": {
+      "sender": "890505",
+      "message": "Ualá - Devolvimos $2000 Por tu compra en TIENDA EJEMPLO                BOGOTA        COL.",
+      "currency": "COP",
+      "amount": "2000",
+      "type": "INCOME",
+      "merchant": "TIENDA EJEMPLO",
+      "accountLast4": null,
+      "reference": null,
+      "balance": null
     },
     "Union Bank of India": {
       "sender": "VM-UNIONB-S",

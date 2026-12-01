@@ -1,5 +1,5 @@
 {
-  "totalBanks": 179,
+  "totalBanks": 181,
   "totalCountries": 26,
   "countries": [
     {
@@ -123,6 +123,14 @@
       "banks": ["M-Pesa Mozambique", "Millennium BIM", "Standard Bank Mozambique", "eMola"]
     },
     {
+      "country": "Colombia",
+      "flag": "🇨🇴",
+      "currency": "COP",
+      "symbol": "$",
+      "bankCount": 3,
+      "banks": ["Bancolombia", "Nequi", "Ualá"]
+    },
+    {
       "country": "El Salvador",
       "flag": "🇸🇻",
       "currency": "USD",
@@ -161,14 +169,6 @@
       "symbol": "£",
       "bankCount": 2,
       "banks": ["Chase UK", "Trading 212"]
-    },
-    {
-      "country": "Colombia",
-      "flag": "🇨🇴",
-      "currency": "COP",
-      "symbol": "$",
-      "bankCount": 1,
-      "banks": ["Bancolombia"]
     },
     {
       "country": "Czech Republic",

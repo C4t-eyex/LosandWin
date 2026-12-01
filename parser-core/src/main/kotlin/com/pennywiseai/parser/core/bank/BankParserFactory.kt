@@ -78,6 +78,8 @@ object BankParserFactory {
         MillenniumBimParser(),  // Millennium BIM (Mozambique)
         EverestBankParser(),  // Everest Bank (Nepal)
         BancolombiaParser(),  // Bancolombia (Colombia)
+        NequiParser(),  // Nequi (Colombia) - sender 85954
+        UalaParser(),  // Ualá (Colombia) - shared short codes 890505/890509/890200/890809; parses only SMS that name Ualá
         BancoCuscatlanParser(),  // Banco Cuscatlan (El Salvador)
         BancoPromericaParser(),  // Banco Promerica (El Salvador) — must precede BancoAgricola: Promerica bodies
         // mention Transfer365, and Agricola claims the shared "Transfer365" sender (it gates its own parse()
