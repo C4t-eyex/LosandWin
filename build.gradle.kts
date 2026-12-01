@@ -37,6 +37,8 @@ spotless {
         .takeIf { it.isNotBlank() }
         ?.let { ratchetFrom(it) }
     isEnforceCheck = false
+    // El repo usa LF; sin esto, en Windows Spotless exige CRLF y marca todo el archivo.
+    lineEndings = com.diffplug.spotless.LineEnding.UNIX
 
     kotlin {
         target("app/src/**/*.kt", "core/*/src/**/*.kt", "feature/*/src/**/*.kt", "parser-core/src/**/*.kt", "shared/src/**/*.kt")
