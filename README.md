@@ -24,6 +24,8 @@ agrego lo que faltaba para ese uso personal:
 | Español completo | Los ~1.070 textos que faltaban, en español neutro con términos de Colombia (cupo, extracto, CDT). |
 | Enviar al PC | En *Ajustes → Gestión de datos → Enviar al PC*: guarda todos los movimientos en un JSON dentro de una carpeta que tú eliges (por ejemplo, Google Drive), una vez al día o con el botón *Enviar ahora*. No incluye el texto de los SMS. |
 | Nombre e icono | Se llama LosandWin y tiene icono propio (una línea que baja y sube formando una W). |
+| Mascota a elegir | El búho del botón de la IA se cambia en *Ajustes → Mascota* por un gato, un lobo, un hámster o un perro salchicha. |
+| Sin sección de Ayuda | Se quitaron de Ajustes los enlaces a los canales de PennyWise (FAQ, guía, reportes, Discord y calificar en Play), que no aplican a esta variante. |
 | Sin avisos de propina | En la variante F-Droid, que ya trae todas las funciones Pro desbloqueadas como en el original, se quitaron los avisos de "apoya el desarrollo". El apoyo al autor sigue estando aquí arriba. |
 
 Todo lo demás es PennyWise tal cual. El README original está en
