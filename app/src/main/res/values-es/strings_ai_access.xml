@@ -52,4 +52,12 @@
     <string name="ai_session_notification_connecting">Conectando…</string>
     <string name="ai_session_tile_on">Activa</string>
     <string name="ai_session_tile_off">Desactivada</string>
+    <!-- LosandWin: traducción al español -->
+    <string name="ai_access_intro">Pregúntale a Claude, ChatGPT u otra app de IA sobre tus gastos, o abre el panel en un computador. Pueden leer tus transacciones, saldos, suscripciones, presupuestos y metas solo mientras haya una sesión de IA activa, y no cambian nada a menos que lo permitas abajo.</string>
+    <string name="ai_access_session_minutes">%d min</string>
+    <string name="ai_access_extend">+15 min</string>
+    <string name="ai_access_allow_changes_title">Permitir que las apps de IA hagan cambios</string>
+    <string name="ai_access_allow_changes_body">Las apps conectadas pueden crear categorías y reglas, cambiar o borrar tus reglas, añadir, cambiar o borrar presupuestos y metas, definir la categoría o el nombre visible de un comercio, reclasificar transacciones pasadas en categorías o etiquetas, y cambiar la categoría, las etiquetas de una transacción y si cuenta en los análisis. No pueden borrar transacciones ni editar montos.</string>
+    <string name="ai_access_privacy">Tus datos se quedan en tu teléfono. Durante una sesión de IA, las preguntas de la app de IA pasan por el relé hasta tu teléfono y las respuestas vuelven por el mismo camino. El relé nunca las guarda ni las registra. El proveedor de la app de IA (por ejemplo Anthropic u OpenAI) ve las respuestas que recibe.\n\nLas apps conectadas pueden buscar en todo tu historial y en todos los perfiles, incluidos los nombres de los destinatarios de las transferencias. Nunca reciben el texto de los SMS, los números de cuenta completos ni los números de referencia. Solo pueden cambiar datos mientras Permitir que las apps de IA hagan cambios esté activo.</string>
+    <string name="ai_session_notification_connected_changes">Conectado · cambios permitidos</string>
 </resources>

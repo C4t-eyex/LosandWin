@@ -1,4 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Chat voice input (M5). -->
+    <!-- LosandWin: traducción al español -->
+    <string name="voice_start">Hablar</string>
+    <string name="voice_stop">Dejar de escuchar</string>
+    <string name="voice_listening">Escuchando…</string>
+    <string name="voice_finishing">Terminando…</string>
+    <string name="voice_language">Idioma de voz</string>
+    <string name="voice_online">Usa internet</string>
+    <string name="voice_download">Descargar</string>
+    <string name="voice_download_header">Descargar para usar sin conexión</string>
+    <string name="voice_download_pending">Pendiente</string>
+    <string name="voice_other_languages">Otros idiomas</string>
+    <string name="voice_download_scheduled">%1$s se está descargando en segundo plano. Aparecerá en la lista cuando esté listo.</string>
+    <string name="voice_download_done">%1$s está listo.</string>
+    <string name="voice_download_failed">No se pudo descargar %1$s.</string>
+    <string name="voice_error_no_match">No te entendí. Inténtalo de nuevo.</string>
+    <string name="voice_error_language">Este idioma no está disponible. Elige otro.</string>
+    <string name="voice_error_network">No hay internet para la voz en línea. Prueba un idioma sin conexión.</string>
+    <string name="voice_error_busy">El micrófono está ocupado. Inténtalo en un momento.</string>
+    <string name="voice_error_audio">No se pudo usar el micrófono.</string>
+    <string name="voice_error_permission">El acceso al micrófono está desactivado. Toca el micrófono para permitirlo.</string>
+    <string name="voice_error_generic">La entrada de voz se detuvo. Inténtalo de nuevo.</string>
+    <string name="voice_online_title">¿Usar voz en línea para %1$s?</string>
+    <string name="voice_online_body">%1$s no está disponible sin conexión en este teléfono. %2$s convertirá tu voz en texto por internet. PennyWise no graba ni guarda el audio, y el texto lo envías tú.</string>
+    <string name="voice_online_confirm">Usar en línea</string>
 </resources>

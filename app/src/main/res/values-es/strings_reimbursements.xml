@@ -8,4 +8,34 @@
     <!-- %1$s is a currency code, %2$s the expense's date -->
     <!-- Reimbursements screen -->
     <!-- Settings → Planning -->
+    <!-- LosandWin: traducción al español -->
+    <string name="reimburse_menu_mark">Marcar como reembolsable</string>
+    <string name="reimburse_section_title">Reembolso</string>
+    <string name="reimburse_see_all">Ver todo</string>
+    <string name="reimburse_pending_title">Esperando el reembolso</string>
+    <string name="reimburse_pending_subtitle">Tócalo cuando te devuelvan el dinero</string>
+    <string name="reimburse_remove">No reembolsable</string>
+    <string name="reimburse_done_title">Reembolsado</string>
+    <string name="reimburse_done_by">Por %1$s · %2$s · %3$s</string>
+    <string name="reimburse_done_unlinked">Sin pago vinculado</string>
+    <string name="reimburse_undo">Marcar como aún pendiente</string>
+    <string name="reimburse_paid_back_title">Reembolsa</string>
+    <string name="reimburse_sheet_title">¿Con qué te lo devolvieron?</string>
+    <string name="reimburse_sheet_hint">Dinero recibido en %1$s desde el %2$s</string>
+    <string name="reimburse_sheet_unlinked">Sin pago vinculado</string>
+    <string name="reimburse_sheet_unlinked_hint">Efectivo, o un pago que PennyWise no registró</string>
+    <string name="reimburse_sheet_empty">No has recibido dinero en esta moneda desde entonces.</string>
+    <string name="reimburse_screen_title">Reembolsos</string>
+    <string name="reimburse_waiting_label">Esperando el reembolso</string>
+    <plurals name="reimburse_pending_count">
+        <item quantity="one">%d gasto</item>
+        <item quantity="many">%d gastos</item>
+        <item quantity="other">%d gastos</item>
+    </plurals>
+    <string name="reimburse_section_pending">Pendientes</string>
+    <string name="reimburse_section_done">Reembolsados</string>
+    <string name="reimburse_counts_note">Los gastos reembolsables siguen contando como gasto. Para dejar uno fuera, ábrelo y activa Excluir de los análisis.</string>
+    <string name="reimburse_empty_title">Nada por cobrar</string>
+    <string name="reimburse_empty_description">Abre un gasto que te van a devolver y elige Marcar como reembolsable en su menú.</string>
+    <string name="settings_reimbursements_subtitle">Gastos esperando reembolso</string>
 </resources>

@@ -22,4 +22,6 @@
     <string name="category_travel">Viajes</string>
     <string name="category_others">Otros</string>
     <string name="category_subscriptions">Suscripciones</string>
+    <!-- LosandWin: traducción al español -->
+    <string name="category_fitness">Deporte</string>
 </resources>

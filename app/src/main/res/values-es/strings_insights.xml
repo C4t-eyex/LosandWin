@@ -41,4 +41,129 @@
     <!-- The bills take the balance below zero. %1$s = the first date it is below zero, e.g. "18 Nov" -->
     <!-- What the projection counts: the bills due before payday -->
     <!-- No income subscription or recurring income is set up -->
+    <!-- LosandWin: traducción al español -->
+    <string name="home_section_insights">Análisis</string>
+    <string name="insights_title">Análisis de tu dinero</string>
+    <string name="insights_back">Atrás</string>
+    <string name="insights_this_cycle">Este ciclo</string>
+    <string name="insights_spent">Gastado</string>
+    <string name="insights_income">Ingresos</string>
+    <string name="insights_saved">Ahorrado</string>
+    <string name="insights_savings_rate">Tasa de ahorro</string>
+    <string name="insights_subscriptions_monthly">Suscripciones al mes</string>
+    <string name="insights_runway">El dinero duraría</string>
+    <string name="insights_runway_about">unos %1$s</string>
+    <string name="insights_months_decimal">%1$s meses</string>
+    <plurals name="insights_months">
+        <item quantity="one">%1$s mes</item>
+        <item quantity="many">%1$s meses</item>
+        <item quantity="other">%1$s meses</item>
+    </plurals>
+    <string name="insights_months_under_one">menos de un mes</string>
+    <string name="insights_months_under_one_partial">menos de un mes, según los saldos conocidos</string>
+    <string name="insights_section_alert">Requiere atención</string>
+    <string name="insights_section_warning">Ojo</string>
+    <string name="insights_section_good">Va bien</string>
+    <string name="insights_all_clear">Nada necesita tu atención ahora.</string>
+    <string name="insights_empty_headline">El análisis viene en camino</string>
+    <string name="insights_empty_body">Cuando haya unas semanas de transacciones, esta página mostrará qué necesita atención y qué va bien.</string>
+    <string name="insights_quiet_headline">Aún no hay nada registrado en este ciclo</string>
+    <string name="insights_quiet_body">El análisis de este ciclo aparecerá aquí a medida que lleguen transacciones.</string>
+    <string name="insights_coverage">Calculado en este teléfono a partir de tus transacciones registradas. No se envía nada a ningún lado.</string>
+    <string name="insights_dismiss">Descartar</string>
+    <string name="insights_dismissed">Análisis descartado</string>
+    <string name="insights_undo">Deshacer</string>
+    <string name="insights_restore">Mostrar de nuevo</string>
+    <string name="insights_dismissed_label">Descartado</string>
+    <string name="insights_show_dismissed">Mostrar descartados (%1$d)</string>
+    <string name="insights_hide_dismissed">Ocultar descartados</string>
+    <plurals name="insights_show_more">
+        <item quantity="one">Mostrar %1$d más</item>
+        <item quantity="many">Mostrar %1$d más</item>
+        <item quantity="other">Mostrar %1$d más</item>
+    </plurals>
+    <string name="insights_show_fewer">Mostrar menos</string>
+    <string name="insights_expand">Mostrar detalles</string>
+    <string name="insights_collapse">Ocultar detalles</string>
+    <string name="insights_percent">%1$d%%</string>
+    <string name="insights_metric_spent">Gastado</string>
+    <string name="insights_metric_budget">Presupuesto</string>
+    <string name="insights_metric_projected">Proyectado</string>
+    <string name="insights_metric_usual">Habitual</string>
+    <string name="insights_metric_this_cycle">Este ciclo</string>
+    <string name="insights_metric_amount">Monto</string>
+    <string name="insights_metric_income">Ingresos</string>
+    <string name="insights_metric_saved">Ahorrado</string>
+    <string name="insights_metric_used">Usado</string>
+    <string name="insights_metric_limit">Límite</string>
+    <string name="insights_metric_tracked">Registrado en</string>
+    <string name="insights_metric_charged">Cobrado</string>
+    <string name="insights_metric_held">En cuentas</string>
+    <string name="insights_metric_usual_month">Mes habitual</string>
+    <string name="insights_action_budgets">Abrir presupuestos</string>
+    <string name="insights_action_transactions">Ver transacciones</string>
+    <string name="insights_action_transaction">Abrir transacción</string>
+    <string name="insights_action_subscriptions">Abrir suscripciones</string>
+    <string name="insights_action_account">Abrir cuenta</string>
+    <string name="insights_action_accounts">Abrir cuentas</string>
+    <string name="insights_budget_over_title">%1$s de más en %2$s</string>
+    <string name="insights_budget_used_up_title">No queda nada en %1$s</string>
+    <string name="insights_budget_pace_title">%1$s al día mantiene %2$s en orden</string>
+    <string name="insights_budget_pace_body">A este ritmo te pasarías antes del %1$s.</string>
+    <string name="insights_budget_incomplete">Parte del gasto en otras monedas aún no tiene tasa de cambio, así que la cifra real puede ser mayor.</string>
+    <plurals name="insights_budgets_on_track_title">
+        <item quantity="one">%1$d presupuesto va bien</item>
+        <item quantity="many">Los %1$d presupuestos van bien</item>
+        <item quantity="other">Los %1$d presupuestos van bien</item>
+    </plurals>
+    <string name="insights_budgets_on_track_body">El gasto va igual o por debajo de un ritmo parejo para el resto del periodo.</string>
+    <string name="insights_spike_title">%1$s en %2$s, %3$s más de lo habitual</string>
+    <string name="insights_spike_body">Lo habitual es para un ciclo completo, y este aún no termina.</string>
+    <string name="insights_savings_good_title">Has guardado %1$s de tus ingresos</string>
+    <string name="insights_savings_body">En lo que va del ciclo.</string>
+    <string name="insights_savings_negative_title">%1$s más gastado que ganado</string>
+    <string name="insights_large_title">%1$s en %2$s, %3$s lo habitual</string>
+    <plurals name="insights_times">
+        <item quantity="one">%1$d×</item>
+        <item quantity="many">%1$d×</item>
+        <item quantity="other">%1$d×</item>
+    </plurals>
+    <string name="insights_large_body">Lo habitual es un gasto típico en %1$s. Este fue el %2$s.</string>
+    <string name="insights_price_title">%1$s cobró %2$s</string>
+    <string name="insights_price_body">Actualízalo para que las próximas facturas sigan correctas.</string>
+    <string name="insights_card_title">%1$s de tu cupo de %2$s usado</string>
+    <string name="insights_runway_title">Tu dinero duraría %1$s</string>
+    <string name="insights_runway_good_body">Eso supera los %1$d meses que mucha gente busca tener.</string>
+    <string name="insights_runway_estimate">Algunas cuentas quedan fuera porque aún no se conoce su saldo. Actualízalas en Cuentas para una cifra más real.</string>
+    <plurals name="insights_bills_title">
+        <item quantity="one">%1$s por pagar en el próximo %2$d día</item>
+        <item quantity="many">%1$s por pagar en los próximos %2$d días</item>
+        <item quantity="other">%1$s por pagar en los próximos %2$d días</item>
+    </plurals>
+    <plurals name="insights_bills_body">
+        <item quantity="one">%1$s, el %2$s.</item>
+        <item quantity="many">%1$s. La primera es el %2$s.</item>
+        <item quantity="other">%1$s. La primera es el %2$s.</item>
+    </plurals>
+    <plurals name="insights_bills_body_today">
+        <item quantity="one">%1$s, vence hoy.</item>
+        <item quantity="many">%1$s. La primera vence hoy.</item>
+        <item quantity="other">%1$s. La primera vence hoy.</item>
+    </plurals>
+    <string name="payday_projection_title">Hasta el día de pago</string>
+    <string name="payday_projection_until_income">Hasta %1$s el %2$s</string>
+    <string name="payday_projection_until_cycle_end">Hasta que termine el ciclo el %1$s</string>
+    <string name="payday_projection_lowest">Saldo más bajo, %1$s</string>
+    <string name="payday_projection_below_zero">Por debajo de cero desde el %1$s</string>
+    <string name="payday_projection_covered">Tu saldo cubre estas facturas</string>
+    <plurals name="payday_projection_bills">
+        <item quantity="one">Incluye %d factura</item>
+        <item quantity="many">Incluye %d facturas</item>
+        <item quantity="other">Incluye %d facturas</item>
+    </plurals>
+    <string name="payday_projection_no_bills">No hay facturas por pagar antes de esa fecha</string>
+    <string name="payday_projection_one_income">1 ingreso esperado</string>
+    <string name="payday_projection_no_income">No hay ingresos esperados configurados</string>
+    <string name="payday_projection_spending_excluded">No incluye el gasto del día a día</string>
+    <string name="payday_projection_partial">Aún no se conocen algunos saldos</string>
 </resources>

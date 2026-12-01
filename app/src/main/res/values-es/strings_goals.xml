@@ -105,4 +105,13 @@
     <string name="widget_goal_config_title">Elige una meta</string>
     <string name="widget_goal_config_close">Cerrar</string>
     <!-- Sample content for the widget picker previews only -->
+    <!-- LosandWin: traducción al español -->
+    <string name="upgrade_feature_trips">Viajes con sus propios totales</string>
+    <string name="goals_card_saved">%1$s ahorrado</string>
+    <string name="goal_share">Compartir progreso</string>
+    <string name="goal_edit_color">Color</string>
+    <string name="goal_milestone_quarter">Vas a un cuarto del camino</string>
+    <string name="goal_milestone_half">Vas a mitad del camino</string>
+    <string name="goal_milestone_three_quarters">Vas a tres cuartos del camino</string>
+    <string name="goals_line_join">%1$s · %2$s</string>
 </resources>

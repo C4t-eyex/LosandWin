@@ -3,4 +3,17 @@
 <resources>
     <!-- %1$s is a relative time such as "2 hours ago", or widget_tracking_just_now. -->
     <!-- Widget picker preview only. -->
+    <!-- LosandWin: traducción al español -->
+    <string name="widget_name_tracking">Revisión del seguimiento</string>
+    <string name="widget_tracking_description">Si PennyWise sigue leyendo los SMS de tu banco, y qué arreglar si no.</string>
+    <string name="widget_tracking_on">Seguimiento activo</string>
+    <string name="widget_tracking_scanning">Revisando SMS…</string>
+    <string name="widget_tracking_sms_off">Acceso a SMS desactivado</string>
+    <string name="widget_tracking_background_restricted">Segundo plano restringido</string>
+    <string name="widget_tracking_may_be_missing">Pueden faltar mensajes</string>
+    <string name="widget_tracking_tap_to_fix">Toca para arreglarlo</string>
+    <string name="widget_tracking_last_read">Último SMS leído %1$s</string>
+    <string name="widget_tracking_just_now">justo ahora</string>
+    <string name="widget_tracking_nothing_read">Aún no se ha leído ningún SMS</string>
+    <string name="widget_tracking_preview_last_read">Último SMS leído hace 2 horas</string>
 </resources>

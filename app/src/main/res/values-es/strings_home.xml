@@ -352,4 +352,127 @@
     <!-- %1$s is the guessed amount. -->
     <!-- %1$d is a whole percent. -->
     <!-- %1$s is an amount, %2$d a whole percent. -->
+    <!-- LosandWin: traducción al español -->
+    <string name="home_section_unsorted">Necesita categoría</string>
+    <string name="home_accounts_unused_limit">Cupo de tarjeta sin usar</string>
+    <plurals name="home_accounts_unused_limit_cards">
+        <item quantity="one">En %1$d tarjeta con cupo definido</item>
+        <item quantity="many">En %1$d tarjetas con cupo definido</item>
+        <item quantity="other">En %1$d tarjetas con cupo definido</item>
+    </plurals>
+    <string name="home_section_money_in_motion">Dinero en movimiento</string>
+    <string name="home_status_reading">Leyendo tus SMS…</string>
+    <string name="home_status_never">Lee tus SMS ahora</string>
+    <string name="home_status_just_now">Actualizado justo ahora</string>
+    <string name="home_status_updated">Actualizado %1$s</string>
+    <string name="home_status_read_now">Leer SMS ahora</string>
+    <string name="home_shortcut_unsorted">Sin clasificar</string>
+    <string name="home_shortcut_calendar">Calendario</string>
+    <string name="home_shortcut_checkup">Revisión</string>
+    <plurals name="home_shortcut_unsorted_badge">
+        <item quantity="one">Sin clasificar, %d por ordenar</item>
+        <item quantity="many">Sin clasificar, %d por ordenar</item>
+        <item quantity="other">Sin clasificar, %d por ordenar</item>
+    </plurals>
+    <string name="home_section_shortcuts">Accesos directos</string>
+    <string name="home_edit_shortcuts_title">Accesos directos</string>
+    <string name="home_edit_shortcuts_description">Elige hasta %1$d. Sin clasificar solo aparece cuando algo necesita categoría.</string>
+    <plurals name="home_status_new">
+        <item quantity="one">%d nueva desde SMS</item>
+        <item quantity="many">%d nuevas desde SMS</item>
+        <item quantity="other">%d nuevas desde SMS</item>
+    </plurals>
+    <string name="home_resync_rebuild_desc">Vuelve a leer las transacciones de SMS para aplicar correcciones de los lectores. Se reinician las ediciones a transacciones de SMS. Se conservan las transacciones manuales, importadas, de préstamos y agrupadas, y también aquellas cuyo mensaje ya no está en el teléfono.</string>
+    <string name="nav_plan">Plan</string>
+    <string name="plan_bills">Facturas</string>
+    <string name="balance_card_total">Total</string>
+    <string name="balance_card_other_currency_note">* Las cuentas en otras monedas no se incluyen en este total.</string>
+    <string name="home_figure_open_rows">ver sus transacciones</string>
+    <string name="budget_card_percent">%1$d%%</string>
+    <string name="budget_card_on_pace">Al ritmo</string>
+    <plurals name="budget_card_days_under_pace">
+        <item quantity="one">%1$d día por debajo del ritmo</item>
+        <item quantity="many">%1$d días por debajo del ritmo</item>
+        <item quantity="other">%1$d días por debajo del ritmo</item>
+    </plurals>
+    <plurals name="budget_card_days_over_pace">
+        <item quantity="one">%1$d día por encima del ritmo</item>
+        <item quantity="many">%1$d días por encima del ritmo</item>
+        <item quantity="other">%1$d días por encima del ritmo</item>
+    </plurals>
+    <string name="budget_pace_what_is">¿Qué es el ritmo?</string>
+    <string name="budget_pace_explainer">El ritmo compara lo que has gastado con gastar tu presupuesto de forma pareja durante su periodo.</string>
+    <string name="budget_pace_explainer_card">El ritmo compara tu gasto con gastar este presupuesto de forma pareja durante su periodo. Por encima del ritmo significa que has gastado más de lo que un ritmo parejo llevaría hoy; por debajo, menos. El número de días indica qué tan adelantado o atrasado va tu gasto frente a ese ritmo parejo. La marca en la barra indica el ritmo parejo de hoy.</string>
+    <string name="group_card_subtitle">%1$s · %2$s</string>
+    <string name="txn_item_tag_reimbursable">Reembolsable</string>
+    <string name="txn_item_tag_reimbursed">Reembolsado</string>
+    <string name="txn_item_tag_split_of">Parte de %1$s</string>
+    <string name="widget_pie_percent">%1$d%%</string>
+    <string name="notif_suggestion_title_spent">¿Gastaste %1$s en %2$s?</string>
+    <string name="notif_suggestion_title_received">¿Recibiste %1$s de %2$s?</string>
+    <string name="notif_suggestion_text">De %1$s. Toca para añadirla.</string>
+    <plurals name="home_unsorted_title">
+        <item quantity="one">%d transacción de este mes necesita categoría</item>
+        <item quantity="many">%d transacciones de este mes necesitan categoría</item>
+        <item quantity="other">%d transacciones de este mes necesitan categoría</item>
+    </plurals>
+    <plurals name="home_unsorted_body">
+        <item quantity="one">Clasifícala para que solo cuente el gasto real.</item>
+        <item quantity="many">Clasifícalas para que solo cuente el gasto real.</item>
+        <item quantity="other">Clasifícalas para que solo cuente el gasto real.</item>
+    </plurals>
+    <string name="home_unsorted_action_batch">Clasificar las %d más antiguas</string>
+    <string name="home_hero_left_in_month">Disponible en %1$s</string>
+    <string name="home_hero_left_in_budget">Queda en %1$s</string>
+    <string name="home_hero_over_in_month">Presupuesto superado en %1$s</string>
+    <string name="home_hero_over_in_budget">Excedido en %1$s</string>
+    <string name="home_hero_spent">%1$s gastado</string>
+    <string name="home_hero_of_total">de %1$s</string>
+    <plurals name="home_hero_days_left">
+        <item quantity="one">Falta %d día</item>
+        <item quantity="many">Faltan %d días</item>
+        <item quantity="other">Faltan %d días</item>
+    </plurals>
+    <string name="home_hero_last_day">Último día</string>
+    <string name="home_hero_per_day">~%1$s al día</string>
+    <string name="home_hero_open_budgets">Abrir presupuestos</string>
+    <string name="home_hero_open_activity">Abrir las transacciones de este mes</string>
+    <string name="home_nudge_under_budget">A este ritmo terminarás unos %1$s por debajo del presupuesto.</string>
+    <string name="home_nudge_over_budget">A este ritmo te pasarás unos %1$s del presupuesto.</string>
+    <string name="home_nudge_ask">Pregúntame lo que quieras</string>
+    <string name="home_section_coming_up">Próximamente</string>
+    <string name="home_section_recent">Recientes</string>
+    <string name="home_see_all">Ver todo</string>
+    <string name="home_needs_category">Necesita categoría</string>
+    <string name="home_due_today">Hoy</string>
+    <string name="home_due_tomorrow">Mañana</string>
+    <string name="home_due_overdue">Vencido</string>
+    <string name="safe_to_spend_per_day_headline">%1$s al día</string>
+    <string name="safe_to_spend_line">%1$s · %2$s al día</string>
+    <string name="safe_to_spend_overdue">Vencida, vencía el %1$s</string>
+    <string name="safe_to_spend_card_bill">Factura de tarjeta · %1$s</string>
+    <string name="safe_to_spend_cards_incomplete">Aún sin apartar: %1$s. Toca para añadir su día de pago y el monto del extracto.</string>
+    <plurals name="safe_to_spend_incomplete">
+        <item quantity="one">Incompleto: %1$d factura de tarjeta no está apartada</item>
+        <item quantity="many">Incompleto: %1$d facturas de tarjeta no están apartadas</item>
+        <item quantity="other">Incompleto: %1$d facturas de tarjeta no están apartadas</item>
+    </plurals>
+    <string name="weekly_guess_label">Adivina la semana</string>
+    <string name="weekly_guess_question">¿Cuánto gastaste en %1$s la semana pasada, en %2$s?</string>
+    <string name="weekly_guess_open">Haz tu apuesta</string>
+    <string name="weekly_guess_not_now">Ahora no</string>
+    <string name="weekly_guess_stop">No volver a preguntar</string>
+    <string name="weekly_guess_card_left_out">No se cuentan las compras con tarjeta: \"%1$s\" está desactivado en Ajustes.</string>
+    <string name="weekly_guess_your_guess">Tu apuesta</string>
+    <string name="weekly_guess_your_guess_amount">Tu apuesta · %1$s</string>
+    <string name="weekly_guess_lock_in">Confirmar mi apuesta</string>
+    <string name="weekly_guess_hit">¡Buen ojo!</string>
+    <string name="weekly_guess_miss">Ahora ya sabes</string>
+    <string name="weekly_guess_hit_body">A menos del %1$d%% de lo registrado.</string>
+    <string name="weekly_guess_miss_body">A casi todos nos falla. Ahora tienes la cifra registrada.</string>
+    <string name="weekly_guess_recorded">Registrado</string>
+    <string name="weekly_guess_gap">Diferencia de %1$s (%2$d%%)</string>
+    <string name="weekly_guess_note">Calculado con tus transacciones. El efectivo cuenta solo si lo añades.</string>
+    <string name="weekly_guess_see_week">Ver la semana</string>
+    <string name="weekly_guess_done">Listo</string>
 </resources>

@@ -3,4 +3,13 @@
     <!-- Opt-in feature: a silent notification that teases the user about a purchase. Keep the tone playful. -->
     <!-- The notification -->
     <!-- Android's notification channel, listed in system settings -->
+    <!-- LosandWin: traducción al español -->
+    <string name="conscience_title">Conciencia</string>
+    <string name="conscience_needs_permission">Permite las notificaciones de PennyWise para que tu conciencia pueda hablar.</string>
+    <string name="conscience_notification_title">Tu conciencia</string>
+    <string name="conscience_lock_screen_text">Psst. Una palabrita 👀</string>
+    <string name="conscience_action_dislike">🙅 Esta no</string>
+    <string name="conscience_confirm_dislike">Entendido. Esa queda retirada para siempre 🫡</string>
+    <string name="conscience_channel_name">Conciencia</string>
+    <string name="conscience_channel_description">Comentarios pícaros de vez en cuando sobre comida, entretenimiento y compras. Sin sonido.</string>
 </resources>

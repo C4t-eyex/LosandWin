@@ -2,4 +2,10 @@
 <!-- Next bills widget: the next three payments due. -->
 <resources>
     <!-- Sample content for the widget picker preview only -->
+    <!-- LosandWin: traducción al español -->
+    <string name="widget_name_next_bills">Próximas facturas</string>
+    <string name="widget_description_next_bills">Tus próximas tres suscripciones, pagos recurrentes y facturas de tarjeta, la más cercana primero.</string>
+    <string name="widget_next_bills_title">Próximas facturas</string>
+    <string name="widget_next_bills_empty">Nada por pagar</string>
+    <string name="widget_next_bills_empty_hint">Aquí aparecen las suscripciones y facturas de tarjeta que sigues</string>
 </resources>

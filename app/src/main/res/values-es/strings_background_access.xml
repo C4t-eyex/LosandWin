@@ -1,2 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>    <!-- LosandWin: traducción al español -->
+    <string name="background_access_title">Mantener el seguimiento activo</string>
+    <string name="background_access_settings_subtitle">Evita que Android pause el seguimiento de los SMS de tu banco</string>
+    <plurals name="background_access_settings_left">
+        <item quantity="one">Falta %d</item>
+        <item quantity="many">Faltan %d</item>
+        <item quantity="other">Faltan %d</item>
+    </plurals>
+    <string name="background_access_intro">Android detiene las apps que funcionan en segundo plano, y entonces dejan de llegar las transacciones de tu banco.</string>
+    <plurals name="background_access_steps_left">
+        <item quantity="one">Falta %d paso.</item>
+        <item quantity="many">Faltan %d pasos.</item>
+        <item quantity="other">Faltan %d pasos.</item>
+    </plurals>
+    <string name="background_access_all_set">Todo listo. PennyWise puede seguir leyendo los mensajes de tu banco en segundo plano.</string>
+    <string name="background_access_allow">Permitir</string>
+    <string name="background_access_open_settings">Abrir Ajustes</string>
+    <string name="background_access_mark_done">Ya lo hice</string>
+    <string name="background_access_confirmed_by_you">Confirmado por ti</string>
+    <string name="background_access_undo">Deshacer</string>
+    <string name="background_access_status_done">Hecho</string>
+    <string name="background_access_status_needed">Requiere atención</string>
+    <string name="background_access_status_optional">Opcional</string>
+    <string name="background_access_battery_title">Batería: Sin restricciones</string>
+    <string name="background_access_battery_why">Evita que Android ponga a dormir a PennyWise, para que las transacciones de tu banco lleguen a tiempo. Busca PennyWise en la lista y elige No optimizar.</string>
+    <string name="background_access_activity_title">Actividad en segundo plano</string>
+    <string name="background_access_activity_why">PennyWise está en Restringido. Abre sus ajustes de batería y elige Sin restricciones.</string>
+    <string name="background_access_keep_title">Mantener el acceso aunque no la abras</string>
+    <string name="background_access_keep_why">Desactiva \"Pausar actividad de la app si no se usa\" o \"Quitar permisos si la app no se usa\". Si no, Android le quita a PennyWise el acceso a los SMS después de unos meses.</string>
+    <string name="background_access_oem_title_samsung">Aplicaciones que nunca entran en suspensión</string>
+    <string name="background_access_oem_title_autostart">Inicio automático</string>
+    <string name="background_access_oem_howto_samsung">¿Prefieres no permitir el paso de la batería? Samsung puede poner a dormir a PennyWise, así que abre esta lista, toca Añadir aplicaciones y elige PennyWise.</string>
+    <string name="background_access_oem_howto_xiaomi">Activa el Inicio automático para PennyWise. Ruta: Ajustes → Aplicaciones → Permisos → Inicio automático en segundo plano.</string>
+    <string name="background_access_oem_howto_huawei">Para PennyWise, desactiva Gestionar automáticamente y activa Inicio automático, Inicio secundario y Ejecutar en segundo plano. Ruta: Ajustes → Batería → Inicio de aplicaciones.</string>
+    <string name="background_access_oem_howto_coloros">Activa Permitir inicio automático y Permitir actividad en segundo plano para PennyWise. ¿No está en la pantalla que se abre? Busca en Información de la app → Uso de batería.</string>
+    <string name="background_access_oem_howto_vivo">Activa el Inicio automático para PennyWise y luego permítela en Ajustes → Batería → Gestión del consumo en segundo plano.</string>
+    <string name="background_access_oem_howto_transsion">Permite PennyWise en Inicio automático dentro de la app Phone Master.</string>
+    <string name="background_access_oem_howto_asus">Permite PennyWise en el Administrador de inicio automático dentro de la app Mobile Manager.</string>
+    <string name="background_access_oem_howto_other">Algunos teléfonos tienen sus propios controles de segundo plano. En Información de la app, activa cualquier opción como Inicio automático o Ejecutar en segundo plano para PennyWise.</string>
+    <string name="home_tracking_card_title">El seguimiento puede perder transacciones</string>
+    <string name="home_tracking_card_sms">PennyWise no puede leer los SMS de tu banco. Permite el acceso a SMS para seguir registrando.</string>
+    <string name="home_tracking_card_background">Android restringió a PennyWise en segundo plano.</string>
+    <string name="home_tracking_card_fix">Arreglar</string>
+    <string name="home_tracking_card_dismiss">Ocultar por una semana</string>
+</resources>

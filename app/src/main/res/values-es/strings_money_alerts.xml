@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>    <!-- LosandWin: traducción al español -->
+    <string name="money_alert_channel_name">Alertas de presupuesto y saldo</string>
+    <string name="money_alert_channel_description">Cuando un presupuesto va alto o el saldo de una cuenta baja</string>
+    <string name="budget_alert_warning_title">%1$s: %2$d%% usado</string>
+    <string name="budget_alert_warning_text">Quedan %1$s, unos %2$s al día</string>
+    <string name="budget_alert_over_title">%1$s: presupuesto superado</string>
+    <string name="budget_alert_over_text">Excedido por %1$s. Límite: %2$s</string>
+    <string name="low_balance_alert_title">Saldo bajo: %1$s</string>
+    <string name="low_balance_alert_text">%1$s, alerta fijada en %2$s</string>
+    <string name="settings_budget_alerts_title">Alertas de presupuesto</string>
+    <string name="settings_budget_alerts_subtitle">Avisa al llegar al %1$d%% al inicio de un periodo, y cuando te pasas</string>
+    <string name="settings_budget_alerts_needs_permission">Las alertas de presupuesto necesitan permiso de notificaciones</string>
+</resources>

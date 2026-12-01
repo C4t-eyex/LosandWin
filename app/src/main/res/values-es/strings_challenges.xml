@@ -16,4 +16,61 @@
     <!-- %1$d: clean days, %2$d: days needed -->
     <!-- %1$d: clean days, %2$d: days needed -->
     <!-- %1$s: the challenge's title -->
+    <!-- LosandWin: traducción al español -->
+    <string name="challenges_title">Retos</string>
+    <string name="challenges_start_one">Empezar un reto</string>
+    <string name="challenges_try_another">Probar otro</string>
+    <string name="challenges_subtitle">Se revisa contra tus transacciones, un día a la vez</string>
+    <plurals name="challenge_no_spend_title">
+        <item quantity="one">%d día sin gastar</item>
+        <item quantity="many">%d días sin gastar</item>
+        <item quantity="other">%d días sin gastar</item>
+    </plurals>
+    <plurals name="challenge_no_spend_body">
+        <item quantity="one">Cualquier %1$d de los próximos %2$d días sin gastos registrados.</item>
+        <item quantity="many">Cualesquiera %1$d de los próximos %2$d días sin gastos registrados.</item>
+        <item quantity="other">Cualesquiera %1$d de los próximos %2$d días sin gastos registrados.</item>
+    </plurals>
+    <string name="challenge_category_week_title">Una semana sin %1$s</string>
+    <string name="challenge_category_week_body">Ningún gasto en %1$s registrado durante una semana entera.</string>
+    <string name="challenge_start">Empezar</string>
+    <string name="challenge_start_description">Empezar %1$s</string>
+    <string name="challenge_active_overline">Reto activo · Día %1$d de %2$d</string>
+    <plurals name="challenge_days_done">
+        <item quantity="one">%1$d de %2$d día cumplido</item>
+        <item quantity="many">%1$d de %2$d días cumplidos</item>
+        <item quantity="other">%1$d de %2$d días cumplidos</item>
+    </plurals>
+    <string name="challenge_day_description">%1$s: %2$s</string>
+    <string name="challenge_day_clean">limpio</string>
+    <string name="challenge_day_missed">fallado, %1$s</string>
+    <string name="challenge_day_show_misses">ver qué contó</string>
+    <string name="challenge_day_today">hoy, limpio por ahora</string>
+    <string name="challenge_day_pending">aún no se cuenta nada, esperando un día por mensajes tardíos</string>
+    <string name="challenge_day_unread">aún no se cuenta nada, esperando leer los mensajes de ese día</string>
+    <string name="challenge_day_future">por venir</string>
+    <string name="challenge_missed_on">Contado el %1$s</string>
+    <string name="challenge_today_no_spend">Hoy por ahora: ningún gasto registrado. ¡Sigue así!</string>
+    <string name="challenge_today_no_category">Hoy por ahora: nada de %1$s registrado. ¡Sigue así!</string>
+    <string name="challenge_today_missed">Hoy se contó %1$s. Mañana es un día nuevo.</string>
+    <string name="challenge_last_day_settling">Ese fue el último día. Cuenta mañana, cuando lleguen los mensajes tardíos del banco.</string>
+    <string name="challenge_out_of_reach">Esta vez ya no se puede. Abandónalo para empezar otro, o deja que termine la semana.</string>
+    <string name="challenge_paused">En pausa: ningún día cuenta mientras PennyWise no pueda leer los mensajes de tu banco.</string>
+    <string name="challenge_reading_inbox">Leyendo los mensajes de tu banco de los días hasta hoy. Cuentan cuando termine.</string>
+    <string name="challenge_inbox_unread">Algunos días cuentan cuando PennyWise haya leído sus mensajes del banco. Sincroniza en Inicio para leerlos ahora.</string>
+    <string name="challenge_give_up">Abandonar</string>
+    <string name="challenge_give_up_title">¿Detener este reto?</string>
+    <string name="challenge_give_up_body">No pasa nada. Puedes empezar otro cuando quieras.</string>
+    <string name="challenge_keep_going">Seguir</string>
+    <string name="challenge_won_title">¡Lo lograste!</string>
+    <string name="challenge_won_body">%1$s, cumplido. Buen trabajo.</string>
+    <string name="challenge_close_title">%1$d de %2$d, ¡casi!</string>
+    <plurals name="challenge_lost_title">
+        <item quantity="one">%1$d de %2$d día</item>
+        <item quantity="many">%1$d de %2$d días</item>
+        <item quantity="other">%1$d de %2$d días</item>
+    </plurals>
+    <string name="challenge_lost_body">%1$s terminó. Cada día limpio igual contó.</string>
+    <string name="challenge_try_again">Intentar de nuevo</string>
+    <string name="challenge_done">Listo</string>
 </resources>

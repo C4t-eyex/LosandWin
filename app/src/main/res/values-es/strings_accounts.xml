@@ -276,4 +276,57 @@
     <string name="loan_detail_add">Agregar</string>
     <!-- Card bill on a credit card's page (Safe to spend sets it aside) -->
     <!-- Net worth: what you own minus what you owe, per currency -->
+    <!-- LosandWin: traducción al español -->
+    <string name="balance_history_source_manual">Manual</string>
+    <string name="manage_accounts_limit_used">%1$d%% del cupo de %2$s usado</string>
+    <string name="manage_accounts_available_amount">%1$s disponible</string>
+    <string name="manage_accounts_summary_held">En tus cuentas</string>
+    <string name="manage_accounts_summary_owed">Deuda en tarjetas</string>
+    <string name="manage_accounts_cards_unused_limit">Cupo sin usar</string>
+    <string name="manage_accounts_cards_unpaid_bills">Facturas sin pagar</string>
+    <plurals name="manage_accounts_cards_no_limit">
+        <item quantity="one">%1$d tarjeta no tiene cupo definido, así que no está en Cupo sin usar.</item>
+        <item quantity="many">%1$d tarjetas no tienen cupo definido, así que no están en Cupo sin usar.</item>
+        <item quantity="other">%1$d tarjetas no tienen cupo definido, así que no están en Cupo sin usar.</item>
+    </plurals>
+    <plurals name="manage_accounts_cards_no_bill">
+        <item quantity="one">%1$d tarjeta debe dinero sin factura actual registrada, así que no está en Facturas sin pagar.</item>
+        <item quantity="many">%1$d tarjetas deben dinero sin factura actual registrada, así que no están en Facturas sin pagar.</item>
+        <item quantity="other">%1$d tarjetas deben dinero sin factura actual registrada, así que no están en Facturas sin pagar.</item>
+    </plurals>
+    <string name="manage_accounts_alias_label">Alias</string>
+    <string name="manage_accounts_card_sms">SMS: %1$s</string>
+    <string name="loan_overflow_title">%1$s más de lo adeudado</string>
+    <string name="loan_overflow_message_paid">Este pago cubre lo que le debías a %1$s, y %2$s más. ¿Qué es lo extra?</string>
+    <string name="loan_overflow_message_received">Este pago cubre lo que %1$s te debía, y %2$s más. ¿Qué es lo extra?</string>
+    <string name="loan_overflow_own_spend">Gasto mío</string>
+    <string name="loan_overflow_own_income">Ingreso mío</string>
+    <string name="loan_overflow_they_owe">%1$s me debe</string>
+    <string name="loan_overflow_i_owe">Le debo a %1$s</string>
+    <string name="loan_detail_original_chip">Original</string>
+    <string name="card_bill_title">Factura de la tarjeta</string>
+    <string name="card_bill_edit">Editar factura de la tarjeta</string>
+    <string name="card_bill_due">%1$s vence el %2$s</string>
+    <string name="card_bill_overdue">%1$s vencido, vencía el %2$s</string>
+    <string name="card_bill_paid_part">%1$s pagado de %2$s</string>
+    <string name="card_bill_paid">Pagada. Añade el monto del próximo extracto cuando llegue.</string>
+    <string name="card_bill_new_statement">Cerró un extracto más reciente. Añade su monto.</string>
+    <string name="card_bill_add">Añade el día de pago y el monto del extracto, y Disponible para gastar apartará esta factura.</string>
+    <string name="card_bill_due_day_label">Día de pago</string>
+    <string name="card_bill_due_day_description">Día del mes en que vence la factura</string>
+    <string name="card_bill_due_day_not_set">Sin definir. Escribe el día del mes en que vence la factura.</string>
+    <string name="card_bill_due_day_error">Escribe un día del 1 al 31</string>
+    <string name="card_bill_amount_label">Monto del extracto (%1$s)</string>
+    <string name="card_bill_amount_hint">El total de tu último extracto</string>
+    <string name="card_bill_amount_new_hint">El total de tu nuevo extracto. Si lo dejas vacío, la última factura queda como está.</string>
+    <string name="card_bill_clear_title">¿Borrar la factura de la tarjeta?</string>
+    <string name="card_bill_clear_message">Se quitan el día de pago y el monto del extracto, y Disponible para gastar deja de apartar esta factura.</string>
+    <string name="net_worth_title">Patrimonio neto</string>
+    <string name="net_worth_back">Atrás</string>
+    <string name="net_worth_empty_headline">Aún no hay cuentas</string>
+    <string name="net_worth_empty_body">Añade una cuenta, o deja que PennyWise lea los SMS de tu banco, para ver lo que tienes menos lo que debes.</string>
+    <string name="net_worth_summary_hint">Lo que tienes menos lo que debes</string>
+    <string name="net_worth_assets">Cuentas</string>
+    <string name="net_worth_cards">Tarjetas de crédito</string>
+    <string name="net_worth_loans">Préstamos</string>
 </resources>

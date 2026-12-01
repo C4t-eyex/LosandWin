@@ -1,4 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The chip beside the Chat tab while its mascot reacts: a few words on what the user just did. -->
+    <!-- LosandWin: traducción al español -->
+    <string name="mascot_chip_goal_reached">Meta alcanzada</string>
+    <string name="mascot_chip_paid_off">Pagado</string>
+    <string name="mascot_chip_learned">Aprendido</string>
+    <string name="mascot_chip_backup_saved">Copia guardada</string>
+    <string name="mascot_chip_restored">Restaurado</string>
+    <string name="mascot_chip_bill_tracked">Ahora en seguimiento</string>
+    <plurals name="mascot_chip_rules_applied">
+        <item quantity="one">%d actualizada</item>
+        <item quantity="many">%d actualizadas</item>
+        <item quantity="other">%d actualizadas</item>
+    </plurals>
+    <plurals name="mascot_chip_imported">
+        <item quantity="one">%d importada</item>
+        <item quantity="many">%d importadas</item>
+        <item quantity="other">%d importadas</item>
+    </plurals>
 </resources>

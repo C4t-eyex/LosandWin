@@ -10,4 +10,33 @@
     <!-- A weekday and a date, e.g. "Monday, 16 Nov 2026"; %1$s = the weekday, %2$s = the date -->
     <!-- The sheet for one day -->
     <!-- Opens that day's transactions in one currency, the net spend beside it; %1$s = a currency code, e.g. "INR" -->
+    <!-- LosandWin: traducción al español -->
+    <string name="calendar_title">Calendario de gastos</string>
+    <string name="calendar_open">Calendario de gastos</string>
+    <string name="calendar_back">Atrás</string>
+    <string name="calendar_previous_month">Mes anterior</string>
+    <string name="calendar_next_month">Mes siguiente</string>
+    <string name="calendar_this_month">Este mes</string>
+    <string name="calendar_legend_due">Pago pendiente</string>
+    <string name="calendar_legend_less">Gastaste menos</string>
+    <string name="calendar_legend_more">Gastaste más</string>
+    <string name="calendar_amounts_hidden">Montos ocultos</string>
+    <string name="calendar_empty_headline">Nada gastado ni por pagar en %1$s</string>
+    <string name="calendar_empty_body">Aquí aparecen los gastos de los SMS de tu banco, y las suscripciones, pagos recurrentes y facturas de tarjeta que sigues.</string>
+    <string name="calendar_day_spent">Gastaste %1$s</string>
+    <plurals name="calendar_day_due">
+        <item quantity="one">%d pago pendiente</item>
+        <item quantity="many">%d pagos pendientes</item>
+        <item quantity="other">%d pagos pendientes</item>
+    </plurals>
+    <string name="calendar_day_today">Hoy</string>
+    <string name="calendar_day_date">%1$s, %2$s</string>
+    <string name="calendar_day_section_spent">Gastado</string>
+    <string name="calendar_day_section_due">Por pagar</string>
+    <string name="calendar_day_transactions">%1$s transacciones</string>
+    <string name="calendar_day_empty">Nada gastado ni por pagar este día.</string>
+    <string name="calendar_kind_subscription">Suscripción</string>
+    <string name="calendar_kind_recurring">Pago recurrente</string>
+    <string name="calendar_kind_card">Factura de tarjeta</string>
+    <string name="calendar_kind_card_overdue">Factura de tarjeta, vencida</string>
 </resources>

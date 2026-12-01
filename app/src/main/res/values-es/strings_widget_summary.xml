@@ -14,4 +14,7 @@
     <string name="widget_cash_label">Efectivo</string>
     <string name="widget_cash_spend">Gasto en efectivo</string>
     <string name="widget_cash_description">Un toque para registrar el efectivo que acabas de gastar.</string>
+    <!-- LosandWin: traducción al español -->
+    <string name="widget_budget_mood_on_track">Vas bien</string>
+    <string name="widget_budget_mood_fast">Gastando rápido</string>
 </resources>

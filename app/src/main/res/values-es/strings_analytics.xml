@@ -335,4 +335,84 @@
     <!-- The period is still running, so it is compared with the same days of the previous one -->
     <!-- %1$s = average amount of one transaction -->
     <!-- A suggested question; %1$s = a month, e.g. "August" -->
+    <!-- LosandWin: traducción al español -->
+    <string name="analytics_group_by_pro">Pro</string>
+    <string name="analytics_filter_tag">Etiqueta</string>
+    <string name="analytics_filter_all_tags">Todas las etiquetas</string>
+    <string name="insights_category_share_label">Porcentaje</string>
+    <string name="insights_category_share_value">%1$d%%</string>
+    <string name="insights_category_count_label">Transacciones</string>
+    <string name="insights_category_average_label">Promedio</string>
+    <string name="insights_category_top_merchants">Comercios principales</string>
+    <string name="insights_category_see_transactions">Ver transacciones</string>
+    <string name="insights_category_focus">Mostrar solo esta categoría aquí</string>
+    <string name="analytics_percent">%1$d%%</string>
+    <string name="analytics_summary_total">TOTAL</string>
+    <string name="analytics_pie_percent">(%1$d%%)</string>
+    <string name="budget_month_kept_title">%1$s terminó dentro del presupuesto</string>
+    <string name="budget_month_kept_body">Se respetaron todos los límites de gasto mensuales. Buen trabajo.</string>
+    <string name="budget_month_kept_dismiss">Descartar</string>
+    <string name="budgets_percent">%1$d%%</string>
+    <string name="budgets_date_range">%1$s – %2$s</string>
+    <string name="plan_overline">Presupuestos, facturas y metas</string>
+    <string name="plan_budget_month">Presupuesto de %1$s</string>
+    <string name="plan_budget_left_of">restante de %1$s</string>
+    <string name="plan_budget_over_of">por encima de tu límite de %1$s</string>
+    <plurals name="plan_budget_days_left_per_day">
+        <item quantity="one">Falta %1$d día · unos %2$s al día</item>
+        <item quantity="many">Faltan %1$d días · unos %2$s al día</item>
+        <item quantity="other">Faltan %1$d días · unos %2$s al día</item>
+    </plurals>
+    <plurals name="plan_budget_days_left">
+        <item quantity="one">Falta %1$d día</item>
+        <item quantity="many">Faltan %1$d días</item>
+        <item quantity="other">Faltan %1$d días</item>
+    </plurals>
+    <string name="plan_budget_status_on_track">Vas bien</string>
+    <string name="plan_budget_status_close">Te estás acercando</string>
+    <string name="plan_budget_status_almost">Casi agotado</string>
+    <string name="plan_budget_status_over">Presupuesto superado</string>
+    <string name="plan_budget_left">restante</string>
+    <string name="plan_budget_over">excedido</string>
+    <string name="plan_budget_spent_of">%1$s de %2$s gastado</string>
+    <string name="plan_budget_show_details">Mostrar detalles</string>
+    <string name="plan_budget_hide_details">Ocultar detalles</string>
+    <string name="budget_edit_color">Color</string>
+    <string name="budget_edit_resets_last_working_day">Se reinicia el último día hábil de cada mes</string>
+    <string name="budget_edit_rollover">Trasladar lo no gastado o excedido</string>
+    <string name="budget_edit_rollover_subtitle">Lo no gastado se suma al siguiente periodo y lo excedido se le resta, hasta el valor de un presupuesto.</string>
+    <string name="budget_rollover_carried_in">Base %1$s + %2$s trasladado = %3$s</string>
+    <string name="budget_rollover_carried_out">Base %1$s − %2$s excedido = %3$s</string>
+    <string name="budget_rollover_incomplete">No se trasladó nada: parte del gasto del periodo anterior no tenía tasa de cambio. Añádela o actualízala en Ajustes › Moneda › Tasas de cambio.</string>
+    <string name="budget_rollover_add_rate">Añadir tasa de cambio</string>
+    <string name="budget_rollover_starts_next_week">El traslado empieza con el presupuesto de la próxima semana</string>
+    <string name="budget_rollover_starts_next_month">El traslado empieza con el presupuesto del próximo mes</string>
+    <string name="budget_history_carried">Trasladado: %1$s</string>
+    <string name="budget_edit_window_caption">%1$s – %2$s · %3$s</string>
+    <string name="budget_history_not_started">Aún no empieza</string>
+    <string name="category_edit_color">Color</string>
+    <string name="subscriptions_back">Atrás</string>
+    <string name="subscriptions_menu_mark_received">Marcar como recibido</string>
+    <string name="subscriptions_edit_ends_after">Termina después de (pagos, opcional)</string>
+    <string name="subscriptions_payments_progress">%1$d de %2$d pagados · quedan %3$s</string>
+    <string name="subscriptions_payments_count">%1$d de %2$d pagados</string>
+    <string name="subscriptions_msg_plan_done">%1$s: los %2$d pagos están hechos</string>
+    <string name="mark_paid_candidate_subtitle">%1$s · %2$s</string>
+    <string name="analytics_overline">Tus gastos</string>
+    <string name="analytics_period_more">Más</string>
+    <string name="analytics_hero_spent">Gastado · %1$s</string>
+    <string name="analytics_hero_type">%1$s · %2$s</string>
+    <string name="analytics_fy_short">AF%1$s</string>
+    <string name="analytics_change_less">%1$d%% menos que %2$s</string>
+    <string name="analytics_change_more">%1$d%% más que %2$s</string>
+    <string name="analytics_change_same">Igual que %1$s</string>
+    <string name="analytics_change_less_so_far">%1$d%% menos que a esta altura de %2$s</string>
+    <string name="analytics_change_more_so_far">%1$d%% más que a esta altura de %2$s</string>
+    <string name="analytics_change_same_so_far">Igual que a esta altura de %1$s</string>
+    <string name="analytics_avg_per_transaction">%1$s en promedio por transacción</string>
+    <string name="analytics_where_it_went">A dónde se fue</string>
+    <string name="analytics_top_merchants_title">Comercios principales</string>
+    <string name="analytics_ask_title">¿Quieres saber la historia detrás?</string>
+    <string name="analytics_ask_why_higher">“¿Por qué %1$s fue más alto de lo normal?”</string>
+    <string name="analytics_ask_generic">“¿A dónde se fue la mayor parte de mi dinero?”</string>
 </resources>

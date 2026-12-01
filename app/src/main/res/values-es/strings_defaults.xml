@@ -13,4 +13,6 @@
     <string name="budget_group_default_fixed_costs">Gastos fijos</string>
     <string name="budget_group_default_investments">Inversiones</string>
     <string name="budget_group_default_monthly">Presupuesto mensual</string>
+    <!-- LosandWin: traducción al español -->
+    <string name="profile_default_personal">Personal</string>
 </resources>

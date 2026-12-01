@@ -39,4 +39,8 @@
     <string name="home_recurring_card_body_more">%1$s +%2$d. Revisa para recibir un recordatorio antes de cada pago.</string>
     <string name="home_recurring_card_action">Revisar</string>
     <string name="home_recurring_card_dismiss">Ocultar</string>
+    <!-- LosandWin: traducción al español -->
+    <string name="subscription_suggestion_pattern">%1$s · %2$s</string>
+    <string name="subscription_suggestion_amount_range">%1$s–%2$s</string>
+    <string name="subscription_suggestion_sheet_subtitle">%1$s · %2$s</string>
 </resources>
