@@ -72,14 +72,12 @@ internal fun MascotShape.geometry(value: Float = 0f): MascotGeometry = when (thi
         // A solid round face with soft-tipped ears. Its eye rings and diamond beak are cut
         // out of it, and so are the pill eyes inside the rings (Mascot.kt).
         // ic_notification.xml is the same drawing.
+        // LosandWin: el búho es ahora un gato. Sin anillos: solo la nariz, la boca y los
+        // bigotes se recortan de la cara (owlBeak); los ojos de píldora siguen igual.
         body = Path.combine(
             PathOperation.Difference,
             union(svgPath(OWL_FACE), stroked(svgPath(OWL_FACE), OwlEye.LINE)),
-            union(
-                stroked(Path().apply { addOval(circle(OwlEye.LEFT_X, OwlEye.Y, OwlEye.RING_R)) }, OwlEye.RING_LINE),
-                stroked(Path().apply { addOval(circle(OwlEye.RIGHT_X, OwlEye.Y, OwlEye.RING_R)) }, OwlEye.RING_LINE),
-                owlBeak(),
-            ),
+            owlBeak(),
         ),
         eyes = EyeSpec(x = 50f, y = OwlEye.Y, spacing = OwlEye.RIGHT_X - OwlEye.LEFT_X, scale = 1.1f),
         pivot = STANDING,
@@ -266,16 +264,27 @@ private fun union(vararg parts: Path): Path = parts.reduce { a, b -> Path.combin
 
 private fun svgPath(d: String): Path = PathParser().parsePathString(d).toPath()
 
+// LosandWin: cara de gato, cabeza redonda con orejas en punta.
 private const val OWL_FACE =
-    "M50 22 C58 22 64 23 70 25 L77 17 Q81 13 82 19 L83 31 C87 38 89 45 89 53 C89 74 72 89 50 89 " +
-        "C28 89 11 74 11 53 C11 45 13 38 17 31 L18 19 Q19 13 23 17 L30 25 C36 23 42 22 50 22 Z"
-private const val OWL_BEAK = "M50 66 L53 70 L50 75 L47 70 Z"
+    "M50 30 C58 30 64 31 69 33 L80 13 Q83 9 84 15 L86 38 C88 43 89 48 89 55 C89 75 72 89 50 89 " +
+        "C28 89 11 75 11 55 C11 48 12 43 14 38 L16 15 Q17 9 20 13 L31 33 C36 31 42 30 50 30 Z"
+// Nariz de gato (triángulo invertido).
+private const val OWL_BEAK = "M46 64 L54 64 L50 69 Z"
+// Boca en "w" bajo la nariz y tres bigotes a cada lado.
+private const val CAT_MOUTH = "M50 69 Q47 74 43 71 M50 69 Q53 74 57 71"
+private const val CAT_WHISKERS =
+    "M19 63 L35 66 M18 70 L35 70 M20 77 L35 74 M81 63 L65 66 M82 70 L65 70 M80 77 L65 74"
 
 /** The owl's beak as cut out of its face: the diamond with its rounded edge. */
-internal fun owlBeak(): Path = union(svgPath(OWL_BEAK), stroked(svgPath(OWL_BEAK), OwlEye.BEAK_LINE))
+internal fun owlBeak(): Path = union(
+    svgPath(OWL_BEAK),
+    stroked(svgPath(OWL_BEAK), OwlEye.BEAK_LINE),
+    stroked(svgPath(CAT_MOUTH), 2.5f),
+    stroked(svgPath(CAT_WHISKERS), 2.5f),
+)
 
 /** The middle of [owlBeak]: it grows from here as a morph becomes the owl. */
-internal val OWL_BEAK_CENTER = Offset(50f, 70.5f)
+internal val OWL_BEAK_CENTER = Offset(50f, 68f)
 
 /** [line] stroked [width] wide with round ends and joins, as a filled outline. */
 private fun stroked(line: Path, width: Float): Path {

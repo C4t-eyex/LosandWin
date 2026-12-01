@@ -1,7 +1,5 @@
 package com.pennywiseai.tracker.presentation.settings
 
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -22,10 +20,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Help
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.filled.AccountBalance
@@ -45,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -63,7 +57,6 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.core.Constants
 import com.pennywiseai.tracker.navigation.Appearance
 import com.pennywiseai.tracker.navigation.Categories
-import com.pennywiseai.tracker.navigation.Faq
 import com.pennywiseai.tracker.navigation.ImportStatement
 import com.pennywiseai.tracker.navigation.ManageAccounts
 import com.pennywiseai.tracker.navigation.Rules
@@ -104,14 +97,6 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     hubViewModel: SettingsHubViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
-    // ponytail: with no app for web links (rare) the tap does nothing rather than crashing.
-    val openLink: (String) -> Unit = { url ->
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (_: android.content.ActivityNotFoundException) {
-        }
-    }
     val isProEntitled by settingsViewModel.isProEntitled.collectAsStateWithLifecycle()
     val hub by hubViewModel.state.collectAsStateWithLifecycle()
     var showUpgradeSheet by remember { mutableStateOf(false) }
@@ -351,61 +336,8 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsGroupHeader(stringResource(R.string.settings_hub_help))
-            SettingsGroup {
-                HubRow(
-                    icon = Icons.AutoMirrored.Filled.Help,
-                    title = stringResource(R.string.settings_help_faq_title),
-                    subtitle = stringResource(R.string.settings_help_faq_subtitle),
-                    onClick = { navigate(Faq) },
-                    position = ListItemPosition.Top,
-                )
-                HubRow(
-                    icon = Icons.AutoMirrored.Filled.MenuBook,
-                    title = stringResource(R.string.settings_user_guide_title),
-                    subtitle = stringResource(R.string.settings_user_guide_subtitle),
-                    onClick = {
-                        openLink(Constants.Links.USER_GUIDE_URL)
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                )
-                HubRow(
-                    icon = Icons.Default.BugReport,
-                    title = stringResource(R.string.settings_report_issue_title),
-                    subtitle = stringResource(R.string.settings_report_issue_subtitle),
-                    onClick = {
-                        openLink("https://github.com/sarim2000/pennywiseai-tracker/issues/new/choose")
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                )
-                // Moved here from Home's overflow sheet.
-                HubRow(
-                    icon = Icons.Default.Forum,
-                    title = stringResource(R.string.home_menu_discord),
-                    subtitle = stringResource(R.string.settings_help_community_subtitle),
-                    onClick = {
-                        openLink(Constants.Links.DISCORD_URL)
-                    },
-                    position = ListItemPosition.Middle,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                )
-                HubRow(
-                    icon = Icons.Default.Star,
-                    title = stringResource(R.string.home_menu_rate),
-                    subtitle = stringResource(R.string.settings_help_rate_subtitle),
-                    onClick = {
-                        try {
-                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}")))
-                        } catch (_: android.content.ActivityNotFoundException) {
-                            openLink("https://play.google.com/store/apps/details?id=${context.packageName}")
-                        }
-                    },
-                    position = ListItemPosition.Bottom,
-                    trailingIcon = Icons.AutoMirrored.Filled.OpenInNew,
-                )
-            }
+            // LosandWin: sin la sección Ayuda (FAQ, guía, reportes, Discord, calificar en Play),
+            // que apunta a los canales de PennyWise.
 
             // App Version
             Text(

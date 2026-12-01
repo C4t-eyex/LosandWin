@@ -763,11 +763,7 @@ private const val OWL_RINGS_FROM = 0.6f
 private fun DrawScope.drawOwlCuts(e: EyeSpec, strength: Float, beak: Path, scratch: Path) {
     if (strength <= 0f) return
     val cut = CUT.copy(alpha = strength)
-    val r = OwlEye.RING_R * lerp(OWL_RINGS_FROM, 1f, strength)
-    // Both rings in one path, so where they meet isn't cut twice.
-    scratch.reset()
-    for (side in SIDES) scratch.addOval(circle(e.x + side * e.spacing / 2, e.y, r))
-    drawPath(scratch, cut, style = Stroke(OwlEye.RING_LINE), blendMode = BlendMode.DstOut)
+    // LosandWin: el gato no tiene anillos de búho; solo se abre la nariz con los bigotes.
     scale(strength, pivot = OWL_BEAK_CENTER) { drawPath(beak, cut, blendMode = BlendMode.DstOut) }
 }
 
