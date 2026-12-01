@@ -1,0 +1,20 @@
+# Datos reales: nunca al repo
+*.xlsx
+*.csv
+*.pdf
+*.pennywisebackup
+datos/
+exports/
+.env
+*.keystore
+*.jks
+local.properties
+# Android / Gradle
+.gradle/
+build/
+.idea/
+*.iml
+captures/
+# Python
+__pycache__/
+.venv/
