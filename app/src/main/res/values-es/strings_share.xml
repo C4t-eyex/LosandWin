@@ -111,11 +111,11 @@
     <string name="share_card_budget_used">del límite usado</string>
     <string name="share_card_budget_used_of">de %1$s usado</string>
     <string name="share_card_budget_spent_of">gastado de %1$s</string>
-    <string name="share_text_recap">Mi resumen, de PennyWise. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
-    <string name="share_text_spending">Cómo cambiaron mis gastos, de PennyWise. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
-    <string name="share_text_savings">Mi tasa de ahorro, de PennyWise. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
-    <string name="share_text_goal">Cómo va mi meta, de PennyWise. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
-    <string name="share_text_budget">Cómo me fue con el presupuesto, de PennyWise. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
+    <string name="share_text_recap">Mi resumen, de LosandWin. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
+    <string name="share_text_spending">Cómo cambiaron mis gastos, de LosandWin. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
+    <string name="share_text_savings">Mi tasa de ahorro, de LosandWin. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
+    <string name="share_text_goal">Cómo va mi meta, de LosandWin. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
+    <string name="share_text_budget">Cómo me fue con el presupuesto, de LosandWin. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
     <string name="share_kind_achievements">Logros</string>
     <string name="share_studio_section_achievements">Logros en la tarjeta</string>
     <string name="share_detail_date_earned">Fecha en que se consiguió</string>
@@ -129,5 +129,5 @@
         <item quantity="many">logros conseguidos</item>
         <item quantity="other">logros conseguidos</item>
     </plurals>
-    <string name="share_text_achievements">Mis logros, de PennyWise. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
+    <string name="share_text_achievements">Mis logros, de LosandWin. Registra los gastos de los SMS del banco en el mismo teléfono. https://%1$s</string>
 </resources>

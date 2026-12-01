@@ -55,9 +55,9 @@
     <string name="challenge_today_missed">Hoy se contó %1$s. Mañana es un día nuevo.</string>
     <string name="challenge_last_day_settling">Ese fue el último día. Cuenta mañana, cuando lleguen los mensajes tardíos del banco.</string>
     <string name="challenge_out_of_reach">Esta vez ya no se puede. Abandónalo para empezar otro, o deja que termine la semana.</string>
-    <string name="challenge_paused">En pausa: ningún día cuenta mientras PennyWise no pueda leer los mensajes de tu banco.</string>
+    <string name="challenge_paused">En pausa: ningún día cuenta mientras LosandWin no pueda leer los mensajes de tu banco.</string>
     <string name="challenge_reading_inbox">Leyendo los mensajes de tu banco de los días hasta hoy. Cuentan cuando termine.</string>
-    <string name="challenge_inbox_unread">Algunos días cuentan cuando PennyWise haya leído sus mensajes del banco. Sincroniza en Inicio para leerlos ahora.</string>
+    <string name="challenge_inbox_unread">Algunos días cuentan cuando LosandWin haya leído sus mensajes del banco. Sincroniza en Inicio para leerlos ahora.</string>
     <string name="challenge_give_up">Abandonar</string>
     <string name="challenge_give_up_title">¿Detener este reto?</string>
     <string name="challenge_give_up_body">No pasa nada. Puedes empezar otro cuando quieras.</string>

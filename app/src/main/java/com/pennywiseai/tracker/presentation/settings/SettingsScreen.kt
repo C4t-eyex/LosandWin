@@ -228,32 +228,22 @@ fun SettingsScreen(
             SettingsShortcutTiles(state = hub, onNavigate = navigate)
 
             // Its own block, high on the page: the highest-discoverability slot.
-            SettingsGroup {
-                if (isFdroidBuild) {
-                    SettingsNavItem(
-                        icon = Icons.Default.Favorite,
-                        title = stringResource(R.string.support_title),
-                        accent = true,
-                        subtitle = stringResource(R.string.support_subtitle),
-                        onClick = { showSupportDialog = true },
-                        position = ListItemPosition.Single,
-                    )
-                } else {
-                    // Paid users see "Active" so the row reads as status; free users
-                    // see "Upgrade" so it reads as a call to action.
-                    SettingsNavItem(
-                        icon = Icons.Default.WorkspacePremium,
-                        title = if (isProEntitled) stringResource(R.string.settings_pro_title_active) else stringResource(R.string.settings_pro_title_upgrade),
-                        accent = true,
-                        subtitle = if (isProEntitled) {
-                            stringResource(R.string.settings_pro_subtitle_active)
-                        } else {
-                            stringResource(R.string.settings_pro_subtitle_upgrade)
-                        },
-                        onClick = { showUpgradeSheet = true },
-                        position = ListItemPosition.Single,
-                    )
-                }
+            // LosandWin: la variante F-Droid ya trae todo desbloqueado; no se muestra el bloque de propinas.
+            if (!isFdroidBuild) SettingsGroup {
+                // Paid users see "Active" so the row reads as status; free users
+                // see "Upgrade" so it reads as a call to action.
+                SettingsNavItem(
+                    icon = Icons.Default.WorkspacePremium,
+                    title = if (isProEntitled) stringResource(R.string.settings_pro_title_active) else stringResource(R.string.settings_pro_title_upgrade),
+                    accent = true,
+                    subtitle = if (isProEntitled) {
+                        stringResource(R.string.settings_pro_subtitle_active)
+                    } else {
+                        stringResource(R.string.settings_pro_subtitle_upgrade)
+                    },
+                    onClick = { showUpgradeSheet = true },
+                    position = ListItemPosition.Single,
+                )
             }
 
             fun open(section: SettingsSection) = navigate(SettingsPage(section))

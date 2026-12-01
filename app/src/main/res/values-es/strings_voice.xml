@@ -23,6 +23,6 @@
     <string name="voice_error_permission">El acceso al micrófono está desactivado. Toca el micrófono para permitirlo.</string>
     <string name="voice_error_generic">La entrada de voz se detuvo. Inténtalo de nuevo.</string>
     <string name="voice_online_title">¿Usar voz en línea para %1$s?</string>
-    <string name="voice_online_body">%1$s no está disponible sin conexión en este teléfono. %2$s convertirá tu voz en texto por internet. PennyWise no graba ni guarda el audio, y el texto lo envías tú.</string>
+    <string name="voice_online_body">%1$s no está disponible sin conexión en este teléfono. %2$s convertirá tu voz en texto por internet. LosandWin no graba ni guarda el audio, y el texto lo envías tú.</string>
     <string name="voice_online_confirm">Usar en línea</string>
 </resources>

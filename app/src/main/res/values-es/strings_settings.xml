@@ -7,8 +7,8 @@
     <!-- Shared dialog actions -->
     <string name="settings_action_cancel">Cancelar</string>
     <string name="settings_action_ok">Aceptar</string>
-    <!-- PennyWise Pro -->
-    <string name="settings_pro_title_upgrade">Pásate a PennyWise Pro</string>
+    <!-- LosandWin Pro -->
+    <string name="settings_pro_title_upgrade">Pásate a LosandWin Pro</string>
     <string name="settings_pro_subtitle_active">Activo · todas las funciones avanzadas desbloqueadas</string>
     <string name="settings_pro_subtitle_upgrade">Reglas, estados de cuenta, exportaciones ilimitadas y más</string>
     <!-- Personalization -->
@@ -103,7 +103,7 @@
     <string name="settings_import_data_subtitle">Restaura datos desde una copia de seguridad</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">Importar transacciones (CSV)</string>
-    <string name="settings_import_csv_subtitle">Importa desde un CSV exportado de PennyWise</string>
+    <string name="settings_import_csv_subtitle">Importa desde un CSV exportado de LosandWin</string>
     <string name="settings_unrecognized_sms_title">SMS no reconocidos</string>
     <string name="settings_unrecognized_sms_subtitle">Consulta y reporta mensajes bancarios no compatibles</string>
     <string name="settings_delete_all_title">Eliminar todas las transacciones</string>
@@ -191,7 +191,7 @@
     <string name="settings_save_backup_choose">Elige cómo quieres guardarla:</string>
     <string name="settings_save_backup_to_files">Guardar en Archivos</string>
     <string name="settings_save_backup_share">Compartir</string>
-    <string name="settings_share_backup_subject">Copia de seguridad de PennyWise</string>
+    <string name="settings_share_backup_subject">Copia de seguridad de LosandWin</string>
     <string name="settings_share_backup_chooser">Compartir copia de seguridad</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">Notificaciones</string>
@@ -203,7 +203,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">Resumen diario</string>
     <string name="settings_daily_summary_subtitle">Un resumen de los gastos del día a las 21:00</string>
-    <string name="settings_daily_summary_needs_permission">Permite las notificaciones de PennyWise para recibir el resumen diario.</string>
+    <string name="settings_daily_summary_needs_permission">Permite las notificaciones de LosandWin para recibir el resumen diario.</string>
     <!-- AI Features -->
     <string name="settings_ai_section">Funciones de AI</string>
     <string name="settings_ai_chat_title">Asistente de chat con AI</string>
@@ -318,8 +318,8 @@
     <string name="webhooks_editor_name">Nombre</string>
     <string name="webhooks_editor_url">URL del endpoint HTTPS</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">PennyWise enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d hora. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
-        <item quantity="other">PennyWise enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d horas. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
+        <item quantity="one">LosandWin enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d hora. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
+        <item quantity="other">LosandWin enviará los datos financieros seleccionados fuera de este teléfono a esta URL cada %1$d horas. Android puede retrasar los envíos en segundo plano. Usa solo una URL de confianza.</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">El envío automático está desactivado. La sincronización manual envía los datos financieros seleccionados fuera de este teléfono a esta URL. Usa solo una URL de confianza.</string>
     <string name="webhooks_editor_http_warning">HTTP envía los datos y las credenciales de los encabezados sin cifrar.</string>
@@ -429,7 +429,7 @@
     <string name="settings_search_keywords_dark">modo oscuro, tema oscuro, modo noche, tema, dark</string>
     <string name="settings_search_keywords_light">modo claro, tema claro, modo día, tema, light</string>
     <string name="settings_search_keywords_app_lock">contraseña, PIN, huella, desbloqueo facial, biometría</string>
-    <string name="settings_pro_title_active">PennyWise Pro</string>
+    <string name="settings_pro_title_active">LosandWin Pro</string>
     <string name="settings_atm_cash_to_wallet_title">Enviar el efectivo del cajero a la billetera de Efectivo</string>
     <string name="settings_atm_cash_to_wallet_subtitle">Los retiros van a tu billetera de Efectivo en vez de contar como gasto</string>
     <string name="settings_number_format_indian_example">1,50,000 (lakh / crore)</string>
@@ -509,7 +509,7 @@
     <string name="settings_ai_error">Error</string>
     <string name="settings_ai_download_progress">%1$d MB / %2$d MB</string>
     <string name="settings_webhooks_title">Webhooks</string>
-    <string name="settings_app_version">PennyWise v%1$s</string>
+    <string name="settings_app_version">LosandWin v%1$s</string>
     <string name="settings_hub_money">Tu dinero</string>
     <string name="settings_hub_privacy_data">Privacidad y datos</string>
     <string name="settings_hub_advanced">Avanzado</string>
@@ -554,12 +554,12 @@
     <string name="settings_data_summary">Copia, restaurar, importar, borrar</string>
     <string name="settings_ai_summary">Chat en el dispositivo, conectar apps de IA</string>
     <string name="settings_developer_summary">Webhooks, detalles técnicos</string>
-    <string name="settings_tracking_intro">PennyWise lee los mensajes y notificaciones del banco aquí mismo en el teléfono para añadir las transacciones por ti.</string>
+    <string name="settings_tracking_intro">LosandWin lee los mensajes y notificaciones del banco aquí mismo en el teléfono para añadir las transacciones por ti.</string>
     <string name="settings_accounts_categories_intro">Elige qué cuentas se siguen y cómo se clasifican las transacciones.</string>
     <string name="settings_planning_intro">Administra tu ciclo de presupuesto, tus transacciones recurrentes y tus préstamos. El ciclo de presupuesto define el periodo que se ve en Inicio y en Análisis.</string>
     <string name="settings_currency_intro">Cada transacción conserva su moneda original. Tu moneda predeterminada se usa para los totales y las conversiones, y el modo Unificado muestra todo en una sola moneda.</string>
     <string name="settings_formats_intro">Elige cómo se ven los textos, los montos y las fechas en la app.</string>
-    <string name="settings_notifications_intro">Elige de qué te avisa PennyWise. Cada tipo de alerta también se puede silenciar por separado en los ajustes del sistema.</string>
+    <string name="settings_notifications_intro">Elige de qué te avisa LosandWin. Cada tipo de alerta también se puede silenciar por separado en los ajustes del sistema.</string>
     <string name="settings_security_intro">Mantén tus finanzas privadas cuando otra persona tenga tu teléfono.</string>
     <string name="settings_data_intro">Tus datos solo viven en este teléfono, así que haz una copia antes de cambiar o restablecer tu dispositivo.</string>
     <string name="settings_ai_intro">El chat con IA funciona por completo en tu teléfono. Las apps de IA conectadas solo pueden leer tus datos mientras lo permitas.</string>

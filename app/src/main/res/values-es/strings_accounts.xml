@@ -324,7 +324,7 @@
     <string name="net_worth_title">Patrimonio neto</string>
     <string name="net_worth_back">Atrás</string>
     <string name="net_worth_empty_headline">Aún no hay cuentas</string>
-    <string name="net_worth_empty_body">Añade una cuenta, o deja que PennyWise lea los SMS de tu banco, para ver lo que tienes menos lo que debes.</string>
+    <string name="net_worth_empty_body">Añade una cuenta, o deja que LosandWin lea los SMS de tu banco, para ver lo que tienes menos lo que debes.</string>
     <string name="net_worth_summary_hint">Lo que tienes menos lo que debes</string>
     <string name="net_worth_assets">Cuentas</string>
     <string name="net_worth_cards">Tarjetas de crédito</string>

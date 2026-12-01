@@ -615,10 +615,8 @@ class ManageAccountsViewModel @Inject constructor(
                     _uiState.update { it.copy(hiddenAccounts = hidden) }
                 }
 
-                // F-Droid-only tip nudge; gate on flavor first so Play builds
-                // don't silently consume the global cooldown.
-                val nudge = com.pennywiseai.tracker.BuildConfig.IS_FDROID_BUILD &&
-                    userPreferencesRepository.claimSupportNudge()
+                // LosandWin: sin el aviso de propinas (era solo de la variante F-Droid).
+                val nudge = false
                 _uiState.update {
                     it.copy(
                         successMessage = UiText.Plural(R.plurals.manage_accounts_msg_merged, moved, listOf(moved, AccountBalanceEntity.accountLabel(target.bankName, target.accountLast4))),

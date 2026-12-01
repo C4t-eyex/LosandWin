@@ -23,7 +23,7 @@
     <string name="reimburse_sheet_title">¿Con qué te lo devolvieron?</string>
     <string name="reimburse_sheet_hint">Dinero recibido en %1$s desde el %2$s</string>
     <string name="reimburse_sheet_unlinked">Sin pago vinculado</string>
-    <string name="reimburse_sheet_unlinked_hint">Efectivo, o un pago que PennyWise no registró</string>
+    <string name="reimburse_sheet_unlinked_hint">Efectivo, o un pago que LosandWin no registró</string>
     <string name="reimburse_sheet_empty">No has recibido dinero en esta moneda desde entonces.</string>
     <string name="reimburse_screen_title">Reembolsos</string>
     <string name="reimburse_waiting_label">Esperando el reembolso</string>

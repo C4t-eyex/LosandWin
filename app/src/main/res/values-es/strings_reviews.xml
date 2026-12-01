@@ -46,7 +46,7 @@
     <string name="review_target_same_span">el mismo periodo de %1$d</string>
     <string name="review_coverage">Basado en las transacciones registradas. No incluye el efectivo que no añadiste.</string>
     <string name="review_coverage_span">Basado en las transacciones registradas del %1$s al %2$s. No incluye el efectivo que no añadiste.</string>
-    <string name="review_pdf_title">Informe de PennyWise</string>
+    <string name="review_pdf_title">Informe de LosandWin</string>
     <string name="review_pdf_profile">Perfil: %1$s</string>
     <string name="review_pdf_created">Creado el %1$s</string>
     <string name="review_pdf_net">Neto</string>
@@ -62,7 +62,7 @@
     <string name="review_banner_year_subtitle">A dónde se fue el año, según lo que registraste</string>
     <string name="settings_weekly_summary_title">Resumen semanal</string>
     <string name="settings_weekly_summary_subtitle">El gasto de la semana pasada comparado con la anterior</string>
-    <string name="settings_weekly_summary_needs_permission">Permite las notificaciones de PennyWise para recibir el resumen semanal.</string>
+    <string name="settings_weekly_summary_needs_permission">Permite las notificaciones de LosandWin para recibir el resumen semanal.</string>
     <string name="notif_weekly_channel_name">Resumen semanal</string>
     <string name="notif_weekly_channel_description">Un resumen corto del gasto de la semana pasada</string>
     <string name="notif_weekly_title">La semana pasada gastaste %1$s</string>

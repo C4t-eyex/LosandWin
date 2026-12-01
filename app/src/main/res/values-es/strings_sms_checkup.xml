@@ -2,7 +2,7 @@
 <resources>    <!-- LosandWin: traducción al español -->
     <string name="sms_checkup_title">Revisión de SMS</string>
     <string name="sms_checkup_settings_subtitle">Averigua por qué no apareció una transacción</string>
-    <string name="sms_checkup_all_good">Todo se ve bien. PennyWise puede leer los SMS de tu banco.</string>
+    <string name="sms_checkup_all_good">Todo se ve bien. LosandWin puede leer los SMS de tu banco.</string>
     <plurals name="sms_checkup_needs_attention">
         <item quantity="one">%d cosa necesita tu atención.</item>
         <item quantity="many">%d cosas necesitan tu atención.</item>
@@ -10,18 +10,18 @@
     </plurals>
     <string name="sms_checkup_section_access">Acceso</string>
     <string name="sms_checkup_sms_title">Acceso a SMS</string>
-    <string name="sms_checkup_sms_why">Sin él, PennyWise no puede leer los mensajes de tu banco, ni viejos ni nuevos.</string>
+    <string name="sms_checkup_sms_why">Sin él, LosandWin no puede leer los mensajes de tu banco, ni viejos ni nuevos.</string>
     <string name="sms_checkup_notifications_title">Notificaciones de apps bancarias</string>
-    <string name="sms_checkup_notifications_why">Opcional. Permite que PennyWise lea pagos de las apps que elijas, para bancos que no envían SMS.</string>
+    <string name="sms_checkup_notifications_why">Opcional. Permite que LosandWin lea pagos de las apps que elijas, para bancos que no envían SMS.</string>
     <string name="sms_checkup_turn_on">Activar</string>
     <string name="sms_checkup_section_background">Segundo plano</string>
-    <string name="sms_checkup_background_why">Android puede pausar PennyWise e impedir que lleguen transacciones nuevas.</string>
+    <string name="sms_checkup_background_why">Android puede pausar LosandWin e impedir que lleguen transacciones nuevas.</string>
     <plurals name="sms_checkup_background_steps_left">
-        <item quantity="one">Android puede pausar PennyWise e impedir que lleguen transacciones nuevas. Falta %d paso.</item>
-        <item quantity="many">Android puede pausar PennyWise e impedir que lleguen transacciones nuevas. Faltan %d pasos.</item>
-        <item quantity="other">Android puede pausar PennyWise e impedir que lleguen transacciones nuevas. Faltan %d pasos.</item>
+        <item quantity="one">Android puede pausar LosandWin e impedir que lleguen transacciones nuevas. Falta %d paso.</item>
+        <item quantity="many">Android puede pausar LosandWin e impedir que lleguen transacciones nuevas. Faltan %d pasos.</item>
+        <item quantity="other">Android puede pausar LosandWin e impedir que lleguen transacciones nuevas. Faltan %d pasos.</item>
     </plurals>
-    <string name="sms_checkup_background_restricted">Android restringió a PennyWise en segundo plano, así que no pueden llegar transacciones nuevas.</string>
+    <string name="sms_checkup_background_restricted">Android restringió a LosandWin en segundo plano, así que no pueden llegar transacciones nuevas.</string>
     <string name="sms_checkup_review">Revisar</string>
     <string name="sms_checkup_section_scan">Último escaneo</string>
     <string name="sms_checkup_scan_never">Aún no hay escaneos</string>
@@ -45,9 +45,9 @@
         <item quantity="other">Se revisaron %1$s mensajes: %2$s nuevos</item>
     </plurals>
     <plurals name="sms_checkup_scan_summary_existing">
-        <item quantity="one">Se revisó %1$s mensaje: %2$s nuevos, %3$s ya estaban en PennyWise</item>
-        <item quantity="many">Se revisaron %1$s mensajes: %2$s nuevos, %3$s ya estaban en PennyWise</item>
-        <item quantity="other">Se revisaron %1$s mensajes: %2$s nuevos, %3$s ya estaban en PennyWise</item>
+        <item quantity="one">Se revisó %1$s mensaje: %2$s nuevos, %3$s ya estaban en LosandWin</item>
+        <item quantity="many">Se revisaron %1$s mensajes: %2$s nuevos, %3$s ya estaban en LosandWin</item>
+        <item quantity="other">Se revisaron %1$s mensajes: %2$s nuevos, %3$s ya estaban en LosandWin</item>
     </plurals>
     <plurals name="sms_checkup_scan_summary_stopped">
         <item quantity="one">Se revisó %1$s mensaje antes de detenerse: %2$s nuevos</item>
@@ -55,17 +55,17 @@
         <item quantity="other">Se revisaron %1$s mensajes antes de detenerse: %2$s nuevos</item>
     </plurals>
     <plurals name="sms_checkup_scan_summary_stopped_existing">
-        <item quantity="one">Se revisó %1$s mensaje antes de detenerse: %2$s nuevos, %3$s ya estaban en PennyWise</item>
-        <item quantity="many">Se revisaron %1$s mensajes antes de detenerse: %2$s nuevos, %3$s ya estaban en PennyWise</item>
-        <item quantity="other">Se revisaron %1$s mensajes antes de detenerse: %2$s nuevos, %3$s ya estaban en PennyWise</item>
+        <item quantity="one">Se revisó %1$s mensaje antes de detenerse: %2$s nuevos, %3$s ya estaban en LosandWin</item>
+        <item quantity="many">Se revisaron %1$s mensajes antes de detenerse: %2$s nuevos, %3$s ya estaban en LosandWin</item>
+        <item quantity="other">Se revisaron %1$s mensajes antes de detenerse: %2$s nuevos, %3$s ya estaban en LosandWin</item>
     </plurals>
     <string name="sms_checkup_live_sms">El último SMS nuevo llegó %1$s</string>
     <string name="sms_checkup_show_details">Mostrar detalles</string>
     <string name="sms_checkup_hide_details">Ocultar detalles</string>
     <string name="sms_checkup_count_saved">Añadidos</string>
-    <string name="sms_checkup_count_duplicates">Ya estaban en PennyWise</string>
+    <string name="sms_checkup_count_duplicates">Ya estaban en LosandWin</string>
     <string name="sms_checkup_count_excluded">Omitidos por tus reglas o cuentas ignoradas</string>
-    <string name="sms_checkup_count_unrecognised">Mensajes del banco en un formato que PennyWise aún no conoce</string>
+    <string name="sms_checkup_count_unrecognised">Mensajes del banco en un formato que LosandWin aún no conoce</string>
     <string name="sms_checkup_count_special">Actualizaciones de saldo y de domiciliaciones</string>
     <string name="sms_checkup_count_discarded">No son transacciones, como ofertas y códigos OTP</string>
     <string name="sms_checkup_count_failed">Leídos, pero no se pudieron guardar</string>
@@ -81,7 +81,7 @@
         <item quantity="many">%d mensajes del banco esperan revisión</item>
         <item quantity="other">%d mensajes del banco esperan revisión</item>
     </plurals>
-    <string name="sms_checkup_not_imported_body">PennyWise aún no conoce estos formatos. Revísalos para añadir la transacción tú mismo o reportar el formato.</string>
+    <string name="sms_checkup_not_imported_body">LosandWin aún no conoce estos formatos. Revísalos para añadir la transacción tú mismo o reportar el formato.</string>
     <string name="sms_checkup_not_imported_none">Nada espera revisión</string>
-    <string name="sms_checkup_not_imported_none_waiting_body">El último escaneo encontró mensajes del banco en un formato que PennyWise aún no conoce. No aparecen los que ya atendiste ni los de más de 30 días.</string>
+    <string name="sms_checkup_not_imported_none_waiting_body">El último escaneo encontró mensajes del banco en un formato que LosandWin aún no conoce. No aparecen los que ya atendiste ni los de más de 30 días.</string>
 </resources>

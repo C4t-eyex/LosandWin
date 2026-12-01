@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ══ Teach PennyWise a message (#279) ══ -->
+    <!-- ══ Teach LosandWin a message (#279) ══ -->
     <string name="teach_action">Teach</string>
-    <string name="teach_title">Teach PennyWise this message</string>
+    <string name="teach_title">Teach LosandWin this message</string>
     <string name="teach_field_amount">Amount</string>
     <string name="teach_field_merchant">Merchant</string>
     <string name="teach_field_account">Account</string>
@@ -25,7 +25,7 @@
     <string name="teach_need_currency">Choose the currency</string>
     <string name="teach_need_format">Choose which amount it is</string>
     <string name="teach_need_direction">Choose money out or in</string>
-    <string name="teach_cannot_learn">PennyWise can\'t read this back reliably. Try tapping different words, or add more of the merchant\'s name.</string>
+    <string name="teach_cannot_learn">LosandWin can\'t read this back reliably. Try tapping different words, or add more of the merchant\'s name.</string>
     <string name="teach_saved">Added. Similar messages will ask before they\'re added.</string>
     <string name="teach_added">Added.</string>
     <string name="teach_settled">Not added: it\'s already there, or your settings skip it.</string>
@@ -37,7 +37,7 @@
     <string name="teach_picker_empty">Nothing to teach right now.</string>
     <string name="teach_taught_count">Taught (%1$d)</string>
     <string name="teach_taught_title">Taught messages</string>
-    <string name="teach_taught_body">PennyWise reads these shapes and asks you before adding. Removing one keeps the transactions it added.</string>
+    <string name="teach_taught_body">LosandWin reads these shapes and asks you before adding. Removing one keeps the transactions it added.</string>
     <string name="teach_delete_template">Remove</string>
     <string name="notif_taught_text">From %1$s. Add it, or tap to review.</string>
 </resources>

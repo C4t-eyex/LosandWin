@@ -5,7 +5,7 @@
     <!-- Android's notification channel, listed in system settings -->
     <!-- LosandWin: traducción al español -->
     <string name="conscience_title">Conciencia</string>
-    <string name="conscience_needs_permission">Permite las notificaciones de PennyWise para que tu conciencia pueda hablar.</string>
+    <string name="conscience_needs_permission">Permite las notificaciones de LosandWin para que tu conciencia pueda hablar.</string>
     <string name="conscience_notification_title">Tu conciencia</string>
     <string name="conscience_lock_screen_text">Psst. Una palabrita 👀</string>
     <string name="conscience_action_dislike">🙅 Esta no</string>

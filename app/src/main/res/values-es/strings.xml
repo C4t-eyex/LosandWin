@@ -27,13 +27,13 @@
          public (a name-based UPI VPA, not a phone number). -->
     <string name="support_title">Apoya el desarrollo</string>
     <string name="support_subtitle">Hecha por un solo desarrollador: una pequeña propina la mantiene viva 🦉</string>
-    <string name="support_dialog_body">PennyWise es gratis y de código abierto, hecha por un solo desarrollador. En esta versión ya está todo desbloqueado. Si te resulta útil, una propina la mantiene viva 🦉</string>
+    <string name="support_dialog_body">LosandWin es gratis y de código abierto, hecha por un solo desarrollador. En esta versión ya está todo desbloqueado. Si te resulta útil, una propina la mantiene viva 🦉</string>
     <string name="support_pay_via_upi">Pagar con UPI</string>
     <string name="support_close">Cerrar</string>
     <string name="support_copy_upi_id">Copiar ID de UPI</string>
     <string name="support_copied_toast">ID de UPI copiado</string>
     <string name="support_no_upi_app">No se encontró ninguna app de UPI. Copia el ID de UPI.</string>
-    <string name="support_nudge_body">¿Te gusta PennyWise? Apoya el desarrollo 💛</string>
+    <string name="support_nudge_body">¿Te gusta LosandWin? Apoya el desarrollo 💛</string>
     <string name="duplicate_accounts_title">Posibles cuentas duplicadas</string>
     <string name="duplicate_accounts_message">Las diferencias en los formatos de SMS del banco o en lecturas anteriores pueden haber creado cuentas duplicadas con tres y cuatro dígitos. Si %1$s y %2$s son la misma cuenta, ¿quieres unirlas? Las transacciones pasarán a la cuenta de cuatro dígitos, se conservará su historial de saldo y los SMS futuros la usarán automáticamente.</string>
     <string name="duplicate_accounts_merge">Unir y recordar</string>
@@ -72,7 +72,7 @@
     <string name="widget_challenge_day_missed">fallado</string>
     <string name="widget_challenge_day_pending">aún no se cuenta nada</string>
     <string name="widget_challenge_ended">Terminó con %1$s</string>
-    <string name="ai_session_tile">PennyWise AI</string>
+    <string name="ai_session_tile">LosandWin AI</string>
     <string name="amounts_show">Mostrar montos</string>
     <string name="dock_result_new">+%1$d</string>
     <string name="dock_result_many">%1$d+</string>
@@ -161,10 +161,10 @@
         <item quantity="other">Revisar %1$d sugerencias</item>
     </plurals>
     <string name="settings_notifications_permission_title">Permitir notificaciones</string>
-    <string name="settings_notifications_permission_subtitle">Resúmenes y alertas de PennyWise. Los mensajes del banco que lee la app van aparte.</string>
+    <string name="settings_notifications_permission_subtitle">Resúmenes y alertas de LosandWin. Los mensajes del banco que lee la app van aparte.</string>
     <string name="appearance_accessibility_section">Accesibilidad</string>
-    <string name="settings_help_community_subtitle">Habla con otros usuarios de PennyWise</string>
-    <string name="settings_help_rate_subtitle">Califica PennyWise en Google Play</string>
+    <string name="settings_help_community_subtitle">Habla con otros usuarios de LosandWin</string>
+    <string name="settings_help_rate_subtitle">Califica LosandWin en Google Play</string>
     <string name="settings_hide_widget_amounts_title">Ocultar montos en los widgets</string>
     <string name="settings_hide_widget_amounts_subtitle">Los widgets de la pantalla de inicio muestran •••• mientras el bloqueo de la app está activo</string>
     <string name="widget_goal_progress_hidden">Progreso oculto</string>
