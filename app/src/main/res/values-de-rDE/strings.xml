@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name_budget">Budgetübersicht</string>
+    <string name="widget_description_budget">Zeigt Ihren monatlichen Budgetfortschritt, Ersparnisse und Ihr Tagesbudget auf einen Blick.</string>
+    <string name="widget_loading">Widget wird geladen…</string>
+    <string name="widget_name_recent">Letzte Transaktionen</string>
+    <string name="widget_name_category_pie">Ausgaben-Kreisdiagramm</string>
+    <string name="widget_description_category_pie">Die Ausgaben dieses Monats nach Kategorie als Kreisdiagramm mit Legende.</string>
+    <string name="widget_name_add_transaction">Barausgabe</string>
+    <string name="widget_name_summary">Ausgabenübersicht</string>
+    <!-- Menu item on the Budgets screen and a goal's screen: asks the launcher to place that widget -->
+    <!-- Challenge widget: the running Plan challenge (its title reuses the challenge_* strings) -->
+    <!-- %d: days left in the challenge, today included -->
+    <!-- The challenge's days are over; the last one counts once late bank messages are in -->
+    <!-- Bank messages can't be read, so no day counts -->
+    <!-- Some days count only once the app has read their bank messages; tapping the widget opens it -->
+    <!-- TalkBack for one of the widget's day dots, before its state (challenge_day_description); %1$d: the day's number in the challenge -->
+    <!-- TalkBack state of a day with spending (the widget doesn't list what counted) -->
+    <!-- TalkBack state of a day that hasn't settled yet (late messages, or messages still to read) -->
+    <!-- %1$s: the clean days, e.g. "1 of 3 days" -->
+    <!-- Quick-add entry points: QS tile + launcher long-press shortcut -->
+    <string name="tile_add_transaction">Transaktion hinzufügen</string>
+    <string name="shortcut_add_transaction_short">Hinzufügen</string>
+    <string name="shortcut_add_transaction_long">Transaktion hinzufügen</string>
+    <!-- Developer's public donation address, shown in the "Support development"
+         section on F-Droid builds (which have no Play billing). Intentionally
+         public (a name-based UPI VPA, not a phone number). -->
+    <string name="support_title">Entwicklung unterstützen</string>
+    <string name="support_subtitle">Von einem einzelnen Entwickler gebaut – ein kleines Trinkgeld hält das Projekt am Laufen 🦉</string>
+    <string name="support_dialog_body">PennyWise ist kostenlos und Open Source, gebaut von einem einzelnen Entwickler. In dieser Version ist bereits alles freigeschaltet. Wenn Ihnen die App hilft, hält ein Trinkgeld sie am Laufen 🦉</string>
+    <string name="support_pay_via_upi">Per UPI bezahlen</string>
+    <string name="support_close">Schließen</string>
+    <string name="support_copy_upi_id">UPI-ID kopieren</string>
+    <string name="support_copied_toast">UPI-ID kopiert</string>
+    <string name="support_no_upi_app">Keine UPI-App gefunden. Kopieren Sie stattdessen die UPI-ID.</string>
+    <string name="support_nudge_body">Gefällt Ihnen PennyWise? Unterstützen Sie die Entwicklung 💛</string>
+    <string name="duplicate_accounts_title">Mögliche doppelte Konten</string>
+    <string name="duplicate_accounts_message">Unterschiedliche SMS-Formate der Bank oder eine frühere Auswertung haben möglicherweise doppelte Konten mit drei und vier Ziffern angelegt. Wenn %1$s und %2$s dasselbe Konto sind, sollen sie zusammengeführt werden? Die Transaktionen werden auf das vierstellige Konto verschoben, dessen Saldoverlauf bleibt erhalten und künftige SMS werden automatisch diesem Konto zugeordnet.</string>
+    <string name="duplicate_accounts_merge">Zusammenführen und merken</string>
+    <string name="duplicate_accounts_keep">Getrennt lassen</string>
+    <!-- Top-bar eye, shown on every screen while the user has hidden amounts: tapping it shows them again -->
+    <!-- Docked nav action: a finished scan's result, shown for a beat in place of the icon -->
+    <!-- AI chat: the badge by the latest reply's mascot. Saved: the rows of an Add card were just saved -->
+    <!-- Developer mode: a screen showing the mascot in every shape and mood, for checking it on a device -->
+    <!-- The slider for the figure a shape draws (how full a jar is, where a gauge's needle sits). %1$d is a percentage -->
+    <!-- rd:home -->
+    <!-- Home hero under the budget meter: "₹4,264 spent of ₹40,000"; both are formatted amounts -->
+    <!-- Home row: this month's transactions still in Others -->
+    <!-- rd:insights -->
+    <!-- rd:add -->
+    <!-- rd:browse -->
+    <!-- rd:plan -->
+    <!-- rd:settings -->
+    <!-- rd:lead -->
+    <!-- Settings → Security, shown while App Lock is on -->
+    <!-- Goal widgets: what TalkBack reads for a goal's ring while amounts are hidden -->
+</resources>

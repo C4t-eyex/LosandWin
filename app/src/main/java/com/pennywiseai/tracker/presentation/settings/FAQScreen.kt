@@ -1,0 +1,246 @@
+package com.pennywiseai.tracker.presentation.settings
+
+import android.content.Intent
+import android.net.Uri
+import androidx.annotation.StringRes
+import androidx.compose.animation.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.ui.animations.pwCollapse
+import com.pennywiseai.tracker.ui.animations.pwExpand
+import com.pennywiseai.tracker.ui.components.CustomTitleTopAppBar
+import com.pennywiseai.tracker.ui.components.cards.GroupedColumn
+import com.pennywiseai.tracker.ui.components.cards.GroupedList
+import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
+import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
+import com.pennywiseai.tracker.ui.effects.overScrollVertical
+import com.pennywiseai.tracker.ui.theme.Dimensions
+import com.pennywiseai.tracker.ui.theme.Spacing
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+
+data class FAQItem(
+    @StringRes val question: Int,
+    @StringRes val answer: Int
+)
+
+data class FAQCategory(
+    @StringRes val title: Int,
+    val items: List<FAQItem>
+)
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FAQScreen(
+    onNavigateBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+
+    val faqCategories = remember {
+        listOf(
+            FAQCategory(
+                title = R.string.faq_transaction_types_section,
+                items = listOf(
+                    FAQItem(
+                        question = R.string.faq_wallet_credit_question,
+                        answer = R.string.faq_wallet_credit_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_transaction_types_question,
+                        answer = R.string.faq_transaction_types_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_transfer_vs_expense_question,
+                        answer = R.string.faq_transfer_vs_expense_answer
+                    )
+                )
+            ),
+            FAQCategory(
+                title = R.string.faq_sms_parsing_section,
+                items = listOf(
+                    FAQItem(
+                        question = R.string.faq_sms_not_detected_question,
+                        answer = R.string.faq_sms_not_detected_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_unrecognized_sms_question,
+                        answer = R.string.faq_unrecognized_sms_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_duplicates_question,
+                        answer = R.string.faq_duplicates_answer
+                    )
+                )
+            ),
+            FAQCategory(
+                title = R.string.faq_privacy_section,
+                items = listOf(
+                    FAQItem(
+                        question = R.string.faq_data_secure_question,
+                        answer = R.string.faq_data_secure_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_backup_question,
+                        answer = R.string.faq_backup_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_data_access_question,
+                        answer = R.string.faq_data_access_answer
+                    )
+                )
+            ),
+            FAQCategory(
+                title = R.string.faq_ai_section,
+                items = listOf(
+                    FAQItem(
+                        question = R.string.faq_ai_download_question,
+                        answer = R.string.faq_ai_download_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_ai_ask_question,
+                        answer = R.string.faq_ai_ask_answer
+                    )
+                )
+            ),
+            FAQCategory(
+                title = R.string.faq_accounts_section,
+                items = listOf(
+                    FAQItem(
+                        question = R.string.faq_manual_accounts_question,
+                        answer = R.string.faq_manual_accounts_answer
+                    ),
+                    FAQItem(
+                        question = R.string.faq_multiple_accounts_question,
+                        answer = R.string.faq_multiple_accounts_answer
+                    )
+                )
+            )
+        )
+    }
+
+    var expandedCategories by remember { mutableStateOf(setOf<Int>()) }
+
+    val scrollBehaviorSmall = TopAppBarDefaults.pinnedScrollBehavior()
+    val scrollBehaviorLarge = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val hazeState = remember { HazeState() }
+
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
+        containerColor = Color.Transparent,
+        topBar = {
+            CustomTitleTopAppBar(
+                revealAmountsAction = false, // shows no amounts
+                scrollBehaviorSmall = scrollBehaviorSmall,
+                scrollBehaviorLarge = scrollBehaviorLarge,
+                title = stringResource(R.string.faq_title),
+                hasBackButton = true,
+                navigationContent = {
+                    IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.faq_back))
+                    }
+                },
+                hazeState = hazeState
+            )
+        }
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState)
+                .background(MaterialTheme.colorScheme.background)
+                .overScrollVertical()
+                .verticalScroll(rememberScrollState())
+                .padding(paddingValues)
+                .padding(Dimensions.Padding.content),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md)
+        ) {
+            faqCategories.forEachIndexed { categoryIndex, category ->
+                SectionHeaderV2(title = stringResource(category.title))
+                GroupedList {
+                    category.items.forEachIndexed { itemIndex, faqItem ->
+                        val key = categoryIndex * 100 + itemIndex
+                        val isExpanded = expandedCategories.contains(key)
+                        GroupedColumn(
+                            position = ListItemPosition.from(itemIndex, category.items.size),
+                            onClick = {
+                                expandedCategories = if (isExpanded) {
+                                    expandedCategories - key
+                                } else {
+                                    expandedCategories + key
+                                }
+                            }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(faqItem.question),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Icon(
+                                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    contentDescription = if (isExpanded) {
+                                        stringResource(R.string.faq_collapse)
+                                    } else {
+                                        stringResource(R.string.faq_expand)
+                                    },
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            AnimatedVisibility(
+                                visible = isExpanded,
+                                enter = pwExpand(),
+                                exit = pwCollapse()
+                            ) {
+                                Text(
+                                    text = stringResource(faqItem.answer),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(top = Spacing.sm)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            SectionHeaderV2(title = stringResource(R.string.faq_still_need_help_section))
+            SettingsNavItem(
+                icon = Icons.Default.BugReport,
+                title = stringResource(R.string.faq_report_issue_title),
+                subtitle = stringResource(R.string.faq_report_issue_subtitle),
+                onClick = {
+                    val intent = Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("https://github.com/sarim2000/pennywiseai-tracker/issues/new/choose")
+                    )
+                    context.startActivity(intent)
+                },
+                position = ListItemPosition.Single,
+                trailingIcon = Icons.AutoMirrored.Filled.OpenInNew
+            )
+
+            Spacer(modifier = Modifier.height(Spacing.lg))
+        }
+    }
+}

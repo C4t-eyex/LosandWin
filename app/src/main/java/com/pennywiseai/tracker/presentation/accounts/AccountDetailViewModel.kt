@@ -1,0 +1,324 @@
+package com.pennywiseai.tracker.presentation.accounts
+
+import androidx.annotation.StringRes
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.currency.CurrencyConversionService
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
+import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
+import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
+import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.domain.spending.CardBillStatus
+import com.pennywiseai.tracker.domain.spending.CardBills
+import com.pennywiseai.tracker.domain.spending.CardBillsLoader
+import com.pennywiseai.tracker.ui.components.BalancePoint
+import com.pennywiseai.tracker.utils.CurrencyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import java.math.BigDecimal
+import java.time.LocalDate
+import java.time.LocalDateTime
+import javax.inject.Inject
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class AccountDetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val transactionRepository: TransactionRepository,
+    private val accountBalanceRepository: AccountBalanceRepository,
+    private val currencyConversionService: CurrencyConversionService,
+    private val userPreferencesRepository: CurrencyPreferences,
+    private val cardBillsLoader: CardBillsLoader,
+) : ViewModel() {
+
+    private val bankName: String = savedStateHandle.get<String>("bankName") ?: ""
+    private val accountLast4: String = savedStateHandle.get<String>("accountLast4") ?: ""
+
+    private val _uiState = MutableStateFlow(AccountDetailUiState())
+    val uiState: StateFlow<AccountDetailUiState> = _uiState.asStateFlow()
+
+    /** Today, moved on by [refreshDate]: the card's bill depends on the date as well as its rows. */
+    private val today = MutableStateFlow(LocalDate.now())
+
+    private val _selectedDateRange = MutableStateFlow(DateRange.LAST_30_DAYS)
+    val selectedDateRange: StateFlow<DateRange> = _selectedDateRange.asStateFlow()
+
+    init {
+        loadAccountData()
+        observeTransactions()
+        observeBalanceHistory()
+        observeBalanceChartData()
+        observeCardBill()
+    }
+
+    /** A credit card's bill, as Safe to spend sees it; null for any other account. */
+    private fun observeCardBill() {
+        viewModelScope.launch {
+            combine(accountBalanceRepository.getLatestBalanceFlow(bankName, accountLast4), today, ::Pair)
+                .flatMapLatest { (card, day) ->
+                    if (card?.isCreditCard != true) flowOf(null)
+                    else cardBillsLoader.observe(listOf(card), day).map { it.single() }
+                }
+                .collect { status -> _uiState.update { it.copy(cardBill = status) } }
+        }
+    }
+
+    /**
+     * Saves the card's due day and last statement amount; nulls clear them. The
+     * amount is dated now, so it counts as the latest statement's, unless it's the
+     * current bill unchanged, or left blank on a paid or older bill: then the
+     * entered bill stays as it was ([CardBills.toSave]).
+     */
+    fun setCardBill(dueDay: Int?, amount: BigDecimal?) {
+        val (billAmount, asOf) = CardBills.toSave(_uiState.value.cardBill, dueDay, amount, LocalDateTime.now())
+        writeCardBill(dueDay, billAmount, asOf)
+    }
+
+    /** Clears the card's due day and bill, whatever state the bill is in. */
+    fun clearCardBill() = writeCardBill(null, null, null)
+
+    /** Called when the screen resumes: a statement may have closed since. */
+    fun refreshDate() {
+        today.value = LocalDate.now()
+    }
+
+    private fun writeCardBill(dueDay: Int?, amount: BigDecimal?, asOf: LocalDateTime?) {
+        viewModelScope.launch {
+            accountBalanceRepository.setCardBill(bankName, accountLast4, dueDay, amount, asOf)
+        }
+    }
+
+    private fun loadAccountData() {
+        _uiState.update { it.copy(
+            bankName = bankName,
+            accountLast4 = accountLast4,
+            isLoading = true
+        ) }
+    }
+
+    private fun observeTransactions() {
+        viewModelScope.launch {
+            combine(
+                selectedDateRange,
+                transactionRepository.getTransactionsByAccount(bankName, accountLast4),
+                userPreferencesRepository.unifiedCurrencyMode,
+                userPreferencesRepository.displayCurrency,
+                // Include the balance flow so editing the account's currency (which writes
+                // a new balance row, not a transaction) re-emits and updates the displayed
+                // currency live, even while this screen is already open.
+                accountBalanceRepository.getLatestBalanceFlow(bankName, accountLast4)
+            ) { dateRange, allTransactions, isUnified, displayCurrency, latestBalance ->
+                val (startDate, endDate) = getDateRangeValues(dateRange)
+
+                val filteredTransactions = if (dateRange == DateRange.ALL_TIME) {
+                    allTransactions
+                } else {
+                    allTransactions.filter { transaction ->
+                        transaction.dateTime.isAfter(startDate) &&
+                            transaction.dateTime.isBefore(endDate)
+                    }
+                }
+
+                // Use display currency when unified, otherwise account's primary currency
+                val targetCurrency = if (isUnified) displayCurrency else primaryCurrencyForAccount(latestBalance)
+                val hasMultipleCurrencies = filteredTransactions
+                    .map { it.currency }
+                    .distinct()
+                    .size > 1
+
+                // Refresh exchange rates if we have multiple currencies
+                if (hasMultipleCurrencies || isUnified) {
+                    val accountCurrencies = filteredTransactions.map { it.currency }.distinct()
+                    currencyConversionService.refreshExchangeRatesForAccount(accountCurrencies)
+                }
+
+                // Calculate total income and expenses with currency conversion
+                var totalIncome = BigDecimal.ZERO
+                var totalExpenses = BigDecimal.ZERO
+
+                filteredTransactions.forEach { transaction ->
+                    val convertedAmount = if (transaction.currency != targetCurrency) {
+                        // Skip unconvertible rather than counting face value (#670).
+                        currencyConversionService.convertAmountOrNull(
+                            amount = transaction.amount,
+                            fromCurrency = transaction.currency,
+                            toCurrency = targetCurrency
+                        ) ?: return@forEach
+                    } else {
+                        transaction.amount
+                    }
+
+                    when (transaction.transactionType) {
+                        com.pennywiseai.tracker.data.database.entity.TransactionType.INCOME -> totalIncome += convertedAmount
+                        com.pennywiseai.tracker.data.database.entity.TransactionType.EXPENSE -> totalExpenses += convertedAmount
+                        else -> { /* TRANSFER, INVESTMENT, CREDIT are not counted as expenses */ }
+                    }
+                }
+
+                // Compute billed/unbilled outstanding for credit cards with a statement day
+                val statementDay = _uiState.value.currentBalance?.statementDay
+                val billedUnbilled = if (statementDay != null) {
+                    computeBilledUnbilled(allTransactions, statementDay)
+                } else null
+
+                _uiState.update { state ->
+                    state.copy(
+                        transactions = filteredTransactions,
+                        totalIncome = totalIncome,
+                        totalExpenses = totalExpenses,
+                        netBalance = totalIncome - totalExpenses,
+                        primaryCurrency = targetCurrency,
+                        hasMultipleCurrencies = hasMultipleCurrencies,
+                        isLoading = false,
+                        billedOutstanding = billedUnbilled?.first,
+                        unbilledOutstanding = billedUnbilled?.second
+                    )
+                }
+            }.collect()
+        }
+    }
+
+    private fun observeBalanceHistory() {
+        viewModelScope.launch {
+            accountBalanceRepository.getLatestBalanceFlow(bankName, accountLast4)
+                .collect { latestBalance ->
+                    _uiState.update { state ->
+                        state.copy(currentBalance = latestBalance)
+                    }
+                }
+        }
+    }
+
+    private fun observeBalanceChartData() {
+        // Fetch balance chart data based on selected date range
+        viewModelScope.launch {
+            selectedDateRange.flatMapLatest { dateRange ->
+                val (startDate, endDate) = getDateRangeValues(dateRange)
+
+                // For chart purposes, extend the range to show more context
+                val chartStartDate = when (dateRange) {
+                    DateRange.LAST_7_DAYS -> endDate.minusDays(14)  // Show 2 weeks for 7-day view
+                    DateRange.LAST_30_DAYS -> endDate.minusMonths(2)  // Show 2 months for 30-day view
+                    DateRange.LAST_3_MONTHS -> endDate.minusMonths(4)  // Show 4 months for 3-month view
+                    DateRange.LAST_6_MONTHS -> endDate.minusMonths(8)  // Show 8 months for 6-month view
+                    DateRange.LAST_YEAR -> endDate.minusMonths(15)  // Show 15 months for 1-year view
+                    DateRange.ALL_TIME -> LocalDateTime.of(2000, 1, 1, 0, 0)  // Show all available data
+                }
+
+                accountBalanceRepository.getBalanceHistory(
+                    bankName,
+                    accountLast4,
+                    chartStartDate,
+                    endDate
+                )
+            }.collect { balanceHistory ->
+                // Convert to BalancePoint for chart
+                val chartData = balanceHistory.map { entity ->
+                    BalancePoint(
+                        timestamp = entity.timestamp,
+                        balance = entity.balance,
+                        currency = entity.currency
+                    )
+                }
+
+                _uiState.update { state ->
+                    state.copy(balanceChartData = chartData)
+                }
+            }
+        }
+    }
+
+    fun selectDateRange(dateRange: DateRange) {
+        _selectedDateRange.value = dateRange
+    }
+
+    private fun getDateRangeValues(dateRange: DateRange): Pair<LocalDateTime, LocalDateTime> {
+        val endDate = LocalDateTime.now()
+        val startDate = when (dateRange) {
+            DateRange.LAST_7_DAYS -> endDate.minusDays(7)
+            DateRange.LAST_30_DAYS -> endDate.minusDays(30)
+            DateRange.LAST_3_MONTHS -> endDate.minusMonths(3)
+            DateRange.LAST_6_MONTHS -> endDate.minusMonths(6)
+            DateRange.LAST_YEAR -> endDate.minusYears(1)
+            DateRange.ALL_TIME -> LocalDateTime.of(2000, 1, 1, 0, 0)
+        }
+        return startDate to endDate
+    }
+
+    /**
+     * Splits CREDIT transactions into billed and unbilled based on [statementDay].
+     * Returns (billed, unbilled) where:
+     *   - billed = CREDIT transactions from the previous statement close to the most recent close
+     *   - unbilled = CREDIT transactions from the most recent close to today
+     */
+    private fun computeBilledUnbilled(
+        allTransactions: List<TransactionEntity>,
+        statementDay: Int
+    ): Pair<BigDecimal, BigDecimal> {
+        val today = LocalDate.now()
+        val day = statementDay.coerceIn(1, 28)
+
+        // Most recent statement close date
+        val lastClose = if (today.dayOfMonth > day) {
+            today.withDayOfMonth(day)
+        } else {
+            today.minusMonths(1).withDayOfMonth(day)
+        }
+        val prevClose = lastClose.minusMonths(1)
+
+        val creditTxs = allTransactions.filter {
+            it.transactionType == com.pennywiseai.tracker.data.database.entity.TransactionType.CREDIT
+        }
+
+        val billed = creditTxs
+            .filter { it.dateTime.toLocalDate().isAfter(prevClose) && !it.dateTime.toLocalDate().isAfter(lastClose) }
+            .fold(BigDecimal.ZERO) { acc, tx -> acc + tx.amount }
+
+        val unbilled = creditTxs
+            .filter { it.dateTime.toLocalDate().isAfter(lastClose) }
+            .fold(BigDecimal.ZERO) { acc, tx -> acc + tx.amount }
+
+        return billed to unbilled
+    }
+
+    // Derives the account's display currency from its latest balance row. Pure function
+    // of the flowed balance so the caller stays reactive to currency edits.
+    private fun primaryCurrencyForAccount(latestBalance: AccountBalanceEntity?): String {
+        return CurrencyFormatter.resolveAccountCurrency(
+            sourceType = latestBalance?.sourceType,
+            storedCurrency = latestBalance?.currency ?: "INR",
+            bankName = bankName
+        )
+    }
+}
+
+data class AccountDetailUiState(
+    val bankName: String = "",
+    val accountLast4: String = "",
+    val currentBalance: AccountBalanceEntity? = null,
+    val balanceChartData: List<BalancePoint> = emptyList(),
+    val transactions: List<TransactionEntity> = emptyList(),
+    val totalIncome: BigDecimal = BigDecimal.ZERO,
+    val totalExpenses: BigDecimal = BigDecimal.ZERO,
+    val netBalance: BigDecimal = BigDecimal.ZERO,
+    val primaryCurrency: String = "INR",
+    val hasMultipleCurrencies: Boolean = false,
+    val isLoading: Boolean = true,
+    val billedOutstanding: BigDecimal? = null,
+    val unbilledOutstanding: BigDecimal? = null,
+    val cardBill: CardBillStatus? = null,
+)
+
+enum class DateRange(@StringRes val labelRes: Int) {
+    LAST_7_DAYS(R.string.account_detail_range_last_7_days),
+    LAST_30_DAYS(R.string.account_detail_range_last_30_days),
+    LAST_3_MONTHS(R.string.account_detail_range_last_3_months),
+    LAST_6_MONTHS(R.string.account_detail_range_last_6_months),
+    LAST_YEAR(R.string.account_detail_range_last_year),
+    ALL_TIME(R.string.account_detail_range_all_time)
+}

@@ -1,0 +1,1034 @@
+package com.pennywiseai.tracker.presentation.add
+
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.pennywiseai.parser.core.GenericTransactionExtractor
+import com.pennywiseai.shared.domain.money.MinorUnits
+import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
+import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
+import com.pennywiseai.tracker.data.database.entity.TransactionType
+import com.pennywiseai.tracker.data.events.MascotMoments
+import com.pennywiseai.tracker.data.model.MerchantSuggestion
+import com.pennywiseai.tracker.data.model.MerchantSuggestions
+import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
+import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
+import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
+import com.pennywiseai.tracker.data.receipt.ReceiptManager
+import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
+import com.pennywiseai.tracker.data.repository.BudgetGroupRepository
+import com.pennywiseai.tracker.data.repository.CategoryRepository
+import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
+import com.pennywiseai.tracker.data.repository.TagRepository
+import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.data.repository.UnrecognizedSmsRepository
+import com.pennywiseai.tracker.domain.usecase.AddSubscriptionUseCase
+import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
+import com.pennywiseai.tracker.presentation.subscriptions.billTrackedMoment
+import com.pennywiseai.tracker.presentation.transactions.normalizeReference
+import com.pennywiseai.tracker.ui.UiText
+import com.pennywiseai.tracker.ui.components.pickerDefault
+import com.pennywiseai.tracker.utils.CurrencyFormatter
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+import java.math.BigDecimal
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import javax.inject.Inject
+
+@HiltViewModel
+class AddViewModel @Inject constructor(
+    @ApplicationContext private val appContext: Context,
+    private val addTransactionUseCase: AddTransactionUseCase,
+    private val addSubscriptionUseCase: AddSubscriptionUseCase,
+    private val categoryRepository: CategoryRepository,
+    private val accountBalanceRepository: AccountBalanceRepository,
+    private val budgetGroupRepository: BudgetGroupRepository,
+    private val userPreferencesRepository: CurrencyPreferences,
+    private val transactionRepository: TransactionRepository,
+    private val merchantMappingRepository: MerchantMappingRepository,
+    private val tagRepository: TagRepository,
+    private val receiptManager: ReceiptManager,
+    private val unrecognizedSmsRepository: UnrecognizedSmsRepository,
+    private val learnedSendersStore: LearnedSendersStore,
+    private val profilePreferences: UserPreferencesRepository,
+    private val mascotMoments: MascotMoments,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
+
+    /** All known tag names for autocomplete in the add form. */
+    val allTagNames: StateFlow<List<String>> = tagRepository.observeAllTagNames()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // When launched via "Duplicate", this holds the id of the source transaction
+    // whose values should pre-fill the form. Null for a fresh add.
+    private val sourceTransactionId: Long? = savedStateHandle.get<Long>("sourceTransactionId")
+
+    // Text shared into the app ("Share to PennyWise"): pre-fills the amount when
+    // one is clear and keeps the full text as the note.
+    private val sharedText: String? = savedStateHandle.get<String>("sharedText")
+
+    // The quick add sheet's "More details": what was typed there, account included.
+    private val draftAmount: String? = savedStateHandle.get<String>("amount")
+    private val draftMerchant: String? = savedStateHandle.get<String>("merchant")
+    private val draftCategory: String? = savedStateHandle.get<String>("category")
+    private val draftBankName: String? = savedStateHandle.get<String>("bankName")
+    private val draftAccountLast4: String? = savedStateHandle.get<String>("accountLast4")
+
+    // A suggestion from Unrecognized SMS (#994); its SMS row is hidden once saved.
+    private val draftCurrency: String? = savedStateHandle.get<String>("currency")
+    private val draftType: TransactionType? = savedStateHandle.get<String>("type")
+        ?.let { name -> TransactionType.entries.firstOrNull { it.name == name } }
+    private val draftDateTime: LocalDateTime? = savedStateHandle.get<String>("dateTime")
+        ?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+    private val unrecognizedSmsId: Long? = savedStateHandle.get<Long>("unrecognizedSmsId")
+    private val draftNote: String? = savedStateHandle.get<String>("note")
+
+    // Transaction Tab State
+    private val _transactionUiState = MutableStateFlow(TransactionUiState())
+    val transactionUiState: StateFlow<TransactionUiState> = _transactionUiState.asStateFlow()
+
+    // Subscription Tab State
+    private val _subscriptionUiState = MutableStateFlow(SubscriptionUiState())
+    val subscriptionUiState: StateFlow<SubscriptionUiState> = _subscriptionUiState.asStateFlow()
+
+    // Per-type default category placeholders (see [updateTransactionType]) — treated
+    // as "unset" so a learned merchant→category mapping can fill in without
+    // clobbering a category the user actually chose. (#678)
+    private val DEFAULT_CATEGORY_PLACEHOLDERS =
+        setOf("Others", "Shopping", "Income", "Investment")
+
+    // Tracks the in-flight merchant→category lookup so a newer merchant/type
+    // change supersedes a slower earlier one instead of landing stale. (#678)
+    private var merchantSuggestionJob: Job? = null
+
+    // What was last typed into the merchant field; cleared once a suggestion is picked.
+    private val merchantQuery = MutableStateFlow("")
+
+    /** Past merchants for what's typed (#1392), from the profile in view; a tap fills the field. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val merchantSuggestions: StateFlow<List<MerchantSuggestion>> = merchantQuery
+        .mapLatest { typed ->
+            if (typed.isBlank()) return@mapLatest emptyList()
+            delay(MerchantSuggestions.DEBOUNCE_MS)
+            try {
+                transactionRepository.suggestMerchants(typed, profilePreferences.selectedProfileId.first())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Only a hint: the form works without it.
+                Log.w("AddViewModel", "Merchant suggestions failed", e)
+                emptyList()
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // One save per open form; a failed or refused insert keeps the draft (see [SaveGate]).
+    private val saveGate = SaveGate()
+
+    /**
+     * Loads the given transaction and copies its editable values into the
+     * transaction form as a brand-new draft. The original is never modified;
+     * id/hash/receipt are intentionally not copied so saving creates a new
+     * transaction. The date defaults to now (template behaviour) while all
+     * other fields are copied verbatim.
+     */
+    private suspend fun prefillFromTransaction(transactionId: Long) {
+        val source = transactionRepository.getTransactionById(transactionId) ?: return
+
+        _transactionUiState.update { currentState ->
+            currentState.copy(
+                amount = source.amount.stripTrailingZeros().toPlainString(),
+                amountError = null,
+                transactionType = source.transactionType,
+                merchant = source.merchantName,
+                merchantError = null,
+                category = source.category,
+                categoryError = null,
+                date = LocalDateTime.now(),
+                notes = source.description ?: "",
+                tags = tagRepository.getTagNamesForTransaction(source.id),
+                isRecurring = source.isRecurring,
+                currency = source.currency,
+                budgetImpactType = source.budgetImpactType,
+                budgetCategory = source.budgetCategory
+            )
+        }
+
+        selectAccount(source.bankName, source.accountNumber?.takeLast(4))
+    }
+
+    /**
+     * Best-effort match of an account to an existing one. `accounts` is a
+     * WhileSubscribed StateFlow whose value is still empty at init time, so we
+     * wait for the first non-empty emission instead of reading .value once
+     * (which always returned emptyList() and left the selector blank).
+     */
+    private fun selectAccount(bankName: String?, last4: String?) {
+        if (bankName == null && last4 == null) return
+        viewModelScope.launch {
+            // From the repository, not [accounts]: nothing collects that yet.
+            val all = accountBalanceRepository.getAllLatestBalances().first { it.isNotEmpty() }
+            // Only accounts in the entry's currency, so no amount lands in another currency.
+            val currency = _transactionUiState.value.currency
+            val inCurrency = all.filter {
+                CurrencyFormatter.resolveAccountCurrency(it.sourceType, it.currency, it.bankName) == currency
+            }
+            val matched = if (bankName != null) {
+                inCurrency.firstOrNull { it.bankName == bankName && it.accountLast4 == last4 }
+            } else {
+                // Only the last 4 digits are known (an SMS suggestion): link only when exactly one has them.
+                inCurrency.filter { it.accountLast4 == last4 }.singleOrNull()
+            } ?: return@launch
+            // Don't override a selection the user may have already made.
+            _transactionUiState.update { state ->
+                if (state.selectedAccount == null) state.copy(selectedAccount = matched) else state
+            }
+            _subscriptionUiState.update { state ->
+                if (state.selectedAccount == null && state.currency == currency) state.copy(selectedAccount = matched) else state
+            }
+        }
+    }
+
+    // Category names by recent use, most first — the picker's "Most used" (#1058).
+    val mostUsedCategories: StateFlow<List<String>> = transactionRepository.observeRecentCategoryUsage()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Categories for dropdowns
+    val categories = categoryRepository.getAllCategories()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    // Transaction-tab picker: income or expense categories to match the chosen
+    // type (#851), hidden ones excluded (#736) — same as the edit screen.
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val transactionCategories = _transactionUiState
+        .map { it.transactionType == TransactionType.INCOME }
+        .distinctUntilChanged()
+        .flatMapLatest { isIncome ->
+            if (isIncome) categoryRepository.getVisibleIncomeCategories()
+            else categoryRepository.getVisibleExpenseCategories()
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    // All accounts for selection in manual transaction entry
+    val accounts = accountBalanceRepository.getAllLatestBalances()
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    val activeBudgetCategories = budgetGroupRepository.getActiveGroups()
+        .map { groups ->
+            groups.map { it.categories.map { cat -> cat.categoryName } }.flatten().distinct().sorted()
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    // A refund can give back to any expense category, not only budgeted ones
+    // (#983) — Analytics and Home net it off whichever category it names.
+    // Budget categories stay first since they're the likely pick.
+    val refundCategories: StateFlow<List<String>> = combine(
+        activeBudgetCategories,
+        categoryRepository.getVisibleExpenseCategories()
+    ) { budget, expense -> (budget + expense.map { it.name }).distinct() }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    // Below the flows it reads (e.g. [categories]): viewModelScope runs on Main.immediate
+    // and the base currency can arrive without suspending, so this body can run inside
+    // the constructor, before any property declared after it is set.
+    init {
+        // Load base currency and set as default for both transaction and subscription
+        viewModelScope.launch {
+            val baseCurrency = userPreferencesRepository.baseCurrency.first()
+            _transactionUiState.update { it.copy(currency = baseCurrency) }
+            _subscriptionUiState.update { it.copy(currency = baseCurrency) }
+
+            // If launched via "Duplicate", prefill the transaction form from the
+            // source. Done after the default currency so the source's currency wins.
+            sourceTransactionId?.let { prefillFromTransaction(it) }
+            sharedText?.let { text ->
+                val guess = SharedTextAmount.extract(text)
+                _transactionUiState.update {
+                    // Only prefill an amount in the form's own currency: "$12" shared
+                    // by an INR user is left for them to enter, rather than becoming
+                    // 12 INR or a USD figure saved against an INR account.
+                    val usable = guess?.takeIf { g -> g.currency == null || g.currency == it.currency }
+                    it.copy(
+                        amount = usable?.amount?.toPlainString() ?: it.amount,
+                        notes = text
+                    )
+                }
+            }
+            draftType?.let { updateTransactionType(it) }
+            _transactionUiState.update {
+                it.copy(
+                    amount = draftAmountIn(draftCurrency ?: it.currency) ?: it.amount,
+                    merchant = draftMerchant ?: it.merchant,
+                    category = draftCategory ?: it.category,
+                    currency = draftCurrency ?: it.currency,
+                    date = draftDateTime ?: it.date,
+                    notes = draftNote ?: it.notes
+                )
+            }
+            // The same draft starts the Subscription form, so switching forms keeps what was
+            // typed, income included (the direction first: it resets the category).
+            if (draftType == TransactionType.INCOME) {
+                updateSubscriptionDirection(com.pennywiseai.tracker.data.database.entity.SubscriptionDirection.INCOME)
+            }
+            _subscriptionUiState.update {
+                it.copy(
+                    amount = draftAmountIn(draftCurrency ?: it.currency) ?: it.amount,
+                    serviceName = draftMerchant ?: it.serviceName,
+                    category = draftCategory ?: it.category,
+                    currency = draftCurrency ?: it.currency,
+                    notes = draftNote ?: it.notes
+                )
+            }
+            selectAccount(draftBankName, draftAccountLast4)
+        }
+    }
+
+    // Transaction Tab Functions
+    fun updateSelectedAccount(account: AccountBalanceEntity?) {
+        _transactionUiState.update { currentState ->
+            // The account drives the entry currency (a balance moves by the raw amount, and
+            // we never sum across currencies); a To account in another currency is dropped.
+            // Resolved like everywhere else: an old SMS account can still store the INR default.
+            val currency = account?.let {
+                CurrencyFormatter.resolveAccountCurrency(it.sourceType, it.currency, it.bankName)
+            } ?: currentState.currency
+            currentState.copy(
+                selectedAccount = account,
+                currency = currency,
+                toAccount = currentState.toAccount?.takeIf { it.currency == currency && it.id != account?.id }
+            )
+        }
+    }
+
+    /** The TO account for a TRANSFER (see [updateSelectedAccount] for FROM). */
+    fun updateToAccount(account: AccountBalanceEntity?) {
+        _transactionUiState.update { currentState ->
+            currentState.copy(toAccount = account)
+        }
+    }
+
+    // Transaction Tab Functions
+    fun updateTransactionAmount(amount: String) {
+        val filtered = amount.filter { it.isDigit() || it == '.' }
+        val decimalCount = filtered.count { it == '.' }
+        val validAmount = if (decimalCount <= 1) filtered else _transactionUiState.value.amount
+
+        _transactionUiState.update { currentState ->
+            currentState.copy(
+                amount = validAmount,
+                amountError = validateAmount(validAmount)
+            )
+        }
+    }
+
+    fun updateTransactionType(type: TransactionType) {
+        _transactionUiState.update { currentState ->
+            currentState.copy(
+                transactionType = type,
+                category = when (type) {
+                    TransactionType.INCOME -> "Income"
+                    TransactionType.EXPENSE -> "Others"
+                    TransactionType.INVESTMENT -> "Investment"
+                    TransactionType.CREDIT -> "Shopping"
+                    else -> currentState.category
+                },
+                budgetImpactType = if (type != TransactionType.INCOME) null else currentState.budgetImpactType,
+                budgetCategory = if (type != TransactionType.INCOME) null else currentState.budgetCategory,
+                // The To account only applies to a transfer — drop it when leaving
+                // TRANSFER so a stale selection can't silently pre-fill a later one.
+                toAccount = if (type == TransactionType.TRANSFER) currentState.toAccount else null
+            )
+        }
+    }
+
+    fun updateTransactionMerchant(merchant: String) {
+        merchantQuery.value = merchant
+        _transactionUiState.update { currentState ->
+            currentState.copy(
+                merchant = merchant,
+                merchantError = validateMerchant(merchant)
+            )
+        }
+        // Suggest the category previously learned for this merchant (#678) — the
+        // same mapping SMS parsing already applies. Only fills in when the user
+        // hasn't chosen a specific category yet (still a per-type default), so an
+        // explicit choice is never overridden.
+        merchantSuggestionJob?.cancel() // supersede any slower in-flight lookup
+        val name = merchant.trim()
+        if (name.isEmpty()) return
+        val typeAtRequest = _transactionUiState.value.transactionType
+        merchantSuggestionJob = viewModelScope.launch {
+            val mapped = merchantMappingRepository.getCategoryForMerchant(name) ?: return@launch
+            _transactionUiState.update { currentState ->
+                // Only fill when the form is still in the state we looked up for:
+                // same merchant, same type (a type change resets the category to a
+                // placeholder), and no category the user has since chosen.
+                if (currentState.merchant.trim() == name &&
+                    currentState.transactionType == typeAtRequest &&
+                    currentState.category in DEFAULT_CATEGORY_PLACEHOLDERS
+                ) {
+                    currentState.copy(category = mapped, categoryError = validateCategory(mapped))
+                } else {
+                    currentState
+                }
+            }
+        }
+    }
+
+    /** A past merchant picked under the field: fills it (and its learned category) and hides the row. */
+    fun pickMerchantSuggestion(suggestion: MerchantSuggestion) {
+        updateTransactionMerchant(suggestion.merchantName)
+        merchantQuery.value = ""
+    }
+
+    fun updateTransactionCategory(category: String) {
+        _transactionUiState.update { currentState ->
+            currentState.copy(
+                category = category,
+                categoryError = validateCategory(category)
+            )
+        }
+    }
+
+    /**
+     * "Add category" from the picker (#835): creates a category of the current
+     * type and selects it. A same-name category of the other type is reported
+     * on the field rather than selected, since the picker would filter it out.
+     */
+    fun createAndSelectCategory(name: String, color: String, icon: String?, parentId: Long? = null, onDone: () -> Unit = {}) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) { onDone(); return }
+        val isIncome = _transactionUiState.value.transactionType == TransactionType.INCOME
+        viewModelScope.launch {
+            try {
+                val existing = categoryRepository.getCategoryByName(trimmed)
+                if (existing != null && existing.isIncome != isIncome) {
+                    _transactionUiState.update {
+                        it.copy(
+                            categoryError = UiText.Res(
+                                if (existing.isIncome) R.string.txn_detail_error_category_exists_income
+                                else R.string.txn_detail_error_category_exists_expense,
+                                listOf(trimmed)
+                            )
+                        )
+                    }
+                    return@launch
+                }
+                if (existing != null && parentId != null && existing.parentId != parentId) {
+                    // Reusing it would silently drop the parent the user picked.
+                    _transactionUiState.update {
+                        it.copy(categoryError = UiText.Res(R.string.txn_detail_error_category_exists_other_parent, listOf(trimmed)))
+                    }
+                    return@launch
+                }
+                when {
+                    existing == null -> categoryRepository.createCategory(trimmed, color, isIncome, icon, parentId)
+                    // Re-adding a hidden category brings it back, so the selection
+                    // is one the picker actually offers. The cascading toggle also
+                    // restores its sub-categories / parent, like Settings does (#374).
+                    existing.isHidden -> categoryRepository.toggleCategoryHidden(existing.id)
+                }
+                updateTransactionCategory(trimmed)
+            } catch (e: Exception) {
+                _transactionUiState.update {
+                    it.copy(categoryError = UiText.Res(R.string.txn_detail_error_create_category, listOf(e.message.toString())))
+                }
+            } finally {
+                onDone()
+            }
+        }
+    }
+
+    fun updateTransactionDate(dateMillis: Long) {
+        // The date picker's millis are UTC midnight: read them in UTC, or west of UTC it's the day before.
+        val localDate = Instant.ofEpochMilli(dateMillis).atZone(ZoneOffset.UTC).toLocalDate()
+        val currentTime = _transactionUiState.value.date.toLocalTime()
+        val newDateTime = LocalDateTime.of(localDate, currentTime)
+
+        _transactionUiState.update { currentState ->
+            currentState.copy(date = newDateTime)
+        }
+    }
+
+    fun updateTransactionTime(hour: Int, minute: Int) {
+        val currentDate = _transactionUiState.value.date.toLocalDate()
+        val newDateTime = currentDate.atTime(hour, minute)
+
+        _transactionUiState.update { currentState ->
+            currentState.copy(date = newDateTime)
+        }
+    }
+
+    fun updateTransactionNotes(notes: String) {
+        _transactionUiState.update { currentState ->
+            currentState.copy(notes = notes)
+        }
+    }
+
+    fun updateTransactionReference(reference: String) {
+        _transactionUiState.update { it.copy(reference = reference) }
+    }
+
+    fun addTransactionTag(tag: String) {
+        val trimmed = tag.trim()
+        if (trimmed.isEmpty()) return
+        _transactionUiState.update { currentState ->
+            if (currentState.tags.any { it.equals(trimmed, ignoreCase = true) }) currentState
+            else currentState.copy(tags = currentState.tags + trimmed)
+        }
+    }
+
+    fun removeTransactionTag(tag: String) {
+        _transactionUiState.update { currentState ->
+            currentState.copy(tags = currentState.tags.filterNot { it.equals(tag, ignoreCase = true) })
+        }
+    }
+
+    fun updateTransactionCurrency(currency: String) {
+        _transactionUiState.update { currentState ->
+            // An account in another currency can't take this amount: drop it rather than mix.
+            currentState.copy(
+                currency = currency,
+                selectedAccount = currentState.selectedAccount?.takeIf { it.currency == currency },
+                toAccount = currentState.toAccount?.takeIf { it.currency == currency }
+            )
+        }
+    }
+
+    // The check of the receipt last picked; a newer pick or a removal cancels it.
+    private var receiptCheck: Job? = null
+
+    fun updateReceiptUri(uri: Uri?) {
+        receiptCheck?.cancel()
+        if (uri == null) {
+            _transactionUiState.update { it.copy(receiptUri = null, receiptError = null, checkingReceipt = false) }
+            return
+        }
+        // A PDF is checked as it's picked, so a bad one never waits until Save. Save
+        // waits for the check, so it can't go through without the receipt.
+        _transactionUiState.update { it.copy(receiptError = null, checkingReceipt = true) }
+        receiptCheck = viewModelScope.launch {
+            val problem = receiptManager.checkReceipt(uri)
+            _transactionUiState.update {
+                if (problem == null) it.copy(receiptUri = uri, receiptError = null, checkingReceipt = false)
+                else it.copy(receiptError = problem.message(), checkingReceipt = false)
+            }
+        }
+    }
+
+    /** Stops checking the file just picked (a provider can stall); a receipt already accepted stays. */
+    fun cancelReceiptCheck() {
+        receiptCheck?.cancel()
+        _transactionUiState.update { it.copy(checkingReceipt = false) }
+    }
+
+    fun createCameraUri(): Uri = receiptManager.createCameraUri()
+
+    fun updateBudgetImpactType(type: BudgetImpactType?) {
+        _transactionUiState.update { it.copy(budgetImpactType = type, budgetCategory = keptBudgetCategory(type, it.budgetCategory)) }
+    }
+
+    // Extra budget only applies to budgeted categories; drop a refund-only pick on switch.
+    private fun keptBudgetCategory(type: BudgetImpactType?, category: String?): String? = when {
+        type == null -> null
+        type == BudgetImpactType.ADD_TO_LIMIT && category !in activeBudgetCategories.value -> null
+        else -> category
+    }
+
+    fun updateBudgetCategory(category: String?) {
+        _transactionUiState.update { it.copy(budgetCategory = category) }
+    }
+
+    fun saveTransaction(onSuccess: () -> Unit) {
+        val state = _transactionUiState.value
+        if (state.checkingReceipt) return
+        val isTransfer = state.transactionType == TransactionType.TRANSFER
+
+        val amountError = validateAmount(state.amount)
+        // Transfers have no merchant/category to validate.
+        val merchantError = if (isTransfer) null else validateMerchant(state.merchant)
+        val categoryError = if (isTransfer) null else validateCategory(state.category)
+
+        if (amountError != null || merchantError != null || categoryError != null) {
+            _transactionUiState.update { currentState ->
+                currentState.copy(
+                    amountError = amountError,
+                    merchantError = merchantError,
+                    categoryError = categoryError
+                )
+            }
+            return
+        }
+
+        if (isTransfer) {
+            val from = state.selectedAccount
+            val to = state.toAccount
+            when {
+                from == null || to == null ->
+                    _transactionUiState.update { it.copy(error = UiText.Res(R.string.add_error_transfer_select_accounts)) }
+                from.id == to.id ->
+                    _transactionUiState.update { it.copy(error = UiText.Res(R.string.add_error_transfer_same_account)) }
+                from.currency != to.currency ->
+                    _transactionUiState.update { it.copy(error = UiText.Res(R.string.add_error_transfer_currency)) }
+                else -> saveTransferInternal(state, from, to, onSuccess)
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            val selectedAccount = state.selectedAccount
+            var receiptSaveFailed = false
+            val outcome = saveGate.save {
+                _transactionUiState.update { it.copy(isLoading = true, error = null) }
+                val amount = BigDecimal(state.amount)
+                val receiptPath = state.receiptUri?.let { uri ->
+                    receiptManager.saveReceipt(uri) ?: run {
+                        receiptSaveFailed = true
+                        _transactionUiState.update {
+                            it.copy(isLoading = false, receiptError = UiText.Res(R.string.add_receipt_save_failed))
+                        }
+                        return@save -1L
+                    }
+                }
+                // A row that isn't saved keeps the draft, and the retry copies the receipt
+                // again: drop this copy so failed attempts don't pile up files.
+                var id = -1L
+                try {
+                    id = addTransactionUseCase.execute(
+                        amount = amount,
+                        merchant = state.merchant.trim().ifEmpty { state.category },
+                        category = state.category,
+                        type = state.transactionType,
+                        date = state.date,
+                        notes = state.notes.takeIf { it.isNotBlank() },
+                        reference = normalizeReference(state.reference),
+                        tags = state.tags,
+                        isRecurring = state.isRecurring,
+                        bankName = selectedAccount?.bankName,
+                        accountLast4 = selectedAccount?.accountLast4,
+                        currency = state.currency,
+                        receiptPath = receiptPath,
+                        budgetCategory = state.budgetCategory,
+                        budgetImpactType = state.budgetImpactType
+                    )
+                } finally {
+                    if (id == -1L) receiptPath?.let(receiptManager::deleteReceipt)
+                }
+                id
+            }
+            if (receiptSaveFailed) return@launch
+            onTransactionOutcome(outcome, R.string.add_error_save_transaction, onSuccess) {
+                bookedFromSuggestion(selectedAccount)
+            }
+        }
+    }
+
+    /**
+     * Closes the form only on a confirmed row. The follow-ups (widgets, alerts, the SMS
+     * suggestion) run apart from it: one failing mustn't report a saved row as failed and
+     * have it entered twice.
+     */
+    private suspend fun onTransactionOutcome(
+        outcome: SaveOutcome,
+        failedMessage: Int,
+        onSuccess: () -> Unit,
+        followUp: suspend () -> Unit
+    ) {
+        when (outcome) {
+            SaveOutcome.Saved -> {
+                runCatching {
+                    followUp()
+                    com.pennywiseai.tracker.widget.WidgetRefresher.refreshTransactionWidgets(appContext)
+                    com.pennywiseai.tracker.worker.MoneyAlertWorker.enqueue(appContext)
+                }.onFailure { Log.w("AddViewModel", "After-save work failed", it) }
+                onSuccess()
+            }
+            SaveOutcome.Busy -> Unit
+            else -> _transactionUiState.update { it.copy(isLoading = false, error = outcome.message(failedMessage)) }
+        }
+    }
+
+    /**
+     * Booked from an SMS suggestion (#994): it's no longer an unrecognized message,
+     * and its sender is learned, so its next SMS is offered with this account.
+     */
+    private suspend fun bookedFromSuggestion(account: AccountBalanceEntity?) {
+        val id = unrecognizedSmsId ?: return
+        unrecognizedSmsRepository.getById(id)?.let { sms ->
+            // Only digits the SMS itself names rule an account out; the pre-filled
+            // ones may be the learned guess the user just corrected.
+            val smsLast4 = GenericTransactionExtractor.extract(sms.sender, sms.smsBody)?.transaction?.accountLast4
+            val learned = account
+                ?.takeIf { smsLast4 == null || it.accountLast4 == smsLast4 }
+                ?.let { LearnedSendersStore.Account(it.bankName, it.accountLast4, it.currency) }
+            learnedSendersStore.learn(sms.sender, learned)
+        }
+        unrecognizedSmsRepository.deleteMessage(id)
+    }
+
+    private fun saveTransferInternal(
+        state: TransactionUiState,
+        from: AccountBalanceEntity,
+        to: AccountBalanceEntity,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            val outcome = saveGate.save {
+                _transactionUiState.update { it.copy(isLoading = true, error = null) }
+                addTransactionUseCase.executeTransfer(
+                    amount = BigDecimal(state.amount),
+                    date = state.date,
+                    notes = state.notes.takeIf { it.isNotBlank() },
+                    reference = normalizeReference(state.reference),
+                    tags = state.tags,
+                    currency = from.currency,
+                    fromBankName = from.bankName,
+                    fromLast4 = from.accountLast4,
+                    toBankName = to.bankName,
+                    toLast4 = to.accountLast4
+                )
+            }
+            onTransactionOutcome(outcome, R.string.add_error_save_transfer, onSuccess) {
+                // A suggestion saved as a transfer is handled too (#994).
+                // The SMS speaks for one leg: the receiving account for a credit, the paying one otherwise.
+                bookedFromSuggestion(if (draftType == TransactionType.INCOME) to else from)
+            }
+        }
+    }
+
+    // Subscription Tab Functions
+    fun updateSubscriptionService(service: String) {
+        _subscriptionUiState.update { currentState ->
+            currentState.copy(
+                serviceName = service,
+                serviceError = if (service.isBlank()) UiText.Res(R.string.add_error_service_required) else null
+            )
+        }
+    }
+
+    fun updateSubscriptionAmount(amount: String) {
+        val filtered = amount.filter { it.isDigit() || it == '.' }
+        val decimalCount = filtered.count { it == '.' }
+        val validAmount = if (decimalCount <= 1) filtered else _subscriptionUiState.value.amount
+
+        _subscriptionUiState.update { currentState ->
+            currentState.copy(
+                amount = validAmount,
+                amountError = validateAmount(validAmount)
+            )
+        }
+    }
+
+    fun updateSubscriptionBillingCycle(cycle: String) {
+        _subscriptionUiState.update { currentState ->
+            currentState.copy(billingCycle = cycle)
+        }
+    }
+
+    /** Toggle Income / Expense for the recurring entry (#371). */
+    fun updateSubscriptionDirection(
+        direction: com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
+    ) {
+        _subscriptionUiState.update { currentState ->
+            if (currentState.direction == direction) return@update currentState
+            // That type's default, so an expense category can't ride along onto
+            // an income subscription (#876).
+            val isIncome = direction == com.pennywiseai.tracker.data.database.entity.SubscriptionDirection.INCOME
+            currentState.copy(
+                direction = direction,
+                // Back on expense: the tab's own default, as when it opened.
+                category = if (isIncome) categories.value.pickerDefault("Income", isIncome = true) else SubscriptionUiState().category,
+                categoryError = null
+            )
+        }
+    }
+
+    fun updateSubscriptionNextPaymentDate(dateMillis: Long) {
+        // The date picker's millis are UTC midnight: read them in UTC, or west of UTC it's the day before.
+        val localDate = Instant.ofEpochMilli(dateMillis).atZone(ZoneOffset.UTC).toLocalDate()
+
+        _subscriptionUiState.update { currentState ->
+            currentState.copy(nextPaymentDate = localDate)
+        }
+    }
+
+    fun updateSubscriptionCategory(category: String) {
+        _subscriptionUiState.update { currentState ->
+            currentState.copy(
+                category = category,
+                categoryError = validateCategory(category)
+            )
+        }
+    }
+
+    fun updateSubscriptionNotes(notes: String) {
+        _subscriptionUiState.update { currentState ->
+            currentState.copy(notes = notes)
+        }
+    }
+
+    fun updateSubscriptionTotalPayments(count: String) {
+        _subscriptionUiState.update { it.copy(totalPayments = count.filter { c -> c.isDigit() }.take(3)) }
+    }
+
+    fun updateSubscriptionPaymentsMade(count: String) {
+        _subscriptionUiState.update { it.copy(paymentsMade = count.filter { c -> c.isDigit() }.take(3)) }
+    }
+
+    fun updateSubscriptionCurrency(currency: String) {
+        _subscriptionUiState.update { currentState ->
+            currentState.copy(
+                currency = currency,
+                selectedAccount = currentState.selectedAccount?.takeIf { it.currency == currency }
+            )
+        }
+    }
+
+    fun updateSubscriptionAccount(account: AccountBalanceEntity?) {
+        _subscriptionUiState.update { currentState ->
+            // Keep the subscription currency aligned with the chosen account so
+            // the two figures the user sees can't silently disagree.
+            currentState.copy(
+                selectedAccount = account,
+                currency = account?.currency ?: currentState.currency
+            )
+        }
+    }
+
+    fun saveSubscription(onSuccess: () -> Unit) {
+        val state = _subscriptionUiState.value
+
+        // Validate all fields
+        val serviceError = if (state.serviceName.isBlank()) UiText.Res(R.string.add_error_service_required) else null
+        val amountError = validateAmount(state.amount)
+        val categoryError = validateCategory(state.category)
+
+        if (serviceError != null || amountError != null || categoryError != null) {
+            _subscriptionUiState.update { currentState ->
+                currentState.copy(
+                    serviceError = serviceError,
+                    amountError = amountError,
+                    categoryError = categoryError
+                )
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            val outcome = saveGate.save {
+                _subscriptionUiState.update { it.copy(isLoading = true, error = null) }
+                addSubscriptionUseCase.execute(
+                    merchantName = state.serviceName.trim(),
+                    amount = BigDecimal(state.amount),
+                    nextPaymentDate = state.nextPaymentDate,
+                    billingCycle = state.billingCycle,
+                    category = state.category,
+                    notes = state.notes.takeIf { it.isNotBlank() },
+                    currency = state.currency,
+                    direction = state.direction,
+                    bankName = state.selectedAccount?.bankName,
+                    accountLast4 = state.selectedAccount?.accountLast4,
+                    // An income has no end here: scheduled income is booked without counting.
+                    totalPayments = state.endsAfter,
+                    paymentsMade = state.paymentsMade.toIntOrNull() ?: 0
+                )
+            }
+            when (outcome) {
+                SaveOutcome.Saved -> {
+                    billTrackedMoment(state.direction)?.let(mascotMoments::announce)
+                    onSuccess()
+                }
+                SaveOutcome.Busy -> Unit
+                else -> {
+                    (outcome as? SaveOutcome.Failed)?.let { Log.e("AddViewModel", "Error saving subscription", it.error) }
+                    _subscriptionUiState.update {
+                        it.copy(isLoading = false, error = outcome.message(R.string.add_error_save_subscription))
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The draft's amount, unless it's finer than [currency]'s minor units (0.004 USD, from
+     * an automation app): neither the form nor a saved row could hold it exactly.
+     */
+    private fun draftAmountIn(currency: String): String? = draftAmount?.takeIf { amount ->
+        amount.toBigDecimalOrNull()?.let { it.stripTrailingZeros().scale() <= MinorUnits.digits(currency) } ?: true
+    }
+
+    // Validation helpers
+    private fun validateAmount(amount: String): UiText? {
+        return when {
+            amount.isBlank() -> UiText.Res(R.string.add_error_amount_required)
+            amount.toDoubleOrNull() == null -> UiText.Res(R.string.add_error_amount_invalid)
+            amount.toDouble() <= 0 -> UiText.Res(R.string.add_error_amount_positive)
+            else -> null
+        }
+    }
+
+    private fun validateMerchant(merchant: String): UiText? {
+        return when {
+            // Optional, like the quick add sheet: a blank merchant saves as the category name.
+            merchant.isBlank() -> null
+            merchant.trim().length < 2 -> UiText.Res(R.string.add_error_merchant_too_short)
+            else -> null
+        }
+    }
+
+    private fun validateCategory(category: String): UiText? {
+        return when {
+            category.isBlank() -> UiText.Res(R.string.add_error_category_required)
+            else -> null
+        }
+    }
+}
+
+/** What the form says when a save didn't land. */
+private fun SaveOutcome.message(failed: Int): UiText = when (this) {
+    SaveOutcome.Refused -> UiText.Res(R.string.add_error_duplicate)
+    is SaveOutcome.Failed -> error.message?.let { UiText.Plain(it) } ?: UiText.Res(failed)
+    else -> UiText.Res(failed)
+}
+
+// UI State Classes
+data class TransactionUiState(
+    val amount: String = "",
+    val amountError: UiText? = null,
+    val transactionType: TransactionType = TransactionType.EXPENSE,
+    val merchant: String = "",
+    val merchantError: UiText? = null,
+    val category: String = "Others",
+    val categoryError: UiText? = null,
+    val date: LocalDateTime = LocalDateTime.now(),
+    val notes: String = "",
+    val reference: String = "",
+    val tags: List<String> = emptyList(),
+    val isRecurring: Boolean = false,
+    val isLoading: Boolean = false,
+    val error: UiText? = null,
+    val selectedAccount: AccountBalanceEntity? = null,
+    // For a TRANSFER, [selectedAccount] is the FROM account and this is the TO
+    // account. Unused for all other transaction types.
+    val toAccount: AccountBalanceEntity? = null,
+    val currency: String = "INR",
+    val receiptUri: Uri? = null,
+    val receiptError: UiText? = null,
+    // A picked receipt is still being checked; Save waits for it.
+    val checkingReceipt: Boolean = false,
+    val budgetImpactType: BudgetImpactType? = null,
+    val budgetCategory: String? = null
+) {
+    // The currency the amount is saved in: a transfer moves the FROM account's money.
+    val entryCurrency: String
+        get() = selectedAccount?.takeIf { transactionType == TransactionType.TRANSFER }?.currency ?: currency
+
+    val isValid: Boolean
+        get() {
+            val amountOk = amount.isNotBlank() &&
+                amount.toDoubleOrNull() != null &&
+                amount.toDouble() > 0 &&
+                amountError == null
+            if (!amountOk) return false
+
+            if (transactionType == TransactionType.TRANSFER) {
+                // Transfers move money between two distinct accounts of the same
+                // currency (we never sum across currencies). No merchant needed.
+                val from = selectedAccount ?: return false
+                val to = toAccount ?: return false
+                return from.id != to.id && from.currency == to.currency
+            }
+
+            return category.isNotBlank() &&
+                merchantError == null &&
+                categoryError == null &&
+                (budgetImpactType == null || budgetCategory != null)
+        }
+}
+
+data class SubscriptionUiState(
+    val serviceName: String = "",
+    val serviceError: UiText? = null,
+    val amount: String = "",
+    val amountError: UiText? = null,
+    val billingCycle: String = "Monthly",
+    val nextPaymentDate: LocalDate = LocalDate.now().plusMonths(1),
+    val category: String = "Subscriptions",
+    val categoryError: UiText? = null,
+    val notes: String = "",
+    val isLoading: Boolean = false,
+    val error: UiText? = null,
+    val currency: String = "INR",
+    /**
+     * Income vs Expense (#371). Income subscriptions get phantom-created
+     * on schedule (wallet top-ups etc.); expense subscriptions match
+     * incoming bank-debit SMS as today.
+     */
+    val direction: com.pennywiseai.tracker.data.database.entity.SubscriptionDirection =
+        com.pennywiseai.tracker.data.database.entity.SubscriptionDirection.EXPENSE,
+    /**
+     * Optional funding account (#570). When set, mark-as-paid / scheduled
+     * income moves this account's balance; null keeps the subscription
+     * unlinked ("Manual Entry", no balance tracking).
+     */
+    val selectedAccount: AccountBalanceEntity? = null,
+    /** Optional "Ends after N payments" (#1061), digits only; blank recurs until stopped. */
+    val totalPayments: String = "",
+    /** Payments already made on a plan added part way through, digits only; blank = none. */
+    val paymentsMade: String = ""
+) {
+    /** The plan's end, or null: blank, 0, or an income (scheduled income is booked without counting). */
+    val endsAfter: Int?
+        get() = totalPayments.toIntOrNull()?.takeIf {
+            it > 0 && direction == com.pennywiseai.tracker.data.database.entity.SubscriptionDirection.EXPENSE
+        }
+
+    /** "Already paid" has to leave at least one payment to make. */
+    val paymentsMadeError: Boolean
+        get() = endsAfter?.let { (paymentsMade.toIntOrNull() ?: 0) >= it } ?: false
+
+    val isValid: Boolean
+        get() = serviceName.isNotBlank() &&
+            amount.isNotBlank() &&
+            amount.toDoubleOrNull() != null &&
+            amount.toDouble() > 0 &&
+            billingCycle.isNotBlank() &&
+            category.isNotBlank() &&
+            serviceError == null &&
+            amountError == null &&
+            categoryError == null &&
+            !paymentsMadeError
+}
