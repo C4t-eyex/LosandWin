@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LosandWin "Leer correo". -->
+<resources>
+    <string name="email_import_header">Leer correo (Gmail)</string>
+    <string name="email_import_account_title">Cuenta</string>
+    <string name="email_import_account_none">Conecta Gmail para no perder alertas del banco que no llegan por SMS</string>
+    <string name="email_import_now_title">Revisar ahora</string>
+    <string name="email_import_now_checking">Revisando…</string>
+    <string name="email_import_now_failed">No se pudo leer el correo. Revisa la cuenta y la contraseña de aplicación</string>
+    <string name="email_import_now_last">Última revisión: %1$s · %2$d nuevos</string>
+    <string name="email_import_now_never">Aún no se ha revisado. Revisa cada 3 horas</string>
+    <string name="email_import_dialog_title">Conectar Gmail</string>
+    <string name="email_import_dialog_help">Usa una contraseña de aplicación de Google (Cuenta de Google › Seguridad › Verificación en 2 pasos › Contraseñas de aplicaciones). Queda cifrada en este teléfono y la app solo lee las alertas del banco. Puedes revocarla cuando quieras.</string>
+    <string name="email_import_dialog_address">Correo de Gmail</string>
+    <string name="email_import_dialog_password">Contraseña de aplicación (16 letras)</string>
+    <string name="email_import_dialog_connect">Conectar</string>
+    <string name="email_import_dialog_disconnect">Desconectar</string>
+    <string name="email_import_dialog_cancel">Cancelar</string>
+</resources>

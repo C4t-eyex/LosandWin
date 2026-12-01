@@ -264,6 +264,8 @@ internal fun DataPage(
 
     // LosandWin: "Enviar al PC" (función propia, ver PcExportSection).
     PcExportSection()
+    // LosandWin: "Leer correo" (función propia, ver EmailImportSection).
+    EmailImportSection()
 
     SectionHeaderV2(title = stringResource(R.string.settings_group_auto_backup))
     SettingsGroup {

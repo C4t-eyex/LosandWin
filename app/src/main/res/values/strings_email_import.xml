@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LosandWin "Read email". -->
+<resources>
+    <string name="email_import_header">Read email (Gmail)</string>
+    <string name="email_import_account_title">Account</string>
+    <string name="email_import_account_none">Connect Gmail to catch bank alerts that miss the SMS</string>
+    <string name="email_import_now_title">Check now</string>
+    <string name="email_import_now_checking">Checking…</string>
+    <string name="email_import_now_failed">Could not read the email. Check the account and the app password</string>
+    <string name="email_import_now_last">Last check: %1$s · %2$d new</string>
+    <string name="email_import_now_never">Not checked yet. Checks every 3 hours</string>
+    <string name="email_import_dialog_title">Connect Gmail</string>
+    <string name="email_import_dialog_help">Use a Google app password (Google Account › Security › 2-Step Verification › App passwords). It stays encrypted on this phone and the app only reads bank alerts. You can revoke it any time.</string>
+    <string name="email_import_dialog_address">Gmail address</string>
+    <string name="email_import_dialog_password">App password (16 letters)</string>
+    <string name="email_import_dialog_connect">Connect</string>
+    <string name="email_import_dialog_disconnect">Disconnect</string>
+    <string name="email_import_dialog_cancel">Cancel</string>
+</resources>

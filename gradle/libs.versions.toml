@@ -18,6 +18,7 @@ espressoCore = "3.7.0"
 kotlinxSerializationJson = "1.12.0"
 kotlinxDatetime = "0.7.1"
 ktorVersion = "3.6.1"
+androidMailVersion = "1.6.7"
 lifecycle = "2.11.0"
 activityCompose = "1.13.0"
 composeBom = "2026.09.00"
@@ -120,6 +121,8 @@ mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktorVersion" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktorVersion" }
+android-mail = { module = "com.sun.mail:android-mail", version.ref = "androidMailVersion" }
+android-activation = { module = "com.sun.mail:android-activation", version.ref = "androidMailVersion" }
 mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk" }
 opencsv = { module = "com.opencsv:opencsv", version.ref = "opencsv" }
 pdfbox-android = { module = "com.tom-roush:pdfbox-android", version.ref = "pdfboxAndroid" }

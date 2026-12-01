@@ -295,6 +295,9 @@ dependencies {
     // AI access: WebSocket line to the relay (ADR 0002). The WebSockets plugin ships
     // in ktor-client-core; ktor-client-websockets is an empty artifact.
     implementation(libs.ktor.client.okhttp) // platform TLS; CIO rejects Cloudflare certs
+    // LosandWin: leer por IMAP los correos de alertas del banco (Gmail con contraseña de aplicación)
+    implementation(libs.android.mail)
+    implementation(libs.android.activation)
 
     // DataStore
     implementation(libs.androidx.datastore.preferences)
