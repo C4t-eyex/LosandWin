@@ -22,6 +22,7 @@ import com.pennywiseai.tracker.domain.repository.RuleRepository
 import com.pennywiseai.tracker.domain.service.RuleEngine
 import com.pennywiseai.tracker.utils.Money
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk
@@ -99,6 +100,7 @@ class SmsTransactionProcessorMoneyAlertsTest {
         coEvery { rules.getActiveRulesByType(any()) } returns emptyList()
         coEvery { subscriptions.matchTransactionToSubscription(any()) } returns null
         coEvery { subscriptions.priceChangedSubscriptionFor(any()) } returns null
+        coEvery { balances.getAllLatestBalancesOnce() } returns emptyList()
     }
 
     @Test
@@ -198,6 +200,31 @@ class SmsTransactionProcessorMoneyAlertsTest {
 
         assertFalse(result.success)
         assertTrue(heard.events.isEmpty())
+    }
+
+    @Test
+    fun `sin numero de cuenta y una sola cuenta del banco, mueve el saldo de esa cuenta`() = runBlocking {
+        val saved = stubBalanceWrite(before = BigDecimal("900"))
+        coEvery { balances.getAllLatestBalancesOnce() } returns listOf(
+            AccountBalanceEntity(bankName = bank, accountLast4 = account, balance = BigDecimal("900"), timestamp = LocalDateTime.of(2026, 1, 1, 9, 0), currency = "INR")
+        )
+
+        val result = processor.saveParsedTransaction(parsed(balance = null, accountLast4 = null), BODY)
+
+        assertTrue(result.reason, result.success)
+        assertEquals(BigDecimal("850"), saved.captured.balance)
+    }
+
+    @Test
+    fun `sin numero de cuenta y dos cuentas del banco, no adivina`() = runBlocking {
+        coEvery { balances.getAllLatestBalancesOnce() } returns listOf("4321", "8765").map {
+            AccountBalanceEntity(bankName = bank, accountLast4 = it, balance = BigDecimal("900"), timestamp = LocalDateTime.of(2026, 1, 1, 9, 0), currency = "INR")
+        }
+
+        val result = processor.saveParsedTransaction(parsed(balance = null, accountLast4 = null), BODY)
+
+        assertTrue(result.reason, result.success)
+        coVerify(exactly = 0) { balances.insertSmsTransactionBalance(any(), any(), any(), any(), any()) }
     }
 
     private class Heard(val events: MutableList<TransactionEvent>, val stop: () -> Unit)

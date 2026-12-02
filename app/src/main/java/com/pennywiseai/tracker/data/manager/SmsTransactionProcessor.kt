@@ -153,7 +153,7 @@ class SmsTransactionProcessor @Inject constructor(
         // that texts and pushes at the same moment would otherwise let both pass
         // the duplicate check before either insert lands.
         try {
-            val parsedTransaction = bankAccountMerges.resolve(parsedInput)
+            val parsedTransaction = withSoleBankAccount(bankAccountMerges.resolve(parsedInput))
             // Convert to entity
             val entity = parsedTransaction.toEntity()
 
@@ -347,6 +347,22 @@ class SmsTransactionProcessor @Inject constructor(
             Log.e(TAG, "Error saving transaction: ${e.message}")
             return ProcessingResult(false, reason = e.message, failed = true)
         }
+    }
+
+    /**
+     * LosandWin: Bancolombia avisa "a tu cuenta AHORROS" sin los últimos 4 dígitos.
+     * Si de ese banco solo hay una cuenta (que no sea tarjeta de crédito ni préstamo),
+     * el movimiento es de esa cuenta y debe mover su saldo. Con dos o más, no se adivina.
+     */
+    private suspend fun withSoleBankAccount(parsed: ParsedTransaction): ParsedTransaction {
+        if (parsed.accountLast4 != null || parsed.isFromCard) return parsed
+        if (parsed.type == com.pennywiseai.parser.core.TransactionType.CREDIT) return parsed
+        val accounts = accountBalanceRepository.getAllLatestBalancesOnce().filter {
+            it.bankName == parsed.bankName && !it.isCreditCard &&
+                it.accountType != "CREDIT" && it.accountType != "LOAN"
+        }
+        val sole = accounts.map { it.accountLast4 }.distinct().singleOrNull() ?: return parsed
+        return parsed.copy(accountLast4 = sole)
     }
 
     private suspend fun processBalanceUpdate(
