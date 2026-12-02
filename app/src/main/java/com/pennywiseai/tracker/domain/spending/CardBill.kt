@@ -158,7 +158,8 @@ object CardBills {
         val statement = card.statementDay?.let { statementDate(it, asOf) } ?: asOf
         // Payments after the statement's day; without a statement day, after the moment
         // the bill was entered, so one made later that same day still counts.
-        val paidAfter = if (card.statementDay != null) statement.atTime(LocalTime.MAX) else enteredAt
+        // LosandWin: un pago hecho el mismo día del corte, después de anotar la factura, también la paga.
+        val paidAfter = if (card.statementDay != null) minOf(statement.atTime(LocalTime.MAX), enteredAt) else enteredAt
         val bill = CardBill(
             bankName = card.bankName,
             accountLast4 = card.accountLast4,

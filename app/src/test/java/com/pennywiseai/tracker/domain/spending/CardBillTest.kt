@@ -239,6 +239,14 @@ class CardBillTest {
     }
 
     @Test
+    fun `con dia de corte, un pago el mismo dia del corte despues de anotar la factura la paga`() {
+        // Factura anotada a las 09:00 del día de corte (12 de marzo); pagada a las 12:00 ese día.
+        val card = card(enteredOn = "2026-03-12")
+        val status = CardBills.status(card, listOf(tx("2026-03-12", "4000", TransactionType.INCOME)), date("2026-03-15"))
+        assertNull(status.bill)
+    }
+
+    @Test
     fun `without a statement day a paid bill stops being the card's latest a month on`() {
         val card = card(statementDay = null, dueDay = 25)
         val paid = listOf(tx("2026-03-20", "4000", TransactionType.INCOME))
