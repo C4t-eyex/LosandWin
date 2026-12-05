@@ -22,7 +22,12 @@ agrego lo que faltaba para ese uso personal:
 |---|---|
 | Bancos colombianos | Lector de SMS de **Bancolombia** actualizado (remitente 85784, montos en `COP45.900,00` y `$55,000.00`, tarjeta de crédito, compras en USD) y lectores nuevos para **Nequi** y **Ualá**. |
 | Español completo | Los ~1.070 textos que faltaban, en español neutro con términos de Colombia (cupo, extracto, CDT). |
-| Enviar al PC | En *Ajustes → Gestión de datos → Enviar al PC*: guarda todos los movimientos en un JSON dentro de una carpeta que tú eliges (por ejemplo, Google Drive), una vez al día o con el botón *Enviar ahora*. No incluye el texto de los SMS. |
+| Leer correo (Gmail) | En *Ajustes → Datos*: revisa cada 3 horas las alertas de Bancolombia que llegan al correo y registra solo lo que no entró por SMS (sin duplicar). La contraseña de aplicación se guarda cifrada en el celular. |
+| Saldos de Bancolombia | Los avisos "a tu cuenta AHORROS" que no traen número mueven el saldo de la única cuenta de ahorros del banco, y un pago hecho el día del corte paga la factura de ese corte. |
+| Pagos a tarjeta como gasto | En *Gastado este mes*, un pago a una tarjeta de crédito cuenta como gasto (la plata ya no se puede usar) y además baja la deuda de la tarjeta. Si activas que las compras con tarjeta cuenten como gasto, el pago no se suma para no contarlo doble. |
+| Logos de bancos | Nequi, Ualá, Nu y ARQ (DolarApp) muestran su logo, como Bancolombia. |
+| Enviar al PC | En *Ajustes → Gestión de datos → Enviar al PC*: guarda todos los movimientos en un JSON dentro de una carpeta que tú eliges (por ejemplo, Google Drive), una vez al día o con el botón *Enviar ahora*. El envío diario no reescribe el archivo si nada cambió y espera si la batería está baja. No incluye el texto de los SMS. |
+| Menos batería | Los widgets se actualizan solos cada 3 horas (y al instante cuando entra un movimiento), en vez de cada 30 minutos. |
 | Nombre e icono | Se llama LosandWin y tiene icono propio (una línea que baja y sube formando una W). |
 | IA que entiende español | Al anotar gastos por chat, la IA entiende montos como `15.000`, `15 mil`, `20 lucas` o `2 millones`; toma `$` y "pesos" como COP; reconoce gasté, pagué, recibí, me consignaron, factura, arriendo o quincena (con o sin tilde); no anota como pagado lo que es un plan ("voy a", "mañana", preguntas), y separa varios movimientos unidos con "y". |
 | Mascota a elegir | El búho del botón de la IA se cambia en *Ajustes → Mascota* por un gato, un lobo, un hámster o un perro salchicha. |
@@ -49,6 +54,9 @@ El APK queda en `app/build/outputs/apk/fdroid/debug/`.
 git remote add upstream https://github.com/sarim2000/pennywiseai-tracker.git
 git fetch upstream && git merge upstream/main
 ```
+
+Al resolver choques, conservar los cambios de LosandWin (Enviar al PC, Bancolombia, español),
+traducir al español los textos nuevos y correr `./init.sh` antes de unir.
 
 ## Privacidad
 
