@@ -243,6 +243,14 @@ object BrandIcons {
         "dbs bank" to R.drawable.ic_brand_dbs_bank,
         "dbs" to R.drawable.ic_brand_dbs_bank,
         "bancolombia" to R.drawable.ic_brand_bancolombia,
+        // LosandWin: bancos y billeteras de Colombia que usa la app
+        "nequi" to R.drawable.ic_brand_nequi,
+        "ualá" to R.drawable.ic_brand_uala,
+        "uala" to R.drawable.ic_brand_uala,
+        "nu" to R.drawable.ic_brand_nu,
+        "nubank" to R.drawable.ic_brand_nu,
+        "dolarapp" to R.drawable.ic_brand_dolarapp,
+        "arq" to R.drawable.ic_brand_dolarapp,
         "priorbank" to R.drawable.ic_brand_priorbank,
         "alinma" to R.drawable.ic_brand_alinma_bank,
         "cib egypt" to R.drawable.ic_brand_cib_egypt,
@@ -398,6 +406,11 @@ object BrandIcons {
         merchantName.contains("m-pesa", ignoreCase = true) -> "#4DB848"
         merchantName.contains("mpesa", ignoreCase = true) -> "#4DB848"
         merchantName.contains("bancolombia", ignoreCase = true) -> "#FDDA24"
+        merchantName.contains("nequi", ignoreCase = true) -> "#200020"
+        merchantName.contains("uala", ignoreCase = true) ||
+            merchantName.contains("ualá", ignoreCase = true) -> "#022A9A"
+        merchantName.contains("nubank", ignoreCase = true) -> "#820AD1"
+        merchantName.contains("dolarapp", ignoreCase = true) -> "#000000"
         merchantName.contains("jupiter", ignoreCase = true) -> "#F26B5B"
         merchantName.contains("equitas", ignoreCase = true) -> "#ED1C24"
         merchantName.contains("au bank", ignoreCase = true) -> "#EC6608"
