@@ -35,7 +35,14 @@ class PcExportPreferences @Inject constructor(@ApplicationContext private val co
         context.pcExportSettings.edit { it[dailyKey] = enabled }
     }
 
-    suspend fun recordExport(timestamp: Long) {
-        context.pcExportSettings.edit { it[lastExportKey] = timestamp }
+    // Huella de lo último enviado (ver PcExportFormatter.fingerprint).
+    private val lastFingerprintKey = stringPreferencesKey("last_export_fingerprint")
+    val lastFingerprint: Flow<String?> = context.pcExportSettings.data.map { it[lastFingerprintKey] }
+
+    suspend fun recordExport(timestamp: Long, fingerprint: String? = null) {
+        context.pcExportSettings.edit {
+            it[lastExportKey] = timestamp
+            if (fingerprint != null) it[lastFingerprintKey] = fingerprint
+        }
     }
 }

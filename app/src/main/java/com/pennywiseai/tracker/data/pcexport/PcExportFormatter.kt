@@ -57,6 +57,17 @@ object PcExportFormatter {
             ),
         )
 
+    /**
+     * Huella (SHA-256) de los movimientos que se enviarían, sin la hora del envío:
+     * si no cambia, el envío diario no reescribe el archivo (ahorra batería y datos).
+     */
+    fun fingerprint(transactions: List<TransactionEntity>): String {
+        val text = json.encodeToString(PcExportFile.serializer(), PcExportFile(transactions = transactions.map { it.toPc() }))
+        return java.security.MessageDigest.getInstance("SHA-256")
+            .digest(text.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+    }
+
     private fun TransactionEntity.toPc() = PcTransaction(
         id = id,
         dateTime = dateTime.format(dateFormat),

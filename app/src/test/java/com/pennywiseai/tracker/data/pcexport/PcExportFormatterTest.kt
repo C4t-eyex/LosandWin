@@ -8,6 +8,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDateTime
@@ -65,5 +66,15 @@ class PcExportFormatterTest {
     fun `never includes the raw sms text`() {
         val json = PcExportFormatter.format(listOf(tx(1, "1000.00")), LocalDateTime.of(2026, 12, 1, 2, 0))
         assertFalse(json.contains("Compraste"))
+    }
+
+    @Test
+    fun `fingerprint changes only when the movements change`() {
+        val base = PcExportFormatter.fingerprint(listOf(tx(1, "1000.00")))
+        assertEquals(base, PcExportFormatter.fingerprint(listOf(tx(1, "1000.00"))))
+        // El texto del SMS no se envía, así que no cambia la huella.
+        assertEquals(base, PcExportFormatter.fingerprint(listOf(tx(1, "1000.00", smsBody = "otro"))))
+        assertNotEquals(base, PcExportFormatter.fingerprint(listOf(tx(1, "2000.00"))))
+        assertNotEquals(base, PcExportFormatter.fingerprint(listOf(tx(1, "1000.00"), tx(2, "5.00"))))
     }
 }

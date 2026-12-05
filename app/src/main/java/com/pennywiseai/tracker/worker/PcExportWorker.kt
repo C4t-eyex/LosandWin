@@ -40,10 +40,16 @@ class PcExportWorker @AssistedInject constructor(
             return Result.retry()
         }
 
-        val json = PcExportFormatter.format(
-            transactionRepository.getAllTransactionsList(),
-            LocalDateTime.now()
-        )
+        val transactions = transactionRepository.getAllTransactionsList()
+        // El envío diario no reescribe el archivo si nada cambió; "Enviar ahora" siempre envía.
+        val fingerprint = PcExportFormatter.fingerprint(transactions)
+        val forced = inputData.getBoolean(KEY_FORCE, false)
+        if (!forced && fingerprint == preferences.lastFingerprint.first()) {
+            Log.d(TAG, "Sin cambios desde el último envío; no se reescribe")
+            return Result.success()
+        }
+
+        val json = PcExportFormatter.format(transactions, LocalDateTime.now())
         val file = File(applicationContext.cacheDir, FILE_NAME)
         val result = try {
             file.writeText(json)
@@ -54,7 +60,7 @@ class PcExportWorker @AssistedInject constructor(
 
         return when (result) {
             is FolderBackupWriter.Result.Success -> {
-                preferences.recordExport(System.currentTimeMillis())
+                preferences.recordExport(System.currentTimeMillis(), fingerprint)
                 Result.success()
             }
             is FolderBackupWriter.Result.Failure -> {
@@ -68,5 +74,6 @@ class PcExportWorker @AssistedInject constructor(
         private const val TAG = "PcExport"
         const val FILE_NAME = "losandwin-movimientos.json"
         const val TEMP_FILE_NAME = "losandwin-movimientos.json.tmp"
+        const val KEY_FORCE = "force"
     }
 }

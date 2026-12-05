@@ -1,12 +1,14 @@
 package com.pennywiseai.tracker.worker
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -24,6 +26,8 @@ class PcExportScheduler @Inject constructor(
     fun scheduleDaily() {
         val request = PeriodicWorkRequestBuilder<PcExportWorker>(24, TimeUnit.HOURS)
             .setInitialDelay(ScheduledFolderBackupScheduler.computeInitialDelayMs(), TimeUnit.MILLISECONDS)
+            // Envío diario sin urgencia: espera si la batería está baja.
+            .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
             .build()
         workManager.enqueueUniquePeriodicWork(DAILY_WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
@@ -36,7 +40,9 @@ class PcExportScheduler @Inject constructor(
         workManager.enqueueUniqueWork(
             NOW_WORK,
             ExistingWorkPolicy.REPLACE,
-            OneTimeWorkRequestBuilder<PcExportWorker>().build()
+            OneTimeWorkRequestBuilder<PcExportWorker>()
+                .setInputData(workDataOf(PcExportWorker.KEY_FORCE to true))
+                .build()
         )
     }
 
