@@ -13,7 +13,11 @@ import java.math.BigDecimal
  */
 fun breakdownByCurrency(
     transactions: List<TransactionEntity>,
-    countCreditAsExpense: Boolean = false
+    countCreditAsExpense: Boolean = false,
+    // LosandWin: últimos 4 de las tarjetas de crédito. Un pago a una de ellas
+    // (TRANSFER hacia la tarjeta) cuenta como gasto: es plata que ya no se puede usar.
+    // Solo cuando las compras con tarjeta NO cuentan como gasto, para no contar doble.
+    creditCardLast4s: Set<String> = emptySet()
 ): Map<String, TransactionRepository.MonthlyBreakdown> {
     // "Exclude from analytics" transactions stay in history & account balances
     // but must not count toward the home card's income/spend figures — same as
@@ -46,7 +50,15 @@ fun breakdownByCurrency(
                         (countCreditAsExpense && it.transactionType == TransactionType.CREDIT)
                 }
                 .fold(BigDecimal.ZERO) { acc, tx -> acc + tx.amount }
-            val expenses = (rawExpenses - refundTotal).coerceAtLeast(BigDecimal.ZERO)
+            // LosandWin: pagos a tarjeta de crédito (cada par de transferencia una sola vez).
+            val cardPayments = if (countCreditAsExpense || creditCardLast4s.isEmpty()) {
+                BigDecimal.ZERO
+            } else {
+                txs.filter { it.transactionType == TransactionType.TRANSFER && it.toAccount in creditCardLast4s }
+                    .countingTransferPairsOnce { it }
+                    .fold(BigDecimal.ZERO) { acc, tx -> acc + tx.amount }
+            }
+            val expenses = (rawExpenses + cardPayments - refundTotal).coerceAtLeast(BigDecimal.ZERO)
             TransactionRepository.MonthlyBreakdown(
                 total = income - expenses,
                 income = income,

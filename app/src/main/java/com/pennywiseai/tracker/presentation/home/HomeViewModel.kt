@@ -281,6 +281,10 @@ class HomeViewModel @Inject constructor(
     ).stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val trackedRows = tracked.filterNotNull()
 
+    // LosandWin: últimos 4 de las tarjetas de crédito, para contar sus pagos como gasto.
+    private fun creditCardLast4s(): Set<String> =
+        cachedAccountBalances.filter { it.isCreditCard }.map { it.accountLast4 }.toSet()
+
     // Visible spendable accounts in their own currency (not pre-converted), for Safe to spend.
     private val spendableRaw = MutableStateFlow<List<AccountBalanceEntity>>(emptyList())
 
@@ -658,7 +662,7 @@ class HomeViewModel @Inject constructor(
                 }
                 .combine(trackedRows) { transactions, keep -> transactions.filter(keep).forTotals() }
                 .combine(userPreferencesRepository.countCreditCardAsExpense) { nonLoan, creditAsExpense ->
-                    breakdownByCurrency(nonLoan, creditAsExpense)
+                    breakdownByCurrency(nonLoan, creditAsExpense, creditCardLast4s())
                 }
                 // Filtering and grouping off the main thread; the collector still runs on Main.
                 .flowOn(Dispatchers.Default)
@@ -824,10 +828,12 @@ class HomeViewModel @Inject constructor(
                 }
                 .combine(today) { (previous, nonLoan, creditAsExpense), day ->
                     val cutoff = samePointCutoff(previous, _currentCycleWindow.value.first, day)
-                    val full = breakdownByCurrency(nonLoan, creditAsExpense)
+                    val cards = creditCardLast4s()
+                    val full = breakdownByCurrency(nonLoan, creditAsExpense, cards)
                     val samePoint = breakdownByCurrency(
                         nonLoan.filter { it.dateTime.toLocalDate() <= cutoff },
-                        creditAsExpense
+                        creditAsExpense,
+                        cards
                     )
                     full to samePoint
                 }
