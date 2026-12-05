@@ -97,21 +97,21 @@ class HomeFiguresTest {
 
     // LosandWin: un pago a la tarjeta cuenta como gasto, salvo que ya cuenten sus compras.
     @Test fun `card payment counts as spend unless card spend already does`() {
-        val payment = tx("1400", TransactionType.TRANSFER).copy(toAccount = "8850")
-        val ownTransfer = tx("300", TransactionType.TRANSFER).copy(toAccount = "1925")
+        val payment = tx("1400", TransactionType.TRANSFER).copy(toAccount = "4321")
+        val ownTransfer = tx("300", TransactionType.TRANSFER).copy(toAccount = "9876")
         val rows = listOf(tx("100", TransactionType.EXPENSE), tx("400", TransactionType.CREDIT), payment, ownTransfer)
-        val cards = setOf("8850")
+        val cards = setOf("4321")
         assertBreakdown(total = "-1500", income = "0", expenses = "1500", actual = breakdownByCurrency(rows, false, cards)["INR"])
         assertBreakdown(total = "-500", income = "0", expenses = "500", actual = breakdownByCurrency(rows, true, cards)["INR"])
         assertBreakdown(total = "-100", income = "0", expenses = "100", actual = breakdownByCurrency(rows)["INR"])
     }
 
     @Test fun `card payment transfer pair counts once`() {
-        val out = tx("1400", TransactionType.TRANSFER, transferPairId = "p1").copy(toAccount = "8850")
-        val into = tx("1400", TransactionType.TRANSFER, transferPairId = "p1").copy(toAccount = "8850")
+        val out = tx("1400", TransactionType.TRANSFER, transferPairId = "p1").copy(toAccount = "4321")
+        val into = tx("1400", TransactionType.TRANSFER, transferPairId = "p1").copy(toAccount = "4321")
         assertBreakdown(
             total = "-1400", income = "0", expenses = "1400",
-            actual = breakdownByCurrency(listOf(out, into), false, setOf("8850"))["INR"],
+            actual = breakdownByCurrency(listOf(out, into), false, setOf("4321"))["INR"],
         )
     }
 
