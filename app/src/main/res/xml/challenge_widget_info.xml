@@ -12,5 +12,5 @@
     android:resizeMode="horizontal|vertical"
     android:previewLayout="@layout/challenge_widget_preview"
     android:description="@string/widget_description_challenge"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="10800000"
     android:widgetCategory="home_screen" />

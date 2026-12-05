@@ -14,5 +14,5 @@
     android:resizeMode="horizontal|vertical"
     android:previewLayout="@layout/goal_widget_preview"
     android:description="@string/widget_description_goal"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="10800000"
     android:widgetCategory="home_screen" />
