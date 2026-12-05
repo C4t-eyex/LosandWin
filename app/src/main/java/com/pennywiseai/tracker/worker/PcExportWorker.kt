@@ -63,6 +63,12 @@ class PcExportWorker @AssistedInject constructor(
                 preferences.recordExport(System.currentTimeMillis(), fingerprint)
                 Result.success()
             }
+            FolderBackupWriter.Result.NameUnconfirmed -> {
+                // Quedó escrito, pero quizá con otro nombre: sin huella, el próximo envío lo repite.
+                Log.w(TAG, "Enviar al PC: no se pudo confirmar el nombre del archivo")
+                preferences.recordExport(System.currentTimeMillis())
+                Result.success()
+            }
             is FolderBackupWriter.Result.Failure -> {
                 Log.e(TAG, "Enviar al PC falló: ${result.message}")
                 Result.retry()

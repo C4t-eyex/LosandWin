@@ -186,6 +186,10 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
                 var rebuildStartedAt: LocalDateTime? = null
                 // (sender, body) of the rows the rebuild deletes: re-created, they stay out of a trip.
                 var rebuiltMessages: Set<Pair<String, String>> = emptySet()
+                // Taken before a rebuild wipes the balance rows: a rule's target account must
+                // still count as tracked while its own rows are being rebuilt.
+                val trackedAccounts = accountBalanceRepository.getAllLatestBalancesOnce()
+                    .mapTo(HashSet()) { it.bankName to it.accountLast4 }
                 var accountsBeforeRebuild: Map<Pair<String, String>, AccountBalanceEntity> = emptyMap()
                 var latestBeforeRebuild: List<AccountBalanceEntity> = emptyList()
                 if (forceResync) {
@@ -257,12 +261,14 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
                     val scanContext = try {
                         ScanRunContext(
                             merchantCategories = merchantMappingRepository.getAllMappingsAsMap(),
+                            merchantAliases = ruleRepository.getMerchantAliases(),
                             categoryIsIncome = database.categoryDao().getAllCategoriesList().associate { it.name to it.isIncome },
                             rulesByType = TransactionType.entries.associateWith { type ->
                                 ruleRepository.getActiveRulesByType(type)
                             },
                             accountsBeforeRebuild = accountsBeforeRebuild,
                             rebuildStartedAt = rebuildStartedAt,
+                            trackedAccounts = trackedAccounts,
                             rebuiltMessages = rebuiltMessages,
                             atmCashWallets = if (userPreferencesRepository.atmCashToWallet.first()) {
                                 accountBalanceRepository.getAllLatestBalancesOnce().cashWallets()
@@ -418,7 +424,7 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
         │  Saved     : ${stats.saved.get()}
         │  Duplicates: ${stats.duplicates.get()}
         │  Elapsed   : ${elapsedMs}ms
-        │  Speed     : ${"%.1f".format(stats.msgPerSec())} msg/s
+        │  Speed     : ${"%.1f".format(if (elapsedMs > 0) stats.processed.get() * 1000f / elapsedMs else 0f)} msg/s
         └──────────────────────────────────────────────
     """.trimIndent()
 }

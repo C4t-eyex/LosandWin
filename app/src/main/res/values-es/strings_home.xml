@@ -33,6 +33,7 @@
     <string name="home_resync_scan_again">Escanear todos los mensajes otra vez</string>
     <string name="home_resync_scan_again_desc">Agrega lo que se haya pasado por alto. Tus cambios y todas las transacciones existentes se quedan como están.</string>
     <string name="home_resync_rebuild">Reconstruir desde cero</string>
+    <!-- Second step before "Rebuild from scratch" runs (#1555) -->
     <!-- More options sheet -->
     <string name="home_menu_title">Más opciones</string>
     <string name="home_menu_edit_home">Editar pantalla de inicio</string>
@@ -306,6 +307,8 @@
     </plurals>
     <!-- Balance chart legend -->
     <string name="balance_chart_label">Evolución del saldo</string>
+    <!-- A selected chart point that averages several days: their first and last date -->
+    <!-- Under the date range above: the averaged amount (%1$s). Keep it short. -->
     <!-- One-time Home card for engaged free users (#945). No price, link or website. -->
     <string name="pro_home_card_title">¿Te gusta LosandWin?</string>
     <string name="pro_home_card_body">Pro agrega reglas, metas, exportaciones e importaciones de estados de cuenta ilimitadas.</string>
@@ -475,4 +478,9 @@
     <string name="weekly_guess_note">Calculado con tus transacciones. El efectivo cuenta solo si lo añades.</string>
     <string name="weekly_guess_see_week">Ver la semana</string>
     <string name="weekly_guess_done">Listo</string>
+    <string name="home_resync_rebuild_confirm_title">¿Deshacer tus cambios?</string>
+    <string name="home_resync_rebuild_confirm_body">Las categorías, nombres de comercio y notas que cambiaste en transacciones de SMS vuelven a lo que dice el mensaje, y se quitan sus divisiones por categoría. No se puede deshacer. Para conservarlos, cancela y elige “Escanear todos otra vez”, o haz primero una copia de seguridad.</string>
+    <string name="home_resync_rebuild_confirm_action">Deshacer y reconstruir</string>
+    <string name="balance_chart_date_range">%1$s – %2$s</string>
+    <string name="balance_chart_average">Prom. %1$s</string>
 </resources>

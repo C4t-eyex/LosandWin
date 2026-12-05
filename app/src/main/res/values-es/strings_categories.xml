@@ -24,4 +24,8 @@
     <string name="category_subscriptions">Suscripciones</string>
     <!-- LosandWin: traducción al español -->
     <string name="category_fitness">Deporte</string>
+    <string name="category_rent">Alquiler</string>
+    <string name="category_gifts">Regalos</string>
+    <string name="category_charity">Donaciones</string>
+    <string name="category_freelance">Trabajo freelance</string>
 </resources>

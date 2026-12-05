@@ -37,7 +37,13 @@
     <string name="teach_picker_empty">No hay nada que enseñar por ahora.</string>
     <string name="teach_taught_count">Enseñados (%1$d)</string>
     <string name="teach_taught_title">Mensajes enseñados</string>
-    <string name="teach_taught_body">LosandWin lee estos formatos y te pregunta antes de agregar. Quitar uno conserva las transacciones que agregó.</string>
+    <string name="teach_auto_add_offer">¿Agregar automáticamente los mensajes como este de %1$s?</string>
+    <string name="teach_auto_add_switch">Agregar automáticamente los mensajes de %1$s</string>
+    <string name="teach_auto_add_offer_support">Solo los mensajes nuevos que lee un formato enseñado. Puedes apagarlo en Enseñados.</string>
+    <string name="teach_auto_add_support">Solo los mensajes nuevos que lee un formato enseñado. Un mensaje con el mismo texto exacto que uno anterior sigue esperando a que toques Agregar.</string>
+    <string name="teach_auto_add_turn_on">Activar</string>
+    <string name="teach_auto_add_not_now">Ahora no</string>
+    <string name="teach_taught_body">LosandWin lee estos formatos y te pregunta antes de agregar, salvo que actives el agregado automático para un remitente. Quitar uno conserva las transacciones que agregó.</string>
     <string name="teach_delete_template">Quitar</string>
     <string name="notif_taught_text">De %1$s. Agrégalo o toca para revisar.</string>
 </resources>

@@ -11,8 +11,10 @@ import com.pennywiseai.shared.domain.money.MinorUnits
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.BudgetImpactType
+import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.events.MascotMoments
+import com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames
 import com.pennywiseai.tracker.data.model.MerchantSuggestion
 import com.pennywiseai.tracker.data.model.MerchantSuggestions
 import com.pennywiseai.tracker.data.preferences.CurrencyPreferences
@@ -20,12 +22,15 @@ import com.pennywiseai.tracker.data.preferences.LearnedSendersStore
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.receipt.ReceiptManager
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
+import com.pennywiseai.tracker.data.repository.AddForPick
 import com.pennywiseai.tracker.data.repository.BudgetGroupRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
 import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
 import com.pennywiseai.tracker.data.repository.TagRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.UnrecognizedSmsRepository
+import com.pennywiseai.tracker.domain.repository.RuleRepository
+import com.pennywiseai.tracker.domain.service.RuleEngine
 import com.pennywiseai.tracker.domain.usecase.AddSubscriptionUseCase
 import com.pennywiseai.tracker.domain.usecase.AddTransactionUseCase
 import com.pennywiseai.tracker.presentation.subscriptions.billTrackedMoment
@@ -65,6 +70,8 @@ class AddViewModel @Inject constructor(
     private val learnedSendersStore: LearnedSendersStore,
     private val profilePreferences: UserPreferencesRepository,
     private val mascotMoments: MascotMoments,
+    private val ruleRepository: RuleRepository,
+    private val ruleEngine: RuleEngine,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -113,6 +120,10 @@ class AddViewModel @Inject constructor(
     // Tracks the in-flight merchant→category lookup so a newer merchant/type
     // change supersedes a slower earlier one instead of landing stale. (#678)
     private var merchantSuggestionJob: Job? = null
+
+    // True once the user picked a category in this form (or it came prefilled with a real
+    // one): the user's rules then leave it alone. A type change resets the category too.
+    private var categoryChosen = false
 
     // What was last typed into the merchant field; cleared once a suggestion is picked.
     private val merchantQuery = MutableStateFlow("")
@@ -274,7 +285,23 @@ class AddViewModel @Inject constructor(
             // If launched via "Duplicate", prefill the transaction form from the
             // source. Done after the default currency so the source's currency wins.
             sourceTransactionId?.let { prefillFromTransaction(it) }
-            sharedText?.let { text ->
+            // A whole transaction read from the text (a copied bank email or SMS) fills the
+            // form; nothing read falls back to the amount-only guess below. Reviewed, never saved.
+            val read = sharedText?.let { SharedTextTransaction.read(it) }
+            if (sharedText != null && read != null) {
+                if (read.type != TransactionType.EXPENSE) updateTransactionType(read.type)
+                _transactionUiState.update {
+                    it.copy(
+                        amount = read.amount.toPlainString(),
+                        currency = read.currency,
+                        merchant = read.merchant ?: it.merchant,
+                        date = read.dateTime ?: it.date,
+                        notes = sharedText
+                    )
+                }
+                // Only an account whose last 4 digits match exactly one existing account in this currency.
+                selectAccount(null, read.last4)
+            } else sharedText?.let { text ->
                 val guess = SharedTextAmount.extract(text)
                 _transactionUiState.update {
                     // Only prefill an amount in the form's own currency: "$12" shared
@@ -312,7 +339,10 @@ class AddViewModel @Inject constructor(
                     notes = draftNote ?: it.notes
                 )
             }
+            categoryChosen = sourceTransactionId != null ||
+                (draftCategory != null && draftCategory !in DEFAULT_CATEGORY_PLACEHOLDERS)
             selectAccount(draftBankName, draftAccountLast4)
+            refreshCategory()
         }
     }
 
@@ -352,9 +382,11 @@ class AddViewModel @Inject constructor(
                 amountError = validateAmount(validAmount)
             )
         }
+        refreshCategory()
     }
 
     fun updateTransactionType(type: TransactionType) {
+        categoryChosen = false
         _transactionUiState.update { currentState ->
             currentState.copy(
                 transactionType = type,
@@ -372,6 +404,7 @@ class AddViewModel @Inject constructor(
                 toAccount = if (type == TransactionType.TRANSFER) currentState.toAccount else null
             )
         }
+        refreshCategory()
     }
 
     fun updateTransactionMerchant(merchant: String) {
@@ -382,27 +415,68 @@ class AddViewModel @Inject constructor(
                 merchantError = validateMerchant(merchant)
             )
         }
-        // Suggest the category previously learned for this merchant (#678) — the
-        // same mapping SMS parsing already applies. Only fills in when the user
-        // hasn't chosen a specific category yet (still a per-type default), so an
-        // explicit choice is never overridden.
-        merchantSuggestionJob?.cancel() // supersede any slower in-flight lookup
-        val name = merchant.trim()
-        if (name.isEmpty()) return
-        val typeAtRequest = _transactionUiState.value.transactionType
+        refreshCategory()
+    }
+
+    /**
+     * Fills the category from what the form says so far: the merchant's learned category
+     * (#678, only over a per-type default), then the user's rules, which have the last
+     * word as on the SMS path. A category the user chose is never touched. Only the
+     * category is taken from a rule; blocking, renames, tags and moves are not applied.
+     * One job at a time: a newer change supersedes a slower earlier one.
+     */
+    private fun refreshCategory() {
+        merchantSuggestionJob?.cancel()
+        val requested = _transactionUiState.value
+        val name = requested.merchant.trim()
         merchantSuggestionJob = viewModelScope.launch {
-            val mapped = merchantMappingRepository.getCategoryForMerchant(name) ?: return@launch
-            _transactionUiState.update { currentState ->
-                // Only fill when the form is still in the state we looked up for:
-                // same merchant, same type (a type change resets the category to a
-                // placeholder), and no category the user has since chosen.
-                if (currentState.merchant.trim() == name &&
-                    currentState.transactionType == typeAtRequest &&
-                    currentState.category in DEFAULT_CATEGORY_PLACEHOLDERS
+            if (name.isNotEmpty()) {
+                val mapped = merchantMappingRepository.getCategoryForMerchant(name)
+                if (mapped != null) {
+                    _transactionUiState.update { current ->
+                        // Only fill when the form is still in the state we looked up for.
+                        if (current.merchant.trim() == name &&
+                            current.transactionType == requested.transactionType &&
+                            current.category in DEFAULT_CATEGORY_PLACEHOLDERS
+                        ) {
+                            current.copy(category = mapped, categoryError = validateCategory(mapped))
+                        } else {
+                            current
+                        }
+                    }
+                }
+            }
+            delay(RULES_DEBOUNCE_MS)
+            val state = _transactionUiState.value
+            val amount = state.amount.toBigDecimalOrNull()?.takeIf { it.signum() > 0 } ?: return@launch
+            // A transfer has no category to fill.
+            if (categoryChosen || state.merchant.isBlank() || state.transactionType == TransactionType.TRANSFER) return@launch
+            val sms = unrecognizedSmsId?.let { unrecognizedSmsRepository.getById(it) }
+            // Shared text stands in for the message, so "SMS Text" rules read it too.
+            val body = sms?.smsBody ?: sharedText
+            val draft = TransactionEntity(
+                amount = amount,
+                merchantName = state.merchant.trim(),
+                category = state.category,
+                transactionType = state.transactionType,
+                dateTime = state.date,
+                smsBody = body,
+                bankName = state.selectedAccount?.bankName ?: draftBankName,
+                smsSender = sms?.sender,
+                transactionHash = "",
+                currency = state.currency
+            )
+            val rules = ruleRepository.getActiveRulesByType(state.transactionType)
+            val ruled = ruleEngine.evaluateRules(draft, body, rules, ruleRepository.getMerchantAliases()).first.category
+            if (ruled == state.category) return@launch
+            _transactionUiState.update { current ->
+                // Still the form we evaluated, and the user hasn't picked a category meanwhile.
+                if (!categoryChosen && current.merchant == state.merchant && current.amount == state.amount &&
+                    current.transactionType == state.transactionType
                 ) {
-                    currentState.copy(category = mapped, categoryError = validateCategory(mapped))
+                    current.copy(category = ruled, categoryError = validateCategory(ruled))
                 } else {
-                    currentState
+                    current
                 }
             }
         }
@@ -415,6 +489,7 @@ class AddViewModel @Inject constructor(
     }
 
     fun updateTransactionCategory(category: String) {
+        categoryChosen = true
         _transactionUiState.update { currentState ->
             currentState.copy(
                 category = category,
@@ -425,50 +500,35 @@ class AddViewModel @Inject constructor(
 
     /**
      * "Add category" from the picker (#835): creates a category of the current
-     * type and selects it. A same-name category of the other type is reported
-     * on the field rather than selected, since the picker would filter it out.
+     * type and selects it. [onDone] gets null once it's selected, or why it
+     * wasn't (a same-name category of the other type, or under another parent),
+     * for the still-open dialog to show while the user corrects it.
      */
-    fun createAndSelectCategory(name: String, color: String, icon: String?, parentId: Long? = null, onDone: () -> Unit = {}) {
+    fun createAndSelectCategory(name: String, color: String, icon: String?, parentId: Long? = null, onDone: (UiText?) -> Unit = {}) {
         val trimmed = name.trim()
-        if (trimmed.isEmpty()) { onDone(); return }
+        if (trimmed.isEmpty()) { onDone(null); return }
         val isIncome = _transactionUiState.value.transactionType == TransactionType.INCOME
         viewModelScope.launch {
-            try {
-                val existing = categoryRepository.getCategoryByName(trimmed)
-                if (existing != null && existing.isIncome != isIncome) {
-                    _transactionUiState.update {
-                        it.copy(
-                            categoryError = UiText.Res(
-                                if (existing.isIncome) R.string.txn_detail_error_category_exists_income
-                                else R.string.txn_detail_error_category_exists_expense,
-                                listOf(trimmed)
-                            )
-                        )
+            val error = try {
+                when (val added = categoryRepository.addForPick(trimmed, color, isIncome, icon, parentId)) {
+                    // Selecting one of the other type would filter it out of the picker.
+                    is AddForPick.OtherType -> UiText.Res(
+                        if (added.isIncome) R.string.txn_detail_error_category_exists_income
+                        else R.string.txn_detail_error_category_exists_expense,
+                        listOf(trimmed)
+                    )
+                    AddForPick.OtherParent -> UiText.Res(R.string.txn_detail_error_category_exists_other_parent, listOf(trimmed))
+                    AddForPick.Ready -> {
+                        updateTransactionCategory(trimmed)
+                        null
                     }
-                    return@launch
                 }
-                if (existing != null && parentId != null && existing.parentId != parentId) {
-                    // Reusing it would silently drop the parent the user picked.
-                    _transactionUiState.update {
-                        it.copy(categoryError = UiText.Res(R.string.txn_detail_error_category_exists_other_parent, listOf(trimmed)))
-                    }
-                    return@launch
-                }
-                when {
-                    existing == null -> categoryRepository.createCategory(trimmed, color, isIncome, icon, parentId)
-                    // Re-adding a hidden category brings it back, so the selection
-                    // is one the picker actually offers. The cascading toggle also
-                    // restores its sub-categories / parent, like Settings does (#374).
-                    existing.isHidden -> categoryRepository.toggleCategoryHidden(existing.id)
-                }
-                updateTransactionCategory(trimmed)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                _transactionUiState.update {
-                    it.copy(categoryError = UiText.Res(R.string.txn_detail_error_create_category, listOf(e.message.toString())))
-                }
-            } finally {
-                onDone()
+                UiText.Res(R.string.txn_detail_error_create_category, listOf(e.message.toString()))
             }
+            onDone(error)
         }
     }
 
@@ -917,6 +977,8 @@ class AddViewModel @Inject constructor(
     }
 }
 
+private const val RULES_DEBOUNCE_MS = 300L
+
 /** What the form says when a save didn't land. */
 private fun SaveOutcome.message(failed: Int): UiText = when (this) {
     SaveOutcome.Refused -> UiText.Res(R.string.add_error_duplicate)
@@ -986,7 +1048,8 @@ data class SubscriptionUiState(
     val amountError: UiText? = null,
     val billingCycle: String = "Monthly",
     val nextPaymentDate: LocalDate = LocalDate.now().plusMonths(1),
-    val category: String = "Subscriptions",
+    // The built-in by its current name, should the user have renamed it (#823).
+    val category: String = BuiltinCategoryNames.current("Subscriptions"),
     val categoryError: UiText? = null,
     val notes: String = "",
     val isLoading: Boolean = false,

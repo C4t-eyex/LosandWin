@@ -171,6 +171,7 @@
     <!-- Transaction totals card -->
     <string name="txn_totals_credit">Gasto con tarjeta</string>
     <string name="txn_totals_transfer">Transferencia</string>
+    <!-- Screen-reader text for the Transfer tile's figures with one account in view; %1$s is the amount -->
     <string name="txn_totals_invest">Inversión</string>
     <string name="txn_totals_net">Neto</string>
     <string name="txn_totals_select_currency">Seleccionar moneda</string>
@@ -210,6 +211,7 @@
     <string name="txn_list_filter_account">Cuenta</string>
     <string name="txn_list_filter_category">Categoría</string>
     <string name="txn_list_filters">Filtros</string>
+    <string name="txn_list_remove_filter">Quitar filtro: %1$s</string>
     <string name="txn_list_categories_all_except">Todas menos %1$s</string>
     <plurals name="txn_list_categories_count">
         <item quantity="one">%1$d categoría</item>
@@ -444,7 +446,6 @@
         <item quantity="many">Mostrar %1$d transacciones</item>
         <item quantity="other">Mostrar %1$d transacciones</item>
     </plurals>
-    <string name="txn_list_remove_filter">Quitar filtro: %1$s</string>
     <string name="txn_list_search_hint">Buscar comercio, categoría, monto</string>
     <string name="txn_list_chip_transfers">Transferencias</string>
     <string name="txn_list_spent">Gastado</string>
@@ -572,4 +573,9 @@
     <string name="own_transfer_partner_message">%1$s · %2$s · %3$s. ¿Contar ambas como un solo movimiento entre tus cuentas?</string>
     <string name="own_transfer_partner_confirm">Sí, emparejarlas</string>
     <string name="own_transfer_partner_decline">No, elegir cuentas</string>
+    <string name="txn_detail_error_gone">Esta transacción ya no existe, así que no se guardó nada.</string>
+    <string name="txn_detail_currency_not_in_balance">Está en %1$s, así que no cambia el saldo en %2$s de esta cuenta.</string>
+    <string name="txn_totals_transfer_in">Transferencia recibida %1$s</string>
+    <string name="txn_totals_transfer_out">Transferencia enviada %1$s</string>
+    <string name="quick_category_open_transaction">Abrir detalles de la transacción</string>
 </resources>

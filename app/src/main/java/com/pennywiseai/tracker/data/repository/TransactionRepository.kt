@@ -109,9 +109,10 @@ open class TransactionRepository @Inject constructor(
         return if (joinTrip) transactionDao.insertClearingDanglingGroup(row) else transactionDao.insertTransaction(row)
     }
 
-    suspend fun insertTransactions(transactions: List<TransactionEntity>) {
+    /** Each row's id, in order; -1 for a row the database ignored (its hash is already there). */
+    suspend fun insertTransactions(transactions: List<TransactionEntity>): List<Long> {
         val rows = transactionDao.withTripGroup(withCurrentCategoryNames(transactions))
-        transactionDao.insertAllClearingDanglingGroups(rows)
+        return transactionDao.insertAllClearingDanglingGroups(rows)
     }
 
     /**
@@ -306,6 +307,14 @@ open class TransactionRepository @Inject constructor(
 
     suspend fun getTransactionsBetweenDatesList(startDate: LocalDateTime, endDate: LocalDateTime): List<TransactionEntity> =
         transactionDao.getTransactionsBetweenDatesList(startDate, endDate)
+
+    open suspend fun getAccountBalanceWindow(
+        startDate: LocalDateTime,
+        endDate: LocalDateTime,
+        currency: String,
+        bank: String,
+        last4: String
+    ): List<TransactionEntity> = transactionDao.getAccountBalanceWindow(startDate, endDate, currency, bank, last4)
 
     suspend fun getOldestTransactionDateTime(): LocalDateTime? = transactionDao.getOldestTransactionDateTime()
 

@@ -43,4 +43,5 @@
     <string name="settings_upi_title">Tu ID de UPI</string>
     <string name="settings_upi_subtitle">Se usa para pedir a otros que paguen su parte de una cuenta dividida</string>
     <string name="settings_upi_not_set">Sin configurar</string>
+    <string name="split_error_currency_locked">Esta cuenta está dividida. Quita la división antes de cambiar su moneda.</string>
 </resources>
