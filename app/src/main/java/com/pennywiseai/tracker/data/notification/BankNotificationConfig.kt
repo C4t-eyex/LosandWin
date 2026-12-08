@@ -28,7 +28,10 @@ object BankNotificationConfig {
         // alias must match HuntingtonBankParser.canHandle()
         "com.huntington.m" to "Huntington",   // Huntington Mobile Banking
         // Dubai First (UAE credit cards, a FAB brand) – alias must match DubaiFirstParser.canHandle()
-        "com.bankfab.pbg.ae.dubaifirst" to "DubaiFirst"
+        "com.bankfab.pbg.ae.dubaifirst" to "DubaiFirst",
+        // LosandWin: Bancolombia (Colombia). Some card purchases only arrive as an app
+        // notification, never by SMS. Alias must match BancolombiaParser.canHandle().
+        "co.com.bancolombia.personas.superapp" to "Bancolombia"
     )
 
     /** Sender aliases notification-booked transactions are saved under. */

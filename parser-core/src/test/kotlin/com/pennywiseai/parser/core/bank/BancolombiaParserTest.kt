@@ -253,6 +253,7 @@ class BancolombiaParserTest {
             "87400" to true,
             "85540" to true,
             "85784" to true,
+            "Bancolombia" to true,
             "891333" to false,
             "UNKNOWN" to false
         )

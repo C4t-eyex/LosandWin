@@ -33,7 +33,8 @@ class BancolombiaParser : BankParser() {
     override fun getBankName() = "Bancolombia"
 
     override fun canHandle(sender: String): Boolean {
-        return sender.trim() in SENDERS
+        // "Bancolombia" is the alias of the Mi Bancolombia app's notifications.
+        return sender.trim() in SENDERS || sender.trim() == NOTIFICATION_ALIAS
     }
 
     override fun getCurrency() = "COP"
@@ -112,6 +113,7 @@ class BancolombiaParser : BankParser() {
 
     private companion object {
         val SENDERS = setOf("87400", "85540", "85784")
+        const val NOTIFICATION_ALIAS = "Bancolombia"
 
         const val AVANCE = "hiciste un avance"
         val SPACES = Regex("""\s+""")
