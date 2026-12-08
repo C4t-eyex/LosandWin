@@ -20,6 +20,9 @@ import java.math.BigDecimal
  * - "<NOMBRE> pagaste $12,300.00 por codigo QR desde tu cuenta *5678 …"
  * - "<NOMBRE>, recibiste una transferencia de <PERSONA> por $80,000.00 en tu producto *5678"
  * - "Recibiste una transferencia|un pago por $45,000 de <PERSONA> en|a tu cuenta …"
+ * - "Hiciste un avance de $1,970,000 en tu SUC VIRTUAL … desde tu T.Credito *1234 a la cuenta *5678"
+ *   (cash advance: a charge on the card, booked on the card)
+ * - "Recibiste la devolucion de $398,385.00 por <COMERCIO> en tu tarjeta de credito *1234"
  *
  * Amounts mix two formats in the same inbox: "COP45.900,00" (dot thousands, comma
  * decimals) and "$125,400.00" / "$30,000" (comma thousands, dot decimals), so the
@@ -52,11 +55,12 @@ class BancolombiaParser : BankParser() {
         if (AMOUNT.find(message)?.groupValues?.get(1).equals("USD", ignoreCase = true)) "USD" else getCurrency()
 
     override fun extractTransactionType(message: String): TransactionType? {
-        val verb = VERB.find(message)?.value?.lowercase() ?: return null
+        val verb = VERB.find(message)?.value?.lowercase()?.replace(SPACES, " ") ?: return null
         return when (verb) {
             "compraste" -> if (message.contains("T.Cred", ignoreCase = true)) TransactionType.CREDIT else TransactionType.EXPENSE
             "pagaste", "transferiste" -> TransactionType.EXPENSE
             "recibiste" -> TransactionType.INCOME
+            AVANCE -> TransactionType.CREDIT
             else -> null
         }
     }
@@ -66,11 +70,12 @@ class BancolombiaParser : BankParser() {
         for (pattern in MERCHANT_PATTERNS) {
             pattern.find(message)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
         }
-        return when (VERB.find(message)?.value?.lowercase()) {
+        return when (VERB.find(message)?.value?.lowercase()?.replace(SPACES, " ")) {
             "transferiste" -> "Transferencia"
             "compraste" -> "Compra"
             "pagaste" -> "Pago"
             "recibiste" -> "Dinero recibido"
+            AVANCE -> "Avance"
             else -> "Bancolombia"
         }
     }
@@ -79,7 +84,8 @@ class BancolombiaParser : BankParser() {
         ACCOUNT.find(message)?.groupValues?.get(1)
 
     override fun detectIsCard(message: String): Boolean =
-        message.contains("T.Cred", ignoreCase = true) || message.contains("T.Deb", ignoreCase = true)
+        message.contains("T.Cred", ignoreCase = true) || message.contains("T.Deb", ignoreCase = true) ||
+            message.contains("tarjeta de credito", ignoreCase = true)
 
     /**
      * "45.900,00" → 45900.00, "125,400.00" → 125400.00, "30,000" → 30000, "900,00" → 900.00.
@@ -107,11 +113,14 @@ class BancolombiaParser : BankParser() {
     private companion object {
         val SENDERS = setOf("87400", "85540", "85784")
 
-        val VERB = Regex("""\b(compraste|pagaste|transferiste|recibiste)\b""", RegexOption.IGNORE_CASE)
+        const val AVANCE = "hiciste un avance"
+        val SPACES = Regex("""\s+""")
+
+        val VERB = Regex("""\b(compraste|pagaste|transferiste|recibiste|hiciste\s+un\s+avance)\b""", RegexOption.IGNORE_CASE)
 
         // First amount after the verb: currency token, then the number.
         val AMOUNT = Regex(
-            """\b(?:compraste|pagaste|transferiste|recibiste)\b.*?(COP|USD|\$)\s?([0-9][0-9.,]*[0-9]|[0-9])""",
+            """\b(?:compraste|pagaste|transferiste|recibiste|hiciste\s+un\s+avance)\b.*?(COP|USD|\$)\s?([0-9][0-9.,]*[0-9]|[0-9])""",
             RegexOption.IGNORE_CASE
         )
 
@@ -133,10 +142,13 @@ class BancolombiaParser : BankParser() {
             // recibiste una transferencia de PERSONA por $X …
             Regex("""recibiste\s+una\s+transferencia\s+de\s+(.+?)\s+por\s""", RegexOption.IGNORE_CASE),
             // Recibiste una transferencia|un pago por $X de PERSONA en|a tu …
-            Regex("""recibiste\s+(?:una\s+transferencia|un\s+pago)\s+por\s+\S+\s+de\s+(.+?)\s+(?:en|a)\s+tu\b""", RegexOption.IGNORE_CASE)
+            Regex("""recibiste\s+(?:una\s+transferencia|un\s+pago)\s+por\s+\S+\s+de\s+(.+?)\s+(?:en|a)\s+tu\b""", RegexOption.IGNORE_CASE),
+            // Recibiste la devolucion de $X por COMERCIO en tu tarjeta de credito *1234
+            Regex("""recibiste\s+la\s+devolucion\s+de\s+\S+\s+por\s+(.+?)\s+en\s+tu\b""", RegexOption.IGNORE_CASE)
         )
 
-        // The user's own product: first card/account/product number in the message.
-        val ACCOUNT = Regex("""(?:T\.Cred|T\.Deb|cuenta|producto)\s+\*{0,2}(\d{4})\b""", RegexOption.IGNORE_CASE)
+        // The user's own product: first card/account/product number in the message
+        // ("desde tu T.Credito *1234 a la cuenta *5678" is the card).
+        val ACCOUNT = Regex("""(?:T\.Cred(?:ito)?|T\.Deb(?:ito)?|tarjeta\s+de\s+credito|cuenta|producto)\s+\*{0,2}(\d{4})\b""", RegexOption.IGNORE_CASE)
     }
 }

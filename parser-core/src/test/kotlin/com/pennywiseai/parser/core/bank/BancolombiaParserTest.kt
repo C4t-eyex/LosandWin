@@ -30,6 +30,32 @@ class BancolombiaParserTest {
                 )
             ),
             ParserTestCase(
+                name = "Cash advance is charged to the credit card, not the receiving account",
+                message = "Bancolombia: Hiciste un avance de \$1,970,000 en tu SUC VIRTUAL el 19:48 03/12/2026 desde tu T.Credito *1234 a la cuenta *5678. ¿Dudas? Llamanos al 018000000000.",
+                sender = "85784",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1970000"),
+                    currency = "COP",
+                    type = TransactionType.CREDIT,
+                    merchant = "Avance",
+                    accountLast4 = "1234",
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
+                name = "Refund lands on the credit card it names",
+                message = "Bancolombia: Recibiste la devolucion de \$398,385.00 por AMAZON COM en tu tarjeta de credito *1234, el 04:59 a las 08/01/2026. ¿Dudas? Llamanos al 018000000000. Estamos cerca",
+                sender = "85540",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("398385.00"),
+                    currency = "COP",
+                    type = TransactionType.INCOME,
+                    merchant = "AMAZON COM",
+                    accountLast4 = "1234",
+                    isFromCard = true
+                )
+            ),
+            ParserTestCase(
                 name = "Debit card purchase with $ sign",
                 message = "Bancolombia: Compraste \$82.350,50 en ESTACION SERVICIO 10 con tu T.Deb *5678, el 16/11/2026 a las 08:20. Si tienes dudas, encuentranos aqui: 6040000000 o 018000000000. Estamos cerca.",
                 sender = "87400",
