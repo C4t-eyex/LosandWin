@@ -63,6 +63,28 @@ class NequiParserTest {
                 )
             ),
             ParserTestCase(
+                name = "App notification: Bre-B money received",
+                message = "Te enviaron plata por Bre-B\nTe enviaron \$1. Entra a tu app y revisa tu saldo.",
+                sender = "Nequi",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1"),
+                    currency = "COP",
+                    type = TransactionType.INCOME,
+                    merchant = "Bre-B Nequi"
+                )
+            ),
+            ParserTestCase(
+                name = "App notification: Bre-B amount with thousands dots",
+                message = "Te enviaron plata por Bre-B\nTe enviaron \$10.000. Entra a tu app y revisa tu saldo.",
+                sender = "Nequi",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("10000"),
+                    currency = "COP",
+                    type = TransactionType.INCOME,
+                    merchant = "Bre-B Nequi"
+                )
+            ),
+            ParserTestCase(
                 name = "Insufficient funds is not a transaction",
                 message = "Nequi: No te alcanzo para pagar \$13300.00 en TIENDA DIGITAL EJEMPLO .",
                 sender = "85954",
@@ -84,6 +106,7 @@ class NequiParserTest {
 
         val handleCases = listOf(
             "85954" to true,
+            "Nequi" to true,
             "85784" to false,
             "890505" to false
         )

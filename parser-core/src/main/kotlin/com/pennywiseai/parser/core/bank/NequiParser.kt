@@ -23,27 +23,32 @@ class NequiParser : BankParser() {
 
     override fun getBankName() = "Nequi"
 
-    override fun canHandle(sender: String): Boolean = sender.trim() == SENDER
+    // El alias "Nequi" es el de las notificaciones de la app (BankNotificationConfig).
+    override fun canHandle(sender: String): Boolean = sender.trim() == SENDER || sender.trim() == ALIAS
 
     override fun getCurrency() = "COP"
 
     override fun isTransactionMessage(message: String): Boolean {
         if (isNonTransactionMessage(message)) return false
         if (message.contains("no te alcanz", ignoreCase = true)) return false
-        return SHAPE.containsMatchIn(message)
+        return SHAPE.containsMatchIn(message) || BREB_RECIBIDO.containsMatchIn(message)
     }
 
-    override fun extractAmount(message: String): BigDecimal? =
-        SHAPE.find(message)?.groupValues?.get(2)?.replace(",", "")?.toBigDecimalOrNull()
+    override fun extractAmount(message: String): BigDecimal? {
+        SHAPE.find(message)?.groupValues?.get(2)?.replace(",", "")?.toBigDecimalOrNull()?.let { return it }
+        return BREB_RECIBIDO.find(message)?.groupValues?.get(1)?.let { montoColombiano(it) }
+    }
 
     override fun extractTransactionType(message: String): TransactionType? =
         when (SHAPE.find(message)?.groupValues?.get(1)?.lowercase()) {
             "pagaste", "recarga de" -> TransactionType.EXPENSE
             "reversamos" -> TransactionType.INCOME
-            else -> null
+            else -> if (BREB_RECIBIDO.containsMatchIn(message)) TransactionType.INCOME else null
         }
 
     override fun extractMerchant(message: String, sender: String): String? {
+        // La notificación de Bre-B no trae el nombre de quien envía.
+        if (!SHAPE.containsMatchIn(message) && BREB_RECIBIDO.containsMatchIn(message)) return "Bre-B Nequi"
         MERCHANT.find(message)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
         CIVICA.find(message)?.let { return "Cívica" }
         return if (message.contains("reversamos", ignoreCase = true)) "Reverso Nequi" else "Nequi"
@@ -54,6 +59,21 @@ class NequiParser : BankParser() {
 
     private companion object {
         const val SENDER = "85954"
+        const val ALIAS = "Nequi"
+
+        // Notificación de la app (no hay SMS): "Te enviaron plata por Bre-B" / "Te enviaron $1. Entra a tu app…"
+        val BREB_RECIBIDO = Regex("""te\s+enviaron\s+\$\s?([0-9][0-9.,]*)""", RegexOption.IGNORE_CASE)
+
+        /** "10.000" o "10.000,50" (puntos de miles) y "1,5" (coma decimal); "1" y "13300.00" quedan igual. */
+        fun montoColombiano(texto: String): BigDecimal? {
+            val limpio = texto.trimEnd('.', ',')
+            val normal = if (Regex("""\d{1,3}(\.\d{3})+(,\d+)?""").matches(limpio)) {
+                limpio.replace(".", "").replace(",", ".")
+            } else {
+                limpio.replace(",", ".")
+            }
+            return normal.toBigDecimalOrNull()
+        }
 
         // Verb and amount; the Cívica top-up writes the amount without "$".
         val SHAPE = Regex(
