@@ -20,7 +20,7 @@ agrego lo que faltaba para ese uso personal:
 
 | Qué agrega | Detalle |
 |---|---|
-| Bancos colombianos | Lector de SMS de **Bancolombia** actualizado (remitente 85784, montos en `COP45.900,00` y `$55,000.00`, tarjeta de crédito, compras en USD) y lectores nuevos para **Nequi** y **Ualá**. |
+| Bancos colombianos | Lector de SMS de **Bancolombia** actualizado (remitente 85784, montos en `COP45.900,00` y `$55,000.00`, tarjeta de crédito, compras en USD) y lectores nuevos para **Nequi**, **Nu** y **Ualá**. También lee las notificaciones de las apps de Bancolombia, Nequi, Nu y Ualá (por ahora, el dinero recibido), sin duplicar lo que ya entró por SMS. |
 | Español completo | Los ~1.070 textos que faltaban, en español neutro con términos de Colombia (cupo, extracto, CDT). |
 | Leer correo (Gmail) | En *Ajustes → Datos*: revisa cada 3 horas las alertas de Bancolombia que llegan al correo y registra solo lo que no entró por SMS (sin duplicar). La contraseña de aplicación se guarda cifrada en el celular. |
 | Saldos de Bancolombia | Los avisos "a tu cuenta AHORROS" que no traen número mueven el saldo de la única cuenta de ahorros del banco, y un pago hecho el día del corte paga la factura de ese corte. |
