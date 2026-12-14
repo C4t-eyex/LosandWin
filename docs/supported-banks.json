@@ -1,5 +1,5 @@
 {
-  "totalBanks": 185,
+  "totalBanks": 186,
   "totalCountries": 27,
   "countries": [
     {
@@ -115,20 +115,20 @@
       "banks": ["Bank al Etihad", "Islamic International Arab Bank", "Jordan Islamic Bank", "Orange Money", "Safwa Islamic Bank"]
     },
     {
+      "country": "Colombia",
+      "flag": "🇨🇴",
+      "currency": "COP",
+      "symbol": "$",
+      "bankCount": 4,
+      "banks": ["Bancolombia", "Nequi", "Nu", "Ualá"]
+    },
+    {
       "country": "Mozambique",
       "flag": "🇲🇿",
       "currency": "MZN",
       "symbol": "MT",
       "bankCount": 4,
       "banks": ["M-Pesa Mozambique", "Millennium BIM", "Standard Bank Mozambique", "eMola"]
-    },
-    {
-      "country": "Colombia",
-      "flag": "🇨🇴",
-      "currency": "COP",
-      "symbol": "$",
-      "bankCount": 3,
-      "banks": ["Bancolombia", "Nequi", "Ualá"]
     },
     {
       "country": "El Salvador",

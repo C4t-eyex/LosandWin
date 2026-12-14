@@ -31,7 +31,12 @@ object BankNotificationConfig {
         "com.bankfab.pbg.ae.dubaifirst" to "DubaiFirst",
         // LosandWin: Bancolombia (Colombia). Some card purchases only arrive as an app
         // notification, never by SMS. Alias must match BancolombiaParser.canHandle().
-        "co.com.bancolombia.personas.superapp" to "Bancolombia"
+        "co.com.bancolombia.personas.superapp" to "Bancolombia",
+        // LosandWin: Nequi y Nu casi no mandan SMS; avisan por notificación de su app.
+        // Las claves van en minúscula (isAllowed). Alias = NequiParser / NuParser.
+        "com.nequi.mobileapp" to "Nequi",
+        "com.nu.production" to "Nu",
+        "ar.com.bancar.uala" to "Ualá"
     )
 
     /** Sender aliases notification-booked transactions are saved under. */
