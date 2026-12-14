@@ -19,6 +19,28 @@ class UalaParserTest {
 
         val testCases = listOf(
             ParserTestCase(
+                name = "App notification: money received",
+                message = "¡Recibiste \$1,00!\nDe NOMBRE EJEMPLO APELLIDO.",
+                sender = "Ualá",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1.00"),
+                    currency = "COP",
+                    type = TransactionType.INCOME,
+                    merchant = "NOMBRE EJEMPLO APELLIDO"
+                )
+            ),
+            ParserTestCase(
+                name = "App notification: amount with thousands dots",
+                message = "¡Recibiste \$12.500,50!\nDe NOMBRE EJEMPLO APELLIDO.",
+                sender = "Ualá",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("12500.50"),
+                    currency = "COP",
+                    type = TransactionType.INCOME,
+                    merchant = "NOMBRE EJEMPLO APELLIDO"
+                )
+            ),
+            ParserTestCase(
                 name = "Card purchase in Colombia",
                 message = "Ualá Pagaste \$18500 en TIENDA EJEMPLO                BOGOTA        COL 🏦",
                 sender = "890809",
@@ -118,6 +140,7 @@ class UalaParserTest {
             "890509" to true,
             "890200" to true,
             "890809" to true,
+            "Ualá" to true,
             "85954" to false,
             "UNKNOWN" to false
         )

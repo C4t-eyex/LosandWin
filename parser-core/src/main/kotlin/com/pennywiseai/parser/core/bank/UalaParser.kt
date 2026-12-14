@@ -27,28 +27,36 @@ class UalaParser : BankParser() {
 
     override fun getBankName() = "Ualá"
 
-    override fun canHandle(sender: String): Boolean = sender.trim() in SENDERS
+    // El alias "Ualá" es el de las notificaciones de la app (BankNotificationConfig).
+    override fun canHandle(sender: String): Boolean = sender.trim() in SENDERS || sender.trim() == ALIAS
 
     override fun getCurrency() = "COP"
 
     override fun isTransactionMessage(message: String): Boolean {
         if (isNonTransactionMessage(message)) return false
+        // La notificación de la app no nombra a Ualá: "¡Recibiste $1,00!" / "De NOMBRE."
+        if (NOTIF_RECIBIDO.containsMatchIn(message)) return true
         if (!message.contains("Ualá", ignoreCase = true)) return false
         if (message.contains("rechaz", ignoreCase = true)) return false
         return SHAPE.containsMatchIn(message)
     }
 
     override fun extractAmount(message: String): BigDecimal? =
-        SHAPE.find(message)?.groupValues?.get(2)?.replace(",", "")?.toBigDecimalOrNull()
+        NOTIF_RECIBIDO.find(message)?.groupValues?.get(1)
+            ?.let { it.replace(".", "").replace(",", ".").toBigDecimalOrNull() }
+            ?: SHAPE.find(message)?.groupValues?.get(2)?.replace(",", "")?.toBigDecimalOrNull()
 
     override fun extractTransactionType(message: String): TransactionType? =
-        when (SHAPE.find(message)?.groupValues?.get(1)?.lowercase()) {
+        if (NOTIF_RECIBIDO.containsMatchIn(message)) TransactionType.INCOME else when (SHAPE.find(message)?.groupValues?.get(1)?.lowercase()) {
             "pagaste" -> TransactionType.EXPENSE
             "recibiste", "devolvimos", "recarga por" -> TransactionType.INCOME
             else -> null
         }
 
     override fun extractMerchant(message: String, sender: String): String? {
+        if (NOTIF_RECIBIDO.containsMatchIn(message)) {
+            return NOTIF_DE.find(message)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() } ?: "Ualá"
+        }
         MERCHANT.find(message)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
         val lower = message.lowercase()
         return when {
@@ -64,6 +72,11 @@ class UalaParser : BankParser() {
 
     private companion object {
         val SENDERS = setOf("890505", "890509", "890200", "890809")
+        const val ALIAS = "Ualá"
+
+        // Notificación de la app (monto con coma decimal): "¡Recibiste $1,00!" y "De NOMBRE APELLIDO."
+        val NOTIF_RECIBIDO = Regex("""recibiste\s+\$\s?([0-9][0-9.]*(?:,[0-9]+)?)\s*!""", RegexOption.IGNORE_CASE)
+        val NOTIF_DE = Regex("""(?:^|\n)\s*de\s+(.+?)\s*\.?\s*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE))
 
         // Verb and the amount that follows it.
         val SHAPE = Regex(
