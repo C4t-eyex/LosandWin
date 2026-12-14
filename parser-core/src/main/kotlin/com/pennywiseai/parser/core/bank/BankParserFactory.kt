@@ -78,7 +78,8 @@ object BankParserFactory {
         MillenniumBimParser(),  // Millennium BIM (Mozambique)
         EverestBankParser(),  // Everest Bank (Nepal)
         BancolombiaParser(),  // Bancolombia (Colombia)
-        NequiParser(),  // Nequi (Colombia) - sender 85954
+        NequiParser(),  // Nequi (Colombia) - sender 85954 y alias "Nequi" (notificaciones de la app)
+        NuParser(),  // Nu (Colombia) - solo notificaciones de la app (alias "Nu"), sin SMS
         UalaParser(),  // Ualá (Colombia) - shared short codes 890505/890509/890200/890809; parses only SMS that name Ualá
         BancoCuscatlanParser(),  // Banco Cuscatlan (El Salvador)
         BancoPromericaParser(),  // Banco Promerica (El Salvador) — must precede BancoAgricola: Promerica bodies
