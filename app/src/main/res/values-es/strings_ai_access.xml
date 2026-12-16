@@ -9,7 +9,7 @@
     <string name="ai_access_pro_only">El acceso de AI es una función Pro.</string>
     <string name="ai_access_unlock">Desbloquear con Pro</string>
     <string name="ai_access_session_title">Sesión de AI</string>
-    <string name="ai_access_session_off">Desactivada. Elige cuánto tiempo mantener LosandWin conectada o usa el mosaico LosandWin AI en Ajustes rápidos.</string>
+    <string name="ai_access_session_off">Desactivada. Elige cuánto tiempo mantener LosandWin conectada o usa el mosaico LosandWin AI en Ajustes rápidos. Con 1 min (lo que usa el mosaico) se apaga sola un minuto después de que la IA deje de preguntar.</string>
     <string name="ai_access_session_on">Activa · quedan %1$d:%2$02d</string>
     <string name="ai_access_session_connecting">Conectando… · quedan %1$d:%2$02d</string>
     <string name="ai_access_stop">Detener</string>

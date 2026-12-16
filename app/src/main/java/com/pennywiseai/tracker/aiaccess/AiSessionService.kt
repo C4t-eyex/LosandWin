@@ -25,8 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.isActive
@@ -56,6 +56,9 @@ class AiSessionService : Service() {
     private var lineJob: Job? = null
     private var timerJob: Job? = null
     private var endsAt = 0L
+
+    /** Sesión de 1 minuto: se renueva con cada petición de la IA y se apaga sola al quedar inactiva. */
+    private var idleMs = 0L
     private var lastNetwork: Network? = null
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
@@ -77,8 +80,15 @@ class AiSessionService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> { stopSelf(); return START_NOT_STICKY }
-            ACTION_EXTEND -> endsAt = maxOf(endsAt, System.currentTimeMillis()) + EXTEND_MS
-            else -> endsAt = System.currentTimeMillis() + (intent?.getIntExtra(EXTRA_MINUTES, 30) ?: 30) * 60_000L
+            ACTION_EXTEND -> {
+                idleMs = 0L // al extender a mano, deja de ser de 1 minuto
+                endsAt = maxOf(endsAt, System.currentTimeMillis()) + EXTEND_MS
+            }
+            else -> {
+                val minutes = intent?.getIntExtra(EXTRA_MINUTES, 30) ?: 30
+                idleMs = if (minutes == IDLE_MINUTES) IDLE_MINUTES * 60_000L else 0L
+                endsAt = System.currentTimeMillis() + minutes * 60_000L
+            }
         }
         ServiceCompat.startForeground(
             this, NOTIFICATION_ID, notification(),
@@ -121,6 +131,12 @@ class AiSessionService : Service() {
                         if (text == "pong") continue
                         val call = runCatching { Json.parseToJsonElement(text).jsonObject }.getOrNull() ?: continue
                         if (call["type"]?.jsonPrimitive?.contentOrNull != "call") continue
+                        if (idleMs > 0) {
+                            // Cada pregunta de la IA reinicia el minuto de espera.
+                            endsAt = System.currentTimeMillis() + idleMs
+                            restartTimer()
+                            publish(lineUp = true)
+                        }
                         launch {
                             val result = tools.call(
                                 call["name"]?.jsonPrimitive?.contentOrNull.orEmpty(),
@@ -201,6 +217,9 @@ class AiSessionService : Service() {
         private const val ACTION_EXTEND = "com.pennywiseai.tracker.aiaccess.EXTEND"
         private const val EXTRA_MINUTES = "minutes"
         private const val EXTEND_MS = 15 * 60_000L
+
+        /** Duración que activa el modo inactividad: 1 minuto desde la última pregunta. */
+        const val IDLE_MINUTES = 1
         private const val PING_MS = 25_000L
 
         fun start(context: Context, minutes: Int) = ContextCompat.startForegroundService(

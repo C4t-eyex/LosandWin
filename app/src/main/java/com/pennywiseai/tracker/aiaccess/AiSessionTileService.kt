@@ -32,7 +32,7 @@ class AiSessionTileService : TileService() {
                 state.session.value != null -> AiSessionService.stop(this)
                 // Not Pro: open the app, where AI access explains the upgrade.
                 !entitlementGate.isProEntitled.value -> openApp()
-                else -> runCatching { AiSessionService.start(this, 30) }.onFailure { openApp() }
+                else -> runCatching { AiSessionService.start(this, AiSessionService.IDLE_MINUTES) }.onFailure { openApp() }
             }
             onStartListening()
         }

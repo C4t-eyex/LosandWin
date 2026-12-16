@@ -358,8 +358,9 @@ class LlmServiceImpl @Inject constructor(
             prefillPrefaceOnInit = true,
             samplerConfig = SamplerConfig(
                 topK = 10,
-                topP = 0.95,
-                temperature = 0.8
+                topP = 0.9,
+                // Baja: a 0.8 el modelo pequeño escribía frases sin sentido en español.
+                temperature = 0.4
             ),
             // The model's built-in template can't read LiteRT-LM >= 0.18's message format.
             chatTemplate = QwenChatTemplate.TEMPLATE

@@ -1233,7 +1233,8 @@ private fun ReplyAvatar(topic: ReplyTopic?, celebrating: Boolean) {
     // The figure stays while the shape fades back to the owl.
     var shown by remember { mutableStateOf(topic) }
     if (topic != null && topic != shown) shown = topic
-    val targetShape = topic?.shape ?: MascotShape.Owl
+    // Siempre el hámster: la forma del tema (torta, moneda…) se veía rara a mitad de la transición.
+    val targetShape = MascotShape.Owl
     val targetMood = when {
         topic == null -> MascotMood.Calm
         topic.mood == MascotMood.Happy && !celebrating -> MascotMood.Calm

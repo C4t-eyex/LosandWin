@@ -124,7 +124,7 @@ fun AiAccessScreen(onNavigateBack: () -> Unit, viewModel: AiAccessViewModel = hi
                         if (s == null) {
                             Text(stringResource(R.string.ai_access_session_off))
                             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                                listOf(15, 30, 60).forEach { m ->
+                                listOf(1, 15, 30, 60).forEach { m ->
                                     val label = stringResource(R.string.ai_access_session_minutes, m)
                                     if (m == 30) Button(onClick = { viewModel.startSession(m) }, shapes = ButtonDefaults.shapes()) { Text(label) }
                                     else OutlinedButton(onClick = { viewModel.startSession(m) }, shapes = ButtonDefaults.shapes()) { Text(label) }

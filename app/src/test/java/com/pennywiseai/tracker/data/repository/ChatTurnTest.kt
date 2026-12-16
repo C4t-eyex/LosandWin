@@ -87,6 +87,8 @@ class ChatTurnTest {
         every { getString(R.string.chat_reply_unknown_category, any()) } returns "UNKNOWN_CATEGORY"
         every { resources.getQuantityString(R.plurals.chat_reply_category_spend, any(), any(), any(), any(), any()) } returns "SPEND"
         every { getString(R.string.chat_reply_nothing_spent, any(), any()) } returns "NOTHING_SPENT"
+        // Una categoría incluida con la app se muestra con su nombre en el idioma de la app.
+        every { getString(R.string.category_salary) } returns "Salary"
     }
     private val transactions = mockk<TransactionRepository>(relaxed = true)
     private val accountBalances = mockk<AccountBalanceRepository>(relaxed = true)
@@ -1237,7 +1239,7 @@ class ChatTurnTest {
         every { context.getString(R.string.chat_reply_compare_no_data, any()) } returns "NO_DATA"
         coEvery { aiContext.compareSpending(any(), any(), any(), any()) } returns SpendingComparison.Result.NoData(nov, nov, nov)
         val filter = answerSpending()
-        fun asked(period: String) = (SpendingQuery.dates(period, null, null, LocalDateTime.of(2026, 11, 16, 12, 0), WeekFields.of(Locale.getDefault()).firstDayOfWeek, 1) as SpendingQuery.Dates.Of).window
+        fun asked(period: String) = (SpendingQuery.dates(period, null, null, LocalDateTime.of(2026, 11, 16, 12, 0), Locale.getDefault().let { if (it.language == "es") java.time.DayOfWeek.MONDAY else WeekFields.of(it).firstDayOfWeek }, 1) as SpendingQuery.Dates.Of).window
 
         // A plain lookup naming last month is still the comparison the Hinglish question wants.
         events = listOf(LlmEvent.ToolCall(PennyWiseTools.QUERY_SPENDING, mapOf("category" to "طعام")))

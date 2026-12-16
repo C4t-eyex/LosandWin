@@ -22,6 +22,7 @@ import com.pennywiseai.tracker.data.model.PlanLink
 import com.pennywiseai.tracker.data.model.ReplyLink
 import com.pennywiseai.tracker.data.model.ReplySubject
 import com.pennywiseai.tracker.data.model.ReviewRow
+import com.pennywiseai.tracker.data.model.SpanishQuestions
 import com.pennywiseai.tracker.data.model.SpendingComparison
 import com.pennywiseai.tracker.data.model.SpendingFilter
 import com.pennywiseai.tracker.data.model.SpendingQuery
@@ -36,6 +37,7 @@ import com.pennywiseai.tracker.domain.service.LlmEvent
 import com.pennywiseai.tracker.domain.service.LlmService
 import com.pennywiseai.tracker.domain.service.TOOL_CALL_PARSE_FAILURE
 import com.pennywiseai.tracker.domain.service.isContextFull
+import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.TokenUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -202,6 +204,21 @@ class LlmRepository @Inject constructor(
         Log.d(TAG, "Saving user message (${userMessage.length} chars)")
         chatDao.insertMessage(userChatMessage)
 
+        // Una pregunta de gasto en español la responde la app con sus cifras: el modelo pequeño
+        // inventa montos, monedas y fechas en español. Lo que no reconoce sigue al modelo.
+        SpanishQuestions.parse(userMessage)?.let { args ->
+            val named = (args["category"] as? String)?.let { args + ("category" to com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames.current(it)) } ?: args
+            val answer = handleToolCall(LlmEvent.ToolCall(PennyWiseTools.QUERY_SPENDING, named), userMessage)
+            if (answer != null) {
+                val reply = ChatMessage(id = QUICK_ID + UUID.randomUUID(), message = answer, isUser = false)
+                _lastReply.value = (turnSubject ?: ReplySubject()).copy(messageId = reply.id)
+                addLinks(reply.id, turnLinks.distinctBy { (it as? ChatLink)?.copy(label = "") ?: it })
+                chatDao.insertMessage(reply)
+                emit(answer)
+                return@flow
+            }
+        }
+
         // Check if model is downloading
         val currentModelState = modelRepository.modelState.first()
         if (currentModelState == ModelState.DOWNLOADING) {
@@ -257,6 +274,12 @@ class LlmRepository @Inject constructor(
         // A broken wrapper can also come through as plain text, after prose too: never shown, its
         // JSON or the start of its tag. It's no reply, so it isn't saved as one; the prose before
         // it is left for the check below, as beside any other call.
+        // Una marca interna del formato del modelo ("<|im_start|>") no es una respuesta: se descarta
+        // y la conversación se reconstruye en el siguiente mensaje.
+        if (responseBuilder.contains("<|")) {
+            responseBuilder.clear()
+            conversationBroken = true
+        }
         val written = responseBuilder.toString()
         val tag = written.indexOf(TOOL_CALL_TAG)
         if (tag >= 0) {
@@ -734,12 +757,12 @@ class LlmRepository @Inject constructor(
                 val label = scopeLabel(got.scope) + narrowed
                 when {
                     got.byCurrency.isEmpty() && known == null -> context.getString(R.string.chat_reply_unknown_category, asked)
-                    got.byCurrency.isEmpty() -> context.getString(R.string.chat_reply_nothing_received_in, category, label)
+                    got.byCurrency.isEmpty() -> context.getString(R.string.chat_reply_nothing_received_in, catLabel(category), label)
                     else -> context.resources.getQuantityString(
                         R.plurals.chat_reply_category_income,
                         got.transactionCount,
                         amounts(got.byCurrency),
-                        category,
+                        catLabel(category),
                         label,
                         got.transactionCount
                     ).also {
@@ -753,12 +776,12 @@ class LlmRepository @Inject constructor(
                 when {
                     // "Nothing spent" would be a false figure for a category that doesn't exist.
                     spend.byCurrency.isEmpty() && known == null -> context.getString(R.string.chat_reply_unknown_category, asked)
-                    spend.byCurrency.isEmpty() -> context.getString(R.string.chat_reply_nothing_spent, category, label)
+                    spend.byCurrency.isEmpty() -> context.getString(R.string.chat_reply_nothing_spent, catLabel(category), label)
                     else -> context.resources.getQuantityString(
                         R.plurals.chat_reply_category_spend,
                         spend.transactionCount,
                         amounts(spend.byCurrency),
-                        spend.category,
+                        catLabel(spend.category),
                         label,
                         spend.transactionCount
                     ).also {
@@ -777,9 +800,14 @@ class LlmRepository @Inject constructor(
 
     /** The days a querySpending call asks about, as the model passed them, against the chat's clock. */
     private suspend fun datesAsked(args: Map<String, Any?>): SpendingQuery.Dates = SpendingQuery.dates(
-        args["period"], args["from"], args["to"], LocalDateTime.of(today(), LocalTime.now()), WeekFields.of(Locale.getDefault()).firstDayOfWeek,
+        args["period"], args["from"], args["to"], LocalDateTime.of(today(), LocalTime.now()), firstDayOfWeek(),
         userPreferencesRepository.budgetCycleStartDay.first()
     )
+
+    /** En español la semana empieza el lunes (también con teclado es-US, que la contaría desde el domingo). */
+    private fun firstDayOfWeek(): java.time.DayOfWeek = Locale.getDefault().let {
+        if (it.language == "es") java.time.DayOfWeek.MONDAY else WeekFields.of(it).firstDayOfWeek
+    }
 
     private fun datesProblem(invalid: SpendingQuery.Dates.Invalid): String = when (invalid.problem) {
         SpendingQuery.Problem.PERIOD -> context.getString(R.string.chat_reply_query_period_unknown)
@@ -900,7 +928,7 @@ class LlmRepository @Inject constructor(
         val (start, end) = window.start.toLocalDate() to window.end.toLocalDate()
         val codes = ordered(currencies.associateWith { it }).map { it.first }
         return codes.map { code ->
-            val names = listOfNotNull(category, range(window).takeIf { dated }, code.takeIf { codes.size > 1 })
+            val names = listOfNotNull(category?.let(::catLabel), range(window).takeIf { dated }, code.takeIf { codes.size > 1 })
             val label = if (names.isEmpty()) context.getString(R.string.chat_link_transactions)
             else context.getString(R.string.chat_link_transactions_in, names.joinToString(" · "))
             ChatLink(label, start, end, category, code, scope.profile?.id)
@@ -930,10 +958,10 @@ class LlmRepository @Inject constructor(
      */
     private suspend fun topCategoriesText(top: TopCategories, by: SpendingQuery.GroupBy, narrowed: String = "", category: String? = null): String {
         val forgiven = top.forgiven.filterValues { it.signum() > 0 }
-        val label = scopeLabel(top.scope) + listOfNotNull(category).joinToString("") { " · $it" } + narrowed
+        val label = scopeLabel(top.scope) + listOfNotNull(category).joinToString("") { " · ${catLabel(it)}" } + narrowed
         if (top.ranking.isEmpty() && forgiven.isEmpty()) return context.getString(R.string.chat_reply_quick_nothing, label)
         val noAccount = context.getString(R.string.chat_group_no_account)
-        val name: (String) -> String = { if (by == SpendingQuery.GroupBy.ACCOUNT && it == AiContextRepository.NO_ACCOUNT) noAccount else it }
+        val name: (String) -> String = { if (by == SpendingQuery.GroupBy.ACCOUNT && it == AiContextRepository.NO_ACCOUNT) noAccount else if (by == SpendingQuery.GroupBy.CATEGORY) catLabel(it) else it }
         return buildList {
             add(
                 context.getString(
@@ -949,6 +977,9 @@ class LlmRepository @Inject constructor(
             if (forgiven.isNotEmpty()) add((if (top.ranking.isEmpty()) "" else "\n") + context.getString(R.string.chat_reply_forgiven_loans, amounts(forgiven)))
         }.joinToString("\n")
     }
+
+    /** Una categoría incluida con la app se muestra en el idioma de la app ("Comida y restaurantes"), no con su nombre guardado. */
+    private fun catLabel(name: String) = CategoryMapping.labelRes(name)?.let(context::getString) ?: name
 
     /** The user's own currency on top, the rest by code: the same order in every answer. */
     private suspend fun <V> ordered(byCurrency: Map<String, V>): List<Pair<String, V>> {
@@ -990,11 +1021,11 @@ class LlmRepository @Inject constructor(
         val now = range(result.current)
         val before = range(result.previous) + label
         if (rows.isEmpty()) return if (category == null) context.getString(R.string.chat_reply_compare_nothing, now, before)
-        else context.getString(R.string.chat_reply_compare_nothing_category, category, now, before)
+        else context.getString(R.string.chat_reply_compare_nothing_category, catLabel(category), now, before)
         return buildList {
             add(
                 if (category == null) context.getString(R.string.chat_reply_compare_title, now, before)
-                else context.getString(R.string.chat_reply_compare_title_category, category, now, before)
+                else context.getString(R.string.chat_reply_compare_title_category, catLabel(category), now, before)
             )
             rows.forEach { row ->
                 val pair = context.getString(R.string.chat_reply_compare_row, money(row.current, row.currency), money(row.previous, row.currency))
@@ -1111,6 +1142,7 @@ class LlmRepository @Inject constructor(
             Accounts: ${promptList(accounts, MAX_ACCOUNT_CHARS).ifEmpty { "none yet" }}
 
             Plain text only: no markdown, asterisks or backticks.
+            Reply in the language the user writes in; if it is Spanish, answer in Spanish. Never write an amount or name a currency yourself.
             A message can mention several transactions: call addTransactions once, with one entry in items for each of them.
             Every amount the user states is its own transaction: never add amounts together and never merge items.
             Money received, such as salary, is a transaction too: call addTransactions, don't just acknowledge it.
