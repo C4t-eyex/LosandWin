@@ -44,3 +44,10 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.apache.harmony.**
 -dontwarn javax.xml.stream.**
+# LosandWin "Leer correo": JavaMail carga sus proveedores por nombre.
+-keep class com.sun.mail.** { *; }
+-keep class javax.mail.** { *; }
+-keep class javax.activation.** { *; }
+-keep class com.sun.activation.** { *; }
+-dontwarn com.sun.mail.**
+-dontwarn javax.activation.**

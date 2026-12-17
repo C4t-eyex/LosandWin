@@ -110,6 +110,8 @@ android {
             isPseudoLocalesEnabled = true
         }
         release {
+            // LosandWin: identificador propio, para convivir con el PennyWise oficial.
+            applicationIdSuffix = ".losandwin"
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -358,7 +360,8 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    debugImplementation(libs.leakcanary.android)
+    // LosandWin: sin LeakCanary, porque la versión de depuración es la de uso diario y avisaba en inglés.
+    // debugImplementation(libs.leakcanary.android)
 
     // Coil for image loading
     implementation(libs.coil.compose)
@@ -401,6 +404,9 @@ configurations.matching { "AndroidTest" in it.name }.configureEach {
 // infer. Without this the test task stays UP-TO-DATE when only translations
 // change — i.e. for exactly the pull requests it exists to check.
 tasks.withType<Test>().configureEach {
+    // Las pruebas esperan textos y fechas en inglés (como en CI), sin importar el idioma del PC.
+    systemProperty("user.language", "en")
+    systemProperty("user.country", "US")
     inputs.dir(layout.projectDirectory.dir("src/main/res"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
         .withPropertyName("androidResourcesForParityTest")
