@@ -1,2 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources></resources>
+<resources>
+    <string name="learned_categories_title">Categorías aprendidas</string>
+    <string name="learned_categories_subtitle">Categorías que LosandWin recuerda de tus cambios</string>
+    <string name="learned_categories_intro">Cuando cambias la categoría de un movimiento, LosandWin la recuerda para ese comercio y la usa en los nuevos. Quita una para que deje de aplicarse.</string>
+    <string name="learned_categories_empty">Aún no ha aprendido nada. Aquí verás las categorías que elijas para cualquier comercio.</string>
+    <string name="learned_categories_remove">Quitar la categoría aprendida para %1$s</string>
+</resources>

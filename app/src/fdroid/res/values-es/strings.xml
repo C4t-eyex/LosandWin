@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  F-Droid only. These strings name where Pro is sold, so they must never be
+  packaged into the Play build — Play's Payments policy forbids that build
+  from carrying a purchase link, and a runtime `if` still ships the text.
+-->
+<resources>
+    <string name="support_dialog_body_web">¿Estás fuera de India o quieres algo a cambio? Consigue una clave Pro en la web.</string>
+    <string name="support_get_pro_web">Conseguir clave Pro en la web</string>
+    <string name="support_no_browser">No se encontró un navegador.</string>
+</resources>
