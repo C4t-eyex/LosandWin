@@ -34,6 +34,7 @@ import com.pennywiseai.tracker.data.repository.MerchantMappingRepository
 import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.data.repository.TagRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.data.repository.cardForSms
 import com.pennywiseai.tracker.data.repository.mappingFits
 import com.pennywiseai.tracker.domain.model.rule.tagChanges
 import com.pennywiseai.tracker.domain.repository.RuleRepository
@@ -41,6 +42,7 @@ import com.pennywiseai.tracker.domain.service.RuleEngine
 import com.pennywiseai.tracker.domain.spending.MoneyAlertRules
 import com.pennywiseai.tracker.utils.Money
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.withLock
 import java.math.BigDecimal
@@ -72,7 +74,8 @@ class SmsTransactionProcessor @Inject constructor(
     private val moneyAlerts: MoneyAlerts,
     private val transactionWidgets: TransactionWidgets,
     private val scanPreferences: ScanPreferences,
-    private val transactionEvents: TransactionEvents
+    private val transactionEvents: TransactionEvents,
+    private val smsTransferLinker: SmsTransferLinker
 ) {
     private val bankAccountMerges = BankAccountMergeStore(appContext)
     companion object {
@@ -136,6 +139,7 @@ class SmsTransactionProcessor @Inject constructor(
             // Save the transaction
             return saveParsedTransaction(parsedTransaction, body)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e(TAG, "Error processing SMS", e)
             return ProcessingResult(false, reason = e.message)
         }
@@ -206,7 +210,12 @@ class SmsTransactionProcessor @Inject constructor(
                 } else {
                     transactionRepository.getAnyBySms(body, entity.smsSender)
                 }
-                sameSms?.let { stored ->
+                val sameAlert = sameSms ?: if (isDatedBancolombiaAlert(body, entity.bankName)) {
+                    transactionRepository.getAnyBySmsText(body, "Bancolombia")
+                } else {
+                    null
+                }
+                sameAlert?.let { stored ->
                     if (!stored.isDeleted && TransactionDeduplication.isParseArtifact(stored, entity)) {
                         transactionRepository.correctParsedAmount(stored, entity)
                     }
@@ -360,6 +369,15 @@ class SmsTransactionProcessor @Inject constructor(
                         )
                     }
                 }
+                // A transfer to or from your other account at this bank moves that one too,
+                // unless that account's own SMS for the money is here; this SMS may be that one.
+                // The row is saved: a failed link mustn't report it failed, as a retry skips it.
+                try {
+                    smsTransferLinker.settleLocked(rowId)
+                } catch (e: Exception) {
+                    if (e is CancellationException) throw e
+                    Log.w(TAG, "Transfer link failed for $rowId: ${e.message}")
+                }
 
                 // Trigger widget refresh for the transaction-derived widgets
                 transactionWidgets.refresh()
@@ -381,6 +399,7 @@ class SmsTransactionProcessor @Inject constructor(
                 return ProcessingResult(false, reason = "Duplicate transaction", intentionallySkipped = true)
             }
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             Log.e(TAG, "Error saving transaction: ${e.message}")
             return ProcessingResult(false, reason = e.message, failed = true)
         }
@@ -426,41 +445,22 @@ class SmsTransactionProcessor @Inject constructor(
         val isFromCard = parsedTransaction.isFromCard
 
         val targetAccountLast4: String? = if (isFromCard) {
-            var card = parsedTransaction.accountLast4?.let {
-                cardRepository.getCard(parsedTransaction.bankName, it)
-            }
-
-            if (card == null) {
-                val isCredit = (smsType.toEntityType() == TransactionType.CREDIT)
-                card = parsedTransaction.accountLast4?.let { accountLast4 ->
-                    cardRepository.findOrCreateCard(
-                        cardLast4 = accountLast4,
-                        bankName = parsedTransaction.bankName,
-                        isCredit = isCredit
-                    )
-                }
-            }
-
-            if (card == null) {
-                Log.w(TAG, "Could not create/find card for ${parsedTransaction.bankName}")
-                null
-            } else {
-                // Update card's balance
-                cardRepository.updateCardBalance(
-                    cardId = card.id,
-                    balance = parsedTransaction.balance,
-                    source = parsedTransaction.smsBody.take(200),
-                    date = LocalDateTime.ofInstant(
-                        Instant.ofEpochMilli(parsedTransaction.timestamp),
-                        ZoneId.systemDefault()
-                    )
+            val card = cardRepository.cardForSms(
+                bankName = parsedTransaction.bankName,
+                cardLast4 = parsedTransaction.accountLast4 ?: return,
+                type = smsType.toEntityType(),
+                smsBody = parsedTransaction.smsBody,
+                balance = parsedTransaction.balance,
+                date = LocalDateTime.ofInstant(
+                    Instant.ofEpochMilli(parsedTransaction.timestamp),
+                    ZoneId.systemDefault()
                 )
+            )
 
-                when {
-                    card.cardType == CardType.CREDIT -> parsedTransaction.accountLast4
-                    card.cardType == CardType.DEBIT && card.accountLast4 != null -> card.accountLast4
-                    else -> parsedTransaction.accountLast4
-                }
+            when {
+                card.cardType == CardType.CREDIT -> parsedTransaction.accountLast4
+                card.cardType == CardType.DEBIT && card.accountLast4 != null -> card.accountLast4
+                else -> parsedTransaction.accountLast4
             }
         } else {
             parsedTransaction.accountLast4
@@ -481,6 +481,14 @@ class SmsTransactionProcessor @Inject constructor(
 
             val resolvedIsCreditCard = BalanceCalculator.resolvedIsCreditCard(isCreditCard, existingAccount)
 
+            // A debit-style SMS on a credit card states what is available, not owed (#1697).
+            val statedBalance = BalanceCalculator.statedBalanceOf(
+                parsedTransaction.balance, smsType.toEntityType(), parsedTransaction.creditLimit != null, resolvedIsCreditCard
+            )
+            if (statedBalance == null && parsedTransaction.balance != null && rowId != -1L) {
+                transactionRepository.clearBalanceAfter(rowId)
+            }
+
             // The account keeps its own currency; a foreign-currency spend isn't
             // added to it (see BalanceCalculator.balanceAfter).
             val accountCurrency = existingAccount?.currency
@@ -494,10 +502,12 @@ class SmsTransactionProcessor @Inject constructor(
             ) { before ->
                 balanceBefore = before
                 val newBalance = BalanceCalculator.balanceAfter(
-                    explicitBalance = parsedTransaction.balance,
+                    explicitBalance = statedBalance,
                     // A loan account's balance is owed too: a payment lowers it (#792).
                     isCreditCard = resolvedIsCreditCard || existingAccount?.isLoan == true,
-                    transactionType = parsedTransaction.type.toEntityType(),
+                    transactionType = BalanceCalculator.ownLegType(
+                        parsedTransaction.type.toEntityType(), entity, parsedTransaction.bankName, targetAccountLast4
+                    ),
                     transactionAmount = parsedTransaction.amount,
                     transactionCurrency = parsedTransaction.currency,
                     accountCurrency = accountCurrency,
@@ -531,7 +541,7 @@ class SmsTransactionProcessor @Inject constructor(
                     lowBalanceThreshold = existingAccount?.lowBalanceThreshold
                 ).withAccountFieldsOf(existingAccount)
             }
-            notifyIfBalanceFellLow(parsedTransaction.balance, existingAccount, balanceBefore, savedBalance)
+            notifyIfBalanceFellLow(statedBalance, existingAccount, balanceBefore, savedBalance)
             Log.d(TAG, "Saved balance update for ${parsedTransaction.bankName} **$targetAccountLast4")
         }
     }
@@ -549,6 +559,10 @@ class SmsTransactionProcessor @Inject constructor(
         rowId: Long
     ) {
         val balance = parsedTransaction.balance ?: return
+        if (accountBalanceRepository.manualAccountRejectsSmsBalance(
+                parsedTransaction.bankName, AccountBalanceEntity.WALLET_ACCOUNT_MARKER, parsedTransaction.accountCurrency ?: parsedTransaction.currency
+            )
+        ) return
         val existingAccount = accountBalanceRepository.getLatestBalance(
             parsedTransaction.bankName,
             AccountBalanceEntity.WALLET_ACCOUNT_MARKER
@@ -574,6 +588,11 @@ class SmsTransactionProcessor @Inject constructor(
 
         accountBalanceRepository.insertBalance(balanceEntity)
         notifyIfBalanceFellLow(balance, existingAccount, existingAccount?.balance, balanceEntity)
+        // A wallet the user also keeps by hand follows what its SMS states. After the
+        // alert above, which needs the SMS row to still be the account's newest.
+        accountBalanceRepository.anchorManualBalanceToSms(
+            parsedTransaction.bankName, AccountBalanceEntity.WALLET_ACCOUNT_MARKER, balance, balanceEntity.currency, entity.dateTime
+        )
         Log.d(TAG, "Saved wallet balance for ${parsedTransaction.bankName}")
     }
 

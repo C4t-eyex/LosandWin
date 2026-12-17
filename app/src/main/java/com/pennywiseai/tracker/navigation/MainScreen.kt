@@ -40,8 +40,6 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import com.pennywiseai.tracker.R
-import com.pennywiseai.tracker.data.contacts.LocalMerchantDisplay
-import com.pennywiseai.tracker.data.contacts.displayMerchantName
 import com.pennywiseai.tracker.data.model.ChatLink
 import com.pennywiseai.tracker.data.model.PlanLink
 import com.pennywiseai.tracker.data.preferences.NavBarStyle
@@ -79,7 +77,6 @@ import com.pennywiseai.tracker.ui.components.LocalTabProfile
 import com.pennywiseai.tracker.ui.components.NavDockState
 import com.pennywiseai.tracker.ui.components.SpotlightTutorial
 import com.pennywiseai.tracker.ui.components.TabProfile
-import com.pennywiseai.tracker.ui.components.WhatsNewDialog
 import com.pennywiseai.tracker.ui.components.mascot.rememberChatTabReaction
 import com.pennywiseai.tracker.ui.viewmodel.MainViewModel
 import com.pennywiseai.tracker.ui.viewmodel.SpotlightViewModel
@@ -322,20 +319,6 @@ fun MainScreen(
     }
 
     // What's New dialog state
-    val whatsNewVersion by mainViewModel.whatsNewVersion.collectAsStateWithLifecycle()
-
-    // UPI VPA → contact name. Read the toggle as state; the lambda closes
-    // over the current value + the singleton resolver, and is provided
-    // through a CompositionLocal so every transaction-rendering composable
-    // (TransactionItem, TransactionDetailScreen header, etc.) can apply the
-    // same rule without prop-drilling the resolver everywhere.
-    val useContactsForVpa by mainViewModel.useContactsForVpa.collectAsStateWithLifecycle()
-    val merchantAliases by mainViewModel.merchantAliases.collectAsStateWithLifecycle()
-    val merchantDisplay = remember(useContactsForVpa, merchantAliases) {
-        { raw: String? ->
-            displayMerchantName(raw, useContactsForVpa, mainViewModel.contactsResolver, merchantAliases)
-        }
-    }
 
     // Haze state for blur effects
     val hazeState = remember { HazeState() }
@@ -468,6 +451,9 @@ fun MainScreen(
                 onNavigateToLoans = {
                     openRoot(Loans)
                 },
+                onNavigateToReimbursements = {
+                    openRoot(Reimbursements)
+                },
                 onLoanClick = { loanId ->
                     openRoot(LoanDetail(loanId))
                 },
@@ -559,7 +545,8 @@ fun MainScreen(
                 },
                 onAddSubscriptionClick = {
                     openRoot(AddTransaction(form = AddForm.SUBSCRIPTION))
-                }
+                },
+                onOpenTransaction = { openRoot(TransactionDetail(it)) },
             )
         }
 
@@ -605,6 +592,7 @@ fun MainScreen(
                                     planTab = host,
                                     focusBillId = focus,
                                     onAddSubscriptionClick = { openRoot(AddTransaction(form = AddForm.SUBSCRIPTION)) },
+                                    onOpenTransaction = { openRoot(TransactionDetail(it)) },
                                 )
                                 PlanSection.GOALS -> PlanGoalsScreen(
                                     host = host,
@@ -805,7 +793,6 @@ fun MainScreen(
         if (currentTab == BottomNavItem.Home) emptyList() else decoratedTabs.getValue(currentTab)
 
     CompositionLocalProvider(
-        LocalMerchantDisplay provides merchantDisplay,
         LocalNavDock provides dockForTabs,
         LocalHideNavBar provides hideNavBar,
     ) {
@@ -815,12 +802,6 @@ fun MainScreen(
                 .background(MaterialTheme.colorScheme.background)
         ) {
             // What's New Dialog
-            whatsNewVersion?.let { version ->
-                WhatsNewDialog(
-                    version = version,
-                    onDismiss = { mainViewModel.dismissWhatsNew() }
-                )
-            }
 
             // NavDisplay — NO padding, fills the full screen. Tab switches are a
             // fast fade-through; pushes and pops within a tab slide like the root

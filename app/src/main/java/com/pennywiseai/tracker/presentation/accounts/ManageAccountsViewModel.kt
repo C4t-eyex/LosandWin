@@ -9,6 +9,7 @@ import com.pennywiseai.tracker.data.database.entity.CardEntity
 import com.pennywiseai.tracker.data.database.entity.CardType
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.withTransaction
+import com.pennywiseai.tracker.data.preferences.AccountOrderStore
 import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
@@ -49,6 +50,40 @@ data class ManageAccountsUiState(
     val showSupportNudge: Boolean = false
 )
 
+/** Cash and wallets have no card or account number, so their identifier is optional. */
+internal val AccountType.identifierIsOptional: Boolean
+    get() = this == AccountType.CASH || this == AccountType.WALLET
+
+/**
+ * The identifier an account is saved under: what was typed, else "CASH" for cash and the
+ * marker SMS-parsed wallets already use ([AccountBalanceEntity.WALLET_ACCOUNT_MARKER]) so
+ * a manual wallet named like the parser's ("PhonePe Wallet") is the same account.
+ */
+internal fun accountIdentifier(type: AccountType, typed: String): String = when {
+    typed.isNotEmpty() -> typed
+    type == AccountType.CASH -> "CASH"
+    type == AccountType.WALLET -> AccountBalanceEntity.WALLET_ACCOUNT_MARKER
+    else -> typed
+}
+
+/**
+ * The identifier to keep when the type changes from [old] to [new]. A default the form
+ * filled in for [old] ("CASH" / "WALLET") is dropped, so the new type gets its own at save
+ * and a wallet never keeps "CASH". One too long for a 4-digit type is dropped too: that
+ * field refuses any edit that leaves more than 4 characters, so it could not be shortened.
+ */
+internal fun identifierAfterTypeChange(old: AccountType, new: AccountType, id: String): String = when {
+    old.identifierIsOptional && id == accountIdentifier(old, "") -> ""
+    !new.identifierIsOptional && id.length > 4 -> ""
+    else -> id
+}
+
+internal fun isAccountFormValid(bankName: String, last4: String, balance: String, type: AccountType): Boolean =
+    bankName.isNotBlank() &&
+        (type.identifierIsOptional || last4.length == 4) &&
+        balance.isNotBlank() &&
+        balance.toDoubleOrNull() != null
+
 data class AccountFormState(
     val bankName: String = "",
     val accountLast4: String = "",
@@ -81,6 +116,10 @@ class ManageAccountsViewModel @Inject constructor(
     private val cardBillsLoader: CardBillsLoader,
 ) : ViewModel() {
     private val bankAccountMerges = BankAccountMergeStore(context)
+    private val accountOrderStore = AccountOrderStore(context)
+
+    /** The user's account order (#1395); [uiState]'s accounts are sorted by it. */
+    private val accountOrder = MutableStateFlow(accountOrderStore.keys())
 
     /**
      * Drives the Merge-accounts action — Pro-only gate. Free users still
@@ -114,7 +153,7 @@ class ManageAccountsViewModel @Inject constructor(
                 .collect { keys -> _uiState.update { it.copy(unanchoredAccounts = keys) } }
         }
         viewModelScope.launch {
-            accountBalanceRepository.getAllLatestBalances()
+            combine(accountBalanceRepository.getAllLatestBalances(), accountOrder, AccountOrderStore::sorted)
                 .collect { accounts ->
                     _uiState.update { it.copy(accounts = accounts) }
                 }
@@ -183,13 +222,14 @@ class ManageAccountsViewModel @Inject constructor(
     }
 
     fun updateAccountLast4(last4: String) {
-        val isCash = _formState.value.accountType == AccountType.CASH
-        // Allow empty for CASH, or up to 4 chars for others
-        if (isCash || last4.length <= 4) {
+        val type = _formState.value.accountType
+        // Cash and wallets take any identifier (or none); the rest are the last 4 digits
+        if (type.identifierIsOptional || last4.length <= 4) {
             _formState.update {
+                val id = accountIdentifier(type, last4)
                 it.copy(
-                    accountLast4 = if (isCash && last4.isEmpty()) "CASH" else last4,
-                    isValid = validateForm(it.bankName, if (isCash && last4.isEmpty()) "CASH" else last4, it.balance, it.accountType)
+                    accountLast4 = id,
+                    isValid = validateForm(it.bankName, id, it.balance, it.accountType)
                 )
             }
         }
@@ -215,15 +255,18 @@ class ManageAccountsViewModel @Inject constructor(
     }
 
     fun updateAccountType(type: AccountType) {
-        _formState.update { it.copy(accountType = type) }
+        _formState.update {
+            val id = identifierAfterTypeChange(it.accountType, type, it.accountLast4)
+            it.copy(
+                accountType = type,
+                accountLast4 = id,
+                isValid = validateForm(it.bankName, id, it.balance, type)
+            )
+        }
     }
 
     private fun validateForm(bankName: String, last4: String, balance: String, accountType: AccountType = AccountType.SAVINGS): Boolean {
-        val isCash = accountType == AccountType.CASH
-        return bankName.isNotBlank() &&
-            (isCash || last4.length == 4) &&  // CASH accounts: last4 can be "CASH" default
-            balance.isNotBlank() &&
-            balance.toDoubleOrNull() != null
+        return isAccountFormValid(bankName, last4, balance, accountType)
     }
 
     fun addAccount() {
@@ -232,9 +275,10 @@ class ManageAccountsViewModel @Inject constructor(
 
         viewModelScope.launch {
             // Check for duplicates
+            val identifier = accountIdentifier(state.accountType, state.accountLast4)
             val existingAccount = accountBalanceRepository.getLatestBalance(
                 state.bankName,
-                state.accountLast4
+                identifier
             )
 
             if (existingAccount != null) {
@@ -250,7 +294,7 @@ class ManageAccountsViewModel @Inject constructor(
             val isCredit = state.accountType == AccountType.CREDIT
             val template = AccountBalanceEntity(
                 bankName = state.bankName,
-                accountLast4 = state.accountLast4,
+                accountLast4 = identifier,
                 balance = BigDecimal(state.balance),
                 creditLimit = creditLimit,
                 timestamp = LocalDateTime.now(),
@@ -330,6 +374,17 @@ class ManageAccountsViewModel @Inject constructor(
 
         // Update UI state
         _uiState.update { it.copy(hiddenAccounts = hidden) }
+    }
+
+    /**
+     * Saves the order dragged in the reorder sheet: [keys] first, then every other
+     * account (ignored ones) where it was. Keys of deleted accounts are dropped.
+     */
+    fun reorderAccounts(keys: List<String>) {
+        val all = _uiState.value.accounts.map { IgnoredAccountsStore.keyFor(it.bankName, it.accountLast4) }
+        val order = (keys + all).distinct()
+        accountOrderStore.replaceAll(order)
+        accountOrder.value = order
     }
 
     fun isAccountHidden(bankName: String, accountLast4: String): Boolean {
@@ -430,8 +485,43 @@ class ManageAccountsViewModel @Inject constructor(
     ) {
         viewModelScope.launch {
             try {
-                val existing = cardRepository.getCardById(cardId)
-                if (existing == null) {
+                // One transaction: if the account can't be made, the card stays as it
+                // was rather than becoming a CREDIT card that no list shows.
+                // Under the SMS lock: an SMS saved between the replay reading the card's
+                // transactions and its own balance write would be counted twice. The card
+                // is read under it too, so an SMS that updated it while Save waited is kept.
+                val (existing, saved) = BankAccountMergeStore.mutationMutex.withLock {
+                    val existing = cardRepository.getCardById(cardId) ?: return@withLock null
+                    existing to database.withTransaction {
+                        // A credit card is its own account. The card list drops it once it
+                        // isn't DEBIT, so give it that account now rather than at its next SMS.
+                        // Under the card's bank before this edit: its SMS are stored there,
+                        // and the parser keeps sending new ones there after a rename.
+                        // Only on the switch itself: a later save of a renamed card would
+                        // look under the new name and open a second, empty account.
+                        // When another account already holds that bank and last 4, the card
+                        // stays as it was: switching it anyway would leave it in no list.
+                        if (cardType == CardType.CREDIT && existing.cardType != CardType.CREDIT &&
+                            !accountBalanceRepository.ensureCreditCardAccount(
+                                bankName = existing.bankName,
+                                cardLast4 = existing.cardLast4,
+                                cardCreatedAt = existing.createdAt
+                            )
+                        ) {
+                            return@withTransaction false
+                        }
+                        // updatedAt is stamped inside CardRepository.updateCard, so
+                        // we leave it alone here.
+                        cardRepository.updateCard(
+                            existing.copy(
+                                bankName = bankName.trim(),
+                                cardType = cardType,
+                                nickname = nickname?.trim()?.takeIf { it.isNotEmpty() }
+                            )
+                        )
+                        true
+                    }
+                } ?: run {
                     // The card was removed from another session between the
                     // dialog opening and Save. Surface it so the user isn't
                     // left wondering why nothing happened.
@@ -440,15 +530,17 @@ class ManageAccountsViewModel @Inject constructor(
                     }
                     return@launch
                 }
-                // updatedAt is stamped inside CardRepository.updateCard, so
-                // we leave it alone here.
-                cardRepository.updateCard(
-                    existing.copy(
-                        bankName = bankName.trim(),
-                        cardType = cardType,
-                        nickname = nickname?.trim()?.takeIf { it.isNotEmpty() }
-                    )
-                )
+                if (!saved) {
+                    _uiState.update {
+                        it.copy(
+                            errorMessage = UiText.Res(
+                                R.string.manage_accounts_msg_card_account_exists,
+                                listOf(existing.cardLast4, existing.bankName)
+                            )
+                        )
+                    }
+                    return@launch
+                }
                 _uiState.update { it.copy(successMessage = UiText.Res(R.string.manage_accounts_msg_card_updated)) }
                 delay(2000)
                 _uiState.update { it.copy(successMessage = null) }
@@ -631,6 +723,11 @@ class ManageAccountsViewModel @Inject constructor(
         }
     }
 
+    /** Clears [shown] once its snackbar is done; a newer error stays to be shown. */
+    fun clearErrorMessage(shown: UiText) {
+        _uiState.update { if (it.errorMessage == shown) it.copy(errorMessage = null) else it }
+    }
+
     fun dismissSupportNudge() {
         _uiState.update { it.copy(showSupportNudge = false) }
     }
@@ -737,6 +834,13 @@ class ManageAccountsViewModel @Inject constructor(
                         hidden.add(newKey)
                         ignoredAccountsStore.replaceAll(hidden)
                         _uiState.update { it.copy(hiddenAccounts = hidden) }
+                    }
+                    // The renamed account keeps its place in the user's order (#1395).
+                    if (oldKey in accountOrder.value) {
+                        // A key left behind by a deleted account of the new name would take the place instead.
+                        val order = accountOrder.value.filter { it != newKey }.map { if (it == oldKey) newKey else it }
+                        accountOrderStore.replaceAll(order)
+                        accountOrder.value = order
                     }
                 }
 

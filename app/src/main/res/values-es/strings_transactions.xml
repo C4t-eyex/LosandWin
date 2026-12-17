@@ -98,6 +98,7 @@
         <item quantity="one">Etiqueta</item>
         <item quantity="other">Etiquetas</item>
     </plurals>
+    <!-- Label of a transaction detail row that names the user&apos;s rule(s) that ran on this transaction -->
     <string name="txn_detail_label_status">Estado</string>
     <string name="txn_detail_status_recurring">Recurrente</string>
     <string name="txn_detail_label_classification">Clasificación</string>
@@ -378,6 +379,7 @@
     <string name="quick_category_not_income">No es un ingreso</string>
     <!-- Walking the recap's unsorted rows: "2 of 3" -->
     <string name="quick_category_progress">%1$d de %2$d</string>
+    <!-- Walking unsorted rows: move on without a category; it stays unsorted for next time -->
     <string name="quick_category_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
     <!-- Quick cash add sheet (the widgets' + and the evening recap) -->
     <string name="quick_add_more_details">Más detalles</string>

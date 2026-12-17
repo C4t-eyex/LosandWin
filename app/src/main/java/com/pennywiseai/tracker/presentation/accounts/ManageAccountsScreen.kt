@@ -12,7 +12,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -82,6 +81,8 @@ fun ManageAccountsScreen(
     // Account merge (#368) — single screen-level entry point; the sheet handles
     // source + target selection + confirmation in one self-contained flow.
     var showMergeSheet by remember { mutableStateOf(false) }
+    var showReorderSheet by remember { mutableStateOf(false) }
+    val visibleAccounts = uiState.accounts.filterNot { viewModel.isAccountHidden(it.bankName, it.accountLast4) }
     val isProEntitled by viewModel.isProEntitled.collectAsStateWithLifecycle()
     var showUpgradeSheet by remember { mutableStateOf(false) }
     var showSupportDialog by remember { mutableStateOf(false) }
@@ -135,6 +136,18 @@ fun ManageAccountsScreen(
         if (showEditDialog) snackbarHostState.currentSnackbarData?.dismiss()
     }
 
+    // Errors go to the snackbar, not the top of the list: an action taken far down it
+    // (editing an unlinked card) would otherwise fail with nothing visible.
+    val errorText = uiState.errorMessage?.asString()
+    LaunchedEffect(uiState.errorMessage) {
+        val shown = uiState.errorMessage ?: return@LaunchedEffect
+        errorText?.let {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message = it, duration = SnackbarDuration.Long)
+            viewModel.clearErrorMessage(shown)
+        }
+    }
+
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehaviorLarge.nestedScrollConnection),
         containerColor = Color.Transparent,
@@ -162,6 +175,11 @@ fun ManageAccountsScreen(
                     }
                 },
                 actionContent = {
+                    if (visibleAccounts.size >= 2) {
+                        IconButton(onClick = { showReorderSheet = true }, shapes = IconButtonDefaults.shapes()) {
+                            Icon(Icons.Default.SwapVert, contentDescription = stringResource(R.string.manage_accounts_reorder_title))
+                        }
+                    }
                     // Show Merge only when there are at least 2 accounts to choose between.
                     // Pro-only feature — free users see the icon (so the feature is
                     // discoverable) but the tap routes to the paywall instead.
@@ -333,17 +351,6 @@ fun ManageAccountsScreen(
                                 viewModel.dismissSupportNudge()
                             })
                         }
-                    }
-                }
-
-                uiState.errorMessage?.let { message ->
-                    item {
-                        StatusBanner(
-                            text = message.asString(),
-                            icon = Icons.Default.Error,
-                            container = MaterialTheme.colorScheme.errorContainer,
-                            content = MaterialTheme.colorScheme.onErrorContainer
-                        )
                     }
                 }
 
@@ -619,6 +626,20 @@ fun ManageAccountsScreen(
                 showMergeSheet = false
             },
             onDismiss = { showMergeSheet = false }
+        )
+    }
+
+    if (showReorderSheet) {
+        val (loans, nonLoans) = visibleAccounts.partition { it.isLoan }
+        ReorderAccountsSheet(
+            // The groups in the screen's order: banks, cards, loans.
+            groups = listOf(
+                stringResource(R.string.manage_accounts_section_bank) to nonLoans.filterNot { it.isCreditCard },
+                stringResource(R.string.manage_accounts_section_credit_cards) to nonLoans.filter { it.isCreditCard },
+                stringResource(R.string.manage_accounts_section_loan_accounts) to loans
+            ).filter { it.second.isNotEmpty() },
+            onReorder = viewModel::reorderAccounts,
+            onDismiss = { showReorderSheet = false }
         )
     }
 

@@ -15,6 +15,7 @@ import com.pennywiseai.tracker.data.database.entity.BudgetGroupType
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.LoanEntity
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
+import com.pennywiseai.tracker.data.database.entity.ReimbursementStatus
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
@@ -26,6 +27,7 @@ import com.pennywiseai.tracker.data.ledger.breakdownByCurrency
 import com.pennywiseai.tracker.data.ledger.convertedSpent
 import com.pennywiseai.tracker.data.ledger.forTotals
 import com.pennywiseai.tracker.data.manager.InAppReviewManager
+import com.pennywiseai.tracker.data.preferences.AccountOrderStore
 import com.pennywiseai.tracker.data.preferences.HomeSection
 import com.pennywiseai.tracker.data.preferences.HomeSectionLayout
 import com.pennywiseai.tracker.data.preferences.HomeShortcut
@@ -43,6 +45,7 @@ import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.data.repository.TransactionGroupRepository
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.data.repository.homeBudgetSummary
+import com.pennywiseai.tracker.domain.insights.scopedSubscriptions
 import com.pennywiseai.tracker.domain.model.BudgetCycle
 import com.pennywiseai.tracker.domain.model.buildProfileAccountKeys
 import com.pennywiseai.tracker.domain.model.filterTransactionsByProfile
@@ -176,6 +179,12 @@ class HomeViewModel @Inject constructor(
      */
     val groupSummaries: StateFlow<List<com.pennywiseai.tracker.data.repository.GroupSummary>> =
         transactionGroupRepository.observeGroupSummaries()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Purchases still waiting to be paid back (#1725), for the Home "Reimbursements" card; empty hides it. */
+    val pendingReimbursements: StateFlow<List<TransactionEntity>> =
+        transactionRepository.observeReimbursables()
+            .map { rows -> rows.filter { it.reimbursementStatus == ReimbursementStatus.PENDING } }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** "Stop" on the running-trip chip: the same conditional write the trip's own screen uses. */
@@ -405,6 +414,21 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /**
+     * The active subscriptions that belong to the selected profile: one counts on the
+     * profile its account belongs to, and on Personal when it names no account (#1704).
+     * Nothing paid from an ignored account. Every account is needed to tell, not only
+     * this profile's.
+     */
+    private val profileSubscriptions = combine(
+        subscriptionRepository.getActiveSubscriptions(),
+        // With the cards linked to an ignored account, as Insights scopes them.
+        periodReviewLoader.ignoredKeys(),
+        userPreferencesRepository.selectedProfileId,
+        accountBalanceRepository.getAllLatestBalances(),
+        ::scopedSubscriptions,
+    )
+
     /** Where each card Home shows stands with its bill. */
     private val cardBills = combine(cardsRaw, today, ::Pair)
         .distinctUntilChanged()
@@ -420,7 +444,7 @@ class HomeViewModel @Inject constructor(
      */
     val safeToSpend: StateFlow<SafeToSpendUi?> = combine(
         spendableRaw,
-        combine(subscriptionRepository.getActiveSubscriptions(), cardBills, ::Pair),
+        combine(profileSubscriptions, cardBills, ::Pair),
         userPreferencesRepository.safeToSpendExcludedAccounts,
         combine(
             _currentCycleWindow,
@@ -617,7 +641,11 @@ class HomeViewModel @Inject constructor(
         allBalances: List<AccountBalanceEntity>,
         hiddenAccounts: Set<String>
     ): List<AccountBalanceEntity> {
-        return filterAccountsByProfile(allBalances, hiddenAccounts, _uiState.value.selectedProfileId)
+        // In the user's order (#1395); every Home account list passes through here.
+        return AccountOrderStore.sorted(
+            filterAccountsByProfile(allBalances, hiddenAccounts, _uiState.value.selectedProfileId),
+            AccountOrderStore(context).keys()
+        )
     }
 
     private fun loadUnifiedModePreferences() {
@@ -1032,7 +1060,7 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            subscriptionRepository.getActiveSubscriptions().collect { allActive ->
+            profileSubscriptions.collect { allActive ->
                 // Money going out only: an income "subscription" (salary, rent received)
                 // isn't a bill.
                 _uiState.value = _uiState.value.copy(
@@ -1191,6 +1219,7 @@ class HomeViewModel @Inject constructor(
 
         // Update UI to show scanning
         scanWorkId = workRequest.id
+        scanSeen = false
         // A rebuild deletes and recreates SMS rows, so its saved count isn't "new".
         scanReportsNew = !forceResync
         scanResultJob?.cancel()
@@ -1215,9 +1244,16 @@ class HomeViewModel @Inject constructor(
                 // A running scan wins (so an earlier, finished one sharing the tag can't
                 // end it early), then the user's own scan, then any (scans started
                 // elsewhere, e.g. onboarding or SmsScanManager, still drive isScanning).
-                val currentWork = workInfos.firstOrNull { !it.state.isFinished }
-                    ?: workInfos.firstOrNull { it.id == scanWorkId }
-                    ?: workInfos.firstOrNull()
+                // A quiet catch-up on app open (#1521) never raises the progress dialog.
+                val shown = workInfos.filterNot { com.pennywiseai.tracker.worker.SmsScanManager.TAG_QUIET in it.tags }
+                val currentWork = shown.firstOrNull { !it.state.isFinished }
+                    ?: shown.firstOrNull { it.id == scanWorkId }
+                    ?: shown.firstOrNull()
+                if (currentWork?.id == scanWorkId) scanSeen = true
+                // The scan shown here finished and a quiet one replaced its record before
+                // this collector saw it end: it is over. (Not before it was first seen: a
+                // scan just asked for may not be listed yet.)
+                if (currentWork == null && scanSeen) _uiState.value = _uiState.value.copy(isScanning = false)
                 if (currentWork != null) {
                     _smsScanWorkInfo.value = currentWork
 
@@ -1246,6 +1282,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private var scanWorkId: java.util.UUID? = null
+    private var scanSeen = false
     private var scanReportsNew = true
     private var scanResultJob: kotlinx.coroutines.Job? = null
 
@@ -1814,6 +1851,7 @@ internal fun safeToSpendKey(account: AccountBalanceEntity) = "${account.bankName
 internal fun isUncountedNegative(account: AccountBalanceEntity): Boolean =
     account.balance.signum() < 0 &&
         (account.accountType.equals("CASH", ignoreCase = true) ||
+            account.accountType.equals("WALLET", ignoreCase = true) ||
             account.accountLast4 == AccountBalanceEntity.WALLET_ACCOUNT_MARKER)
 
 /** The accounts Safe to spend adds up: not left out by the user, not [isUncountedNegative]. */
