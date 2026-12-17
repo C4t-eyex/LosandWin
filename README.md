@@ -23,7 +23,7 @@ o por un gato, un lobo, un hámster o un perro salchicha.
 Android 8 o posterior.
 
 1. En el celular, abre la [última versión](https://github.com/C4t-eyex/LosandWin/releases/latest)
-   y descarga `LosandWin-1.0.0.apk`.
+   y descarga el archivo `LosandWin-….apk`.
 2. Ábrelo y permite *Instalar aplicaciones desconocidas* para el navegador.
 3. Al abrir la app, da permiso de **SMS** y de **notificaciones**. Para leer las apps del banco,
    activa también el *acceso a notificaciones*. Si Android dice que es un *ajuste restringido*:
@@ -58,8 +58,13 @@ agrego lo que faltaba para ese uso personal:
 | Nombre e icono | Se llama LosandWin y tiene icono propio (una línea que baja y sube formando una W). |
 | IA que entiende español | Al anotar gastos por chat, la IA entiende montos como `15.000`, `15 mil`, `20 lucas` o `2 millones`; toma `$` y "pesos" como COP; reconoce gasté, pagué, recibí, me consignaron, factura, arriendo o quincena (con o sin tilde); no anota como pagado lo que es un plan ("voy a", "mañana", preguntas), y separa varios movimientos unidos con "y". |
 | Mascota | El búho del original se reemplaza por el caballero, o por la que elijas. |
+| Logos de comercios | Comercios frecuentes en Colombia con su logo y la categoría en pequeño. |
+| Alertas sin duplicar | El mismo cargo de Bancolombia por SMS y por correo cuenta una sola vez. |
 | Sin sección de Ayuda | Se quitaron de Ajustes los enlaces a los canales de PennyWise (FAQ, guía, reportes, Discord y calificar en Play), que no aplican a esta variante. |
 | Sin avisos de propina | En la variante F-Droid, que ya trae todas las funciones Pro desbloqueadas como en el original, se quitaron los avisos de "apoya el desarrollo". El apoyo al autor sigue estando aquí arriba. |
+
+Esta variante está al día con **PennyWise 2.28.0**. La oficial y la de pruebas se compilan siempre
+sobre la edición con todo desbloqueado: LosandWin no cobra ni invita a pagar.
 
 Todo lo demás es PennyWise tal cual. El README original está en
 [`docs/README-PennyWise.md`](docs/README-PennyWise.md).

@@ -52,6 +52,12 @@ complaint.
    releasing a migration, run the update path on the `Api26_Migration` AVD —
    see `docs/database-migrations.md`.
 
+## Regla de LosandWin (obligatoria)
+La versión oficial (`assembleFdroidRelease`) y la de pruebas (`assembleFdroidDebug`) se
+compilan **siempre** con la edición `fdroid`, que trae todo desbloqueado. Nunca instalar ni
+publicar la edición `standard`: muestra Pro e invita a pagar. LosandWin no puede invitar a
+pagar nada.
+
 ## Verification — Definition of Done
 Run **`./init.sh`** before claiming a change is done — it runs the same
 format/compile/test gate CI applies (CI's App Compile job additionally assembles a
