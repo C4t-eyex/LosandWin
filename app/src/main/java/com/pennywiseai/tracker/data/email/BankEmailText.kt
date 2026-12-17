@@ -8,8 +8,14 @@ package com.pennywiseai.tracker.data.email
  * ("Bancolombia: Recibiste un pago por $… de … a tu cuenta …"). Se toma esa celda.
  */
 object BankEmailText {
-    /** Remitente de las alertas de Bancolombia por correo. */
-    const val BANCOLOMBIA_FROM = "alertasynotificaciones@ayn.notificacionesbancolombia.com"
+    /** Parte común de los remitentes, para buscar en el correo. */
+    const val BANCOLOMBIA_FROM = "notificacionesbancolombia.com"
+
+    // El banco envía las alertas desde los dos subdominios.
+    private val bancolombiaSenders = setOf(
+        "alertasynotificaciones@an.notificacionesbancolombia.com",
+        "alertasynotificaciones@ayn.notificacionesbancolombia.com",
+    )
 
     /** Código de SMS de Bancolombia que reconoce [com.pennywiseai.parser.core.bank.BancolombiaParser]. */
     const val BANCOLOMBIA_SMS_SENDER = "85540"
@@ -29,7 +35,7 @@ object BankEmailText {
 
     /** Remitente → código SMS, o null si el correo no es de un banco conocido. */
     fun smsSenderFor(fromAddress: String): String? =
-        if (fromAddress.trim().equals(BANCOLOMBIA_FROM, ignoreCase = true)) BANCOLOMBIA_SMS_SENDER else null
+        if (fromAddress.trim().lowercase() in bancolombiaSenders) BANCOLOMBIA_SMS_SENDER else null
 
     /** Texto tipo SMS dentro del correo, o null si el correo no trae un movimiento. */
     fun smsBody(html: String): String? {

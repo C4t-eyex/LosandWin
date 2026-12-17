@@ -59,11 +59,14 @@ class GmailImapClient @Inject constructor() {
     private fun allMailFolder(root: Folder): Folder? =
         root.list("*").firstOrNull { f -> (f as? IMAPFolder)?.attributes?.contains("\\All") == true }
 
-    private fun textOf(part: Part): String? = when {
-        part.isMimeType("text/html") || part.isMimeType("text/plain") -> part.content as? String
+    // Primero el HTML: el texto plano de estos correos no deja ubicar la frase del movimiento.
+    private fun textOf(part: Part): String? = firstOfType(part, "text/html") ?: firstOfType(part, "text/plain")
+
+    private fun firstOfType(part: Part, type: String): String? = when {
+        part.isMimeType(type) -> part.content as? String
         part.isMimeType("multipart/*") -> {
             val mp = part.content as Multipart
-            (0 until mp.count).asSequence().mapNotNull { textOf(mp.getBodyPart(it)) }.firstOrNull()
+            (0 until mp.count).asSequence().mapNotNull { firstOfType(mp.getBodyPart(it), type) }.firstOrNull()
         }
         else -> null
     }

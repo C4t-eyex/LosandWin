@@ -41,6 +41,8 @@ class BankEmailTextTest {
     @Test
     fun `solo el remitente de alertas de Bancolombia tiene codigo SMS`() {
         assertEquals("85540", BankEmailText.smsSenderFor("AlertasYNotificaciones@ayn.notificacionesbancolombia.com "))
+        assertEquals("85540", BankEmailText.smsSenderFor("alertasynotificaciones@an.notificacionesbancolombia.com"))
+        assertNull(BankEmailText.smsSenderFor("alertasynotificaciones@notificacionesbancolombia.com.example.com"))
         assertNull(BankEmailText.smsSenderFor("info@mercadeo.correobancolombia.com"))
     }
 

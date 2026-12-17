@@ -58,10 +58,15 @@ class EmailImportWorker @AssistedInject constructor(
         var added = 0
         for (email in emails.sortedBy { it.receivedAtMillis }) {
             val sender = BankEmailText.smsSenderFor(email.from) ?: continue
-            val body = BankEmailText.smsBody(email.body) ?: continue
+            val body = BankEmailText.smsBody(email.body)
+            if (body == null) {
+                Log.d(TAG, "Alerta sin texto de movimiento")
+                continue
+            }
             if (alreadyBooked(sender, body, email.receivedAtMillis)) continue
             val result = processor.processAndSaveTransaction(sender, body, email.receivedAtMillis)
-            if (result.success && result.transactionId != null) added++
+            // Solo el motivo: el texto del correo no va al registro del sistema.
+            if (result.success && result.transactionId != null) added++ else Log.d(TAG, "No se registró: ${result.reason}")
         }
         preferences.recordCheck(now, added)
         Log.d(TAG, "Correo revisado: ${emails.size} alertas, $added movimientos nuevos")

@@ -30,7 +30,7 @@ private val Context.emailImportSettings by preferencesDataStore(name = "email_im
 class EmailImportPreferences @Inject constructor(@ApplicationContext private val context: Context) {
     private val addressKey = stringPreferencesKey("address")
     private val passwordKey = stringPreferencesKey("sealed_app_password")
-    private val lastCheckKey = longPreferencesKey("last_check_at")
+    private val lastCheckKey = longPreferencesKey("last_check_at_4") // _4: repasa los correos que el filtro anterior no veía
     private val lastAddedKey = intPreferencesKey("last_added")
 
     val address: Flow<String?> = context.emailImportSettings.data.map { it[addressKey] }
