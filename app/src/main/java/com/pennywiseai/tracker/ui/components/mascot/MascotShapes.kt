@@ -303,12 +303,16 @@ private const val KNIGHT_LINES =
     "M28 41 L50 47 L72 41 M50 25 L50 40 M50 63 L50 84 M39 70 L39 76 M44 72 L44 79 M61 70 L61 76 " +
         "M56 72 L56 79 M25 48 L25 66 M75 48 L75 66"
 
-// Ángel: la carita sola, con diadema y joya, y la aureola encima.
+// Ángel: carita de pelo largo con las puntas redondeadas, diadema con joya, alitas y aureola.
 private const val ANGEL_HEAD =
-    "M50 22 C67 22 78 33 78 49 C78 68 66 82 50 92 C34 82 22 68 22 49 C22 33 33 22 50 22 Z"
+    "M50 22 C72 22 83 36 83 56 C83 70 85 79 82 86 C78 92 71 89 67 83 Q60 91 50 93 Q40 91 33 83 " +
+        "C29 89 22 92 18 86 C15 79 17 70 17 56 C17 36 28 22 50 22 Z"
+private const val ANGEL_HORNS =
+    "M33 33 C25 29 22 23 23 14 C28 22 34 25 43 27 Z M67 33 C75 29 78 23 77 14 C72 22 66 25 57 27 Z"
 private const val ANGEL_HALO = "M29 9 C29 1 71 1 71 9 C71 17 29 17 29 9 Z"
 private const val ANGEL_LINES =
-    "M24 45 Q40 43 50 33 Q60 43 76 45 M30 49 Q36 45.5 43 48.5 M70 49 Q64 45.5 57 48.5 M50 63 L48.5 68 L51 68"
+    "M27 45 C26 64 34 77 50 86 C66 77 74 64 73 45 M27 45 Q40 43 50 33 Q60 43 73 45 M21 65 Q22 76 22 83 " +
+        "M79 65 Q78 76 78 83 M30 48 Q36 44.5 43 47.5 M70 48 Q64 44.5 57 47.5 M50 63 L48.5 68 L51 68"
 private const val ANGEL_FILLS = "M44 76 Q47 73 50 74.8 Q53 73 56 76 Q50 81 44 76 Z M50 25 L54 31 L50 37 L46 31 Z"
 
 /** La cara del animal elegido, con el borde redondeado. */
@@ -317,6 +321,7 @@ internal fun petFace(): Path {
         MascotPet.Knight -> svgPath(KNIGHT_HELM)
         MascotPet.Angel -> union(
             svgPath(ANGEL_HEAD),
+            svgPath(ANGEL_HORNS),
             stroked(svgPath(ANGEL_HALO), 4f),
         )
         MascotPet.Cat -> svgPath(OWL_FACE)
