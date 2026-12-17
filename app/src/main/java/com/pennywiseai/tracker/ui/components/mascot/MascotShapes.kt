@@ -296,9 +296,29 @@ private const val DACHS_EARS =
 private const val DACHS_NOSE = "M44 75 Q50 70 56 75 Q50 81 44 75 Z"
 private const val DACHS_LINES = "M50 80 L50 84 M29 34 C28 47 26 61 22 72 M71 34 C72 47 74 61 78 72"
 
+// Caballero (mascota por defecto): yelmo con visera en "V", nervio central y respiraderos.
+private const val KNIGHT_HELM =
+    "M50 23 C66 23 76 34 77 49 L76 68 Q74 76 66 81 L50 92 L34 81 Q26 76 24 68 L23 49 C24 34 34 23 50 23 Z"
+private const val KNIGHT_LINES =
+    "M28 41 L50 47 L72 41 M50 25 L50 40 M50 63 L50 84 M39 70 L39 76 M44 72 L44 79 M61 70 L61 76 " +
+        "M56 72 L56 79 M25 48 L25 66 M75 48 L75 66"
+
+// Ángel: la carita sola, con diadema y joya, y la aureola encima.
+private const val ANGEL_HEAD =
+    "M50 22 C67 22 78 33 78 49 C78 68 66 82 50 92 C34 82 22 68 22 49 C22 33 33 22 50 22 Z"
+private const val ANGEL_HALO = "M29 9 C29 1 71 1 71 9 C71 17 29 17 29 9 Z"
+private const val ANGEL_LINES =
+    "M24 45 Q40 43 50 33 Q60 43 76 45 M30 49 Q36 45.5 43 48.5 M70 49 Q64 45.5 57 48.5 M50 63 L48.5 68 L51 68"
+private const val ANGEL_FILLS = "M44 76 Q47 73 50 74.8 Q53 73 56 76 Q50 81 44 76 Z M50 25 L54 31 L50 37 L46 31 Z"
+
 /** La cara del animal elegido, con el borde redondeado. */
 internal fun petFace(): Path {
     val face = when (MascotSkin.pet) {
+        MascotPet.Knight -> svgPath(KNIGHT_HELM)
+        MascotPet.Angel -> union(
+            svgPath(ANGEL_HEAD),
+            stroked(svgPath(ANGEL_HALO), 4f),
+        )
         MascotPet.Cat -> svgPath(OWL_FACE)
         MascotPet.Wolf -> svgPath(WOLF_FACE)
         MascotPet.Hamster -> union(
@@ -313,6 +333,8 @@ internal fun petFace(): Path {
 
 /** Lo que se recorta de la cara del animal elegido: nariz y líneas (boca, bigotes, orejas). */
 internal fun owlBeak(): Path = when (MascotSkin.pet) {
+    MascotPet.Knight -> stroked(svgPath(KNIGHT_LINES), 2.5f)
+    MascotPet.Angel -> union(stroked(svgPath(ANGEL_LINES), 2.3f), svgPath(ANGEL_FILLS))
     MascotPet.Cat -> union(
         svgPath(OWL_BEAK),
         stroked(svgPath(OWL_BEAK), OwlEye.BEAK_LINE),

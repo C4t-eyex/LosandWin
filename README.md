@@ -12,6 +12,12 @@ tus datos a ningún servidor.
 > PennyWise. LosandWin solo agrega lo que necesitaba para usarla en Colombia.
 > Si te sirve, **usa y apoya la app original**: [github.com/sarim2000/pennywiseai-tracker](https://github.com/sarim2000/pennywiseai-tracker).
 
+## Mascotas oficiales: el caballero y el ángel
+
+Dibujadas para LosandWin. El **caballero** (un yelmo con visera) viene por defecto en el botón
+de la IA y en el chat. En *Ajustes → Mascota* puedes cambiarlo por el **ángel** con aureola,
+o por un gato, un lobo, un hámster o un perro salchicha.
+
 ## Instalar en el celular
 
 Android 8 o posterior.
@@ -51,7 +57,7 @@ agrego lo que faltaba para ese uso personal:
 | Menos batería | Los widgets se actualizan solos cada 3 horas (y al instante cuando entra un movimiento), en vez de cada 30 minutos. |
 | Nombre e icono | Se llama LosandWin y tiene icono propio (una línea que baja y sube formando una W). |
 | IA que entiende español | Al anotar gastos por chat, la IA entiende montos como `15.000`, `15 mil`, `20 lucas` o `2 millones`; toma `$` y "pesos" como COP; reconoce gasté, pagué, recibí, me consignaron, factura, arriendo o quincena (con o sin tilde); no anota como pagado lo que es un plan ("voy a", "mañana", preguntas), y separa varios movimientos unidos con "y". |
-| Mascota a elegir | El búho del botón de la IA se cambia en *Ajustes → Mascota* por un gato, un lobo, un hámster o un perro salchicha. |
+| Mascota | El búho del original se reemplaza por el caballero, o por la que elijas. |
 | Sin sección de Ayuda | Se quitaron de Ajustes los enlaces a los canales de PennyWise (FAQ, guía, reportes, Discord y calificar en Play), que no aplican a esta variante. |
 | Sin avisos de propina | En la variante F-Droid, que ya trae todas las funciones Pro desbloqueadas como en el original, se quitaron los avisos de "apoya el desarrollo". El apoyo al autor sigue estando aquí arriba. |
 
@@ -67,7 +73,8 @@ Necesitas un JDK 21 (el script lo busca solo).
 ./gradlew :app:assembleFdroidDebug  # APK con todo desbloqueado
 ```
 
-El APK queda en `app/build/outputs/apk/fdroid/debug/`. Para una versión de entrega,
+El APK queda en `app/build/outputs/apk/fdroid/debug/`. Es la versión de pruebas: se instala aparte
+y su icono es gris. Para una versión de entrega,
 `./gradlew :app:assembleFdroidRelease` y firma el APK con tu propia llave (`apksigner sign`).
 
 ## Traer cambios del original

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LosandWin: la versión de pruebas lleva el mismo icono con fondo gris, para distinguirla. -->
+<resources>
+    <color name="ic_launcher_background">#6E6E6E</color>
+</resources>

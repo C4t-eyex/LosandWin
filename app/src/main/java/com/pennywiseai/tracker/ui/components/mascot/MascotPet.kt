@@ -11,6 +11,9 @@ import androidx.compose.runtime.setValue
  * los mismos para todos.
  */
 enum class MascotPet(val emoji: String, val label: String) {
+    // Las mascotas oficiales de LosandWin; el caballero viene por defecto.
+    Knight("🛡️", "Caballero"),
+    Angel("👼", "Ángel"),
     Cat("🐱", "Gato"),
     Wolf("🐺", "Lobo"),
     Hamster("🐹", "Hámster"),
@@ -26,12 +29,12 @@ object MascotSkin {
     private const val PREFS = "losandwin_mascot"
     private const val KEY = "pet"
 
-    var pet by mutableStateOf(MascotPet.Cat)
+    var pet by mutableStateOf(MascotPet.Knight)
         private set
 
     fun load(context: Context) {
         val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null)
-        pet = MascotPet.entries.firstOrNull { it.name == saved } ?: MascotPet.Cat
+        pet = MascotPet.entries.firstOrNull { it.name == saved } ?: MascotPet.Knight
     }
 
     fun select(context: Context, value: MascotPet) {
