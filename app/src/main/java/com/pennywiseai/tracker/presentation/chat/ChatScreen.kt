@@ -1156,7 +1156,8 @@ fun ChatMessageItem(
         ChatBubble(isUser = isUser, modifier = Modifier.weight(1f, fill = false)) {
             Text(
                 // Amounts are baked into the stored text; mask them on screen only.
-                text = com.pennywiseai.tracker.utils.CurrencyFormatter.maskAmountsIn(message.message),
+                // El modelo a veces responde con negritas de Markdown, que aquí no se dibujan.
+                text = com.pennywiseai.tracker.utils.CurrencyFormatter.maskAmountsIn(message.message.replace("**", "")),
                 // Direction from the text itself: an English reply in the Arabic UI was laid
                 // out right to left, so ".Hi! I'm PennyWise AI" put the full stop first (#1057).
                 style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content)
