@@ -599,7 +599,7 @@ object SharedCategoryMapping {
 
     private val ENTERTAINMENT = setOf(
         // LosandWin: comercios de Colombia
-        "steam", "steamgames", "cines", "royal films",
+        "steam", "steamgames", "cines", "cineprox", "royal films",
         "netflix", "spotify", "prime", "hotstar", "sony liv", "zee5",
         "voot", "youtube", "cinema", "pvr", "inox", "bookmyshow",
         "gaana", "jiosaavn", "apple music", "wynk",
