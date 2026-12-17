@@ -4,6 +4,8 @@ object SharedCategoryMapping {
 
     // --- keyword sets (single source of truth) ---
     private val FOOD = setOf(
+        // LosandWin: más comercios de Colombia
+        "frisby", "sarku", "oppa", "danny fast food",
         "swiggy",
         "zomato",
         "dominos",
@@ -251,6 +253,8 @@ object SharedCategoryMapping {
     )
 
     private val GROCERY = setOf(
+        // LosandWin: más comercios de Colombia
+        "supermu",
         // LosandWin: comercios de Colombia
         "jeronimo martins",
         "bigbasket",
@@ -354,6 +358,8 @@ object SharedCategoryMapping {
     )
 
     private val TRANSPORT = setOf(
+        // LosandWin: más comercios de Colombia
+        "eds",
         // LosandWin: comercios de Colombia
         "primax", "terpel", "autocentro", "metromedellin",
         "uber", "ola", "rapido", "metro", "irctc", "redbus", "makemytrip",
@@ -403,6 +409,8 @@ object SharedCategoryMapping {
     )
 
     private val SHOPPING = setOf(
+        // LosandWin: más comercios de Colombia
+        "dollarcity", "miniso",
         // LosandWin: comercios de Colombia
         "mercadolibre", "mercadolibr",
         "amazon", "flipkart", "myntra", "ajio", "nykaa", "meesho",
@@ -598,6 +606,8 @@ object SharedCategoryMapping {
     )
 
     private val ENTERTAINMENT = setOf(
+        // LosandWin: más comercios de Colombia
+        "procinal", "cinemark", "nintendo", "eneba",
         // LosandWin: comercios de Colombia
         "steam", "steamgames", "cines", "cineprox", "royal films",
         "netflix", "spotify", "prime", "hotstar", "sony liv", "zee5",
