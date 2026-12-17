@@ -333,6 +333,9 @@
         <item quantity="other">%1$s on %2$s in %3$s, across %4$d transactions.</item>
     </plurals>
     <string name="chat_reply_nothing_spent">Nothing spent on %1$s in %2$s.</string>
+    <string name="chat_reply_future">That date hasn\'t happened yet, so there are no expenses to show.</string>
+    <string name="chat_reply_card_part">Of that, %1$s by card.</string>
+    <string name="chat_reply_ranked_card">%1$s (%2$s by card)</string>
     <plurals name="chat_reply_category_income">
         <item quantity="one">Received %1$s as %2$s in %3$s, across %4$d transaction.</item>
         <item quantity="other">Received %1$s as %2$s in %3$s, across %4$d transactions.</item>
@@ -443,7 +446,7 @@
     <string name="rules_reset">Reset</string>
     <string name="rules_auto_categorization_title">Automatic Categorization</string>
     <string name="rules_auto_categorization_body">Enable rules to automatically categorize your transactions based on patterns</string>
-    <string name="rules_intro">Rules run on transactions PennyWise saves, and fill the category when you add one yourself. They can set a category, rename a merchant, or skip messages you don\'t want saved.</string>
+    <string name="rules_intro">Rules run on transactions LosandWin saves, and fill the category when you add one yourself. They can set a category, rename a merchant, or skip messages you don\'t want saved.</string>
     <string name="rules_new_rule">New rule</string>
     <!-- Tags in front of a rule's two lines: when it matches, then what it does -->
     <string name="rules_clause_when">WHEN</string>
@@ -709,4 +712,23 @@
     <string name="rules_preview_action_clear">clear %1$s</string>
     <!-- field, value -->
     <string name="rules_preview_action_set">set %1$s to %2$s</string>
+    <string name="chat_reply_accounts_title">Your accounts:</string>
+    <string name="chat_reply_accounts_none">I have no balances for your accounts yet.</string>
+    <string name="chat_reply_cards_title">Your cards:</string>
+    <string name="chat_reply_cards_none">I have no balances for your cards. Ask what you spent by card, or check your bank.</string>
+    <string name="chat_reply_card_limit">limit %1$s</string>
+    <string name="chat_reply_balance_note">This is the latest LosandWin has; check with your bank.</string>
+    <string name="chat_reply_loans_none">You have no active loans.</string>
+    <string name="chat_reply_loans_lent">Owed to you:</string>
+    <string name="chat_reply_loans_owed">You owe:</string>
+    <string name="chat_reply_goals_none">You have no active goals.</string>
+    <string name="chat_reply_goal_line">%1$s: %2$s saved of %3$s</string>
+    <string name="pay_card_menu">Pay card</string>
+    <string name="pay_card_title">Pay card</string>
+    <string name="pay_card_amount">Amount paid</string>
+    <string name="pay_card_from">From which account?</string>
+    <string name="pay_card_confirm">Pay</string>
+    <string name="pay_card_cancel">Cancel</string>
+    <string name="pay_card_done">Payment recorded: the debt went down.</string>
+    <string name="pay_card_failed">Could not record the payment.</string>
 </resources>

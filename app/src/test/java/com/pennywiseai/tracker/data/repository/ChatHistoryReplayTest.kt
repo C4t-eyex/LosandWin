@@ -53,7 +53,9 @@ class ChatHistoryReplayTest {
             accountBalanceRepository = mockk(relaxed = true),
             transactionRepository = mockk(relaxed = true),
             ignoredAccountsStore = mockk(relaxed = true),
-            planningRepository = mockk(relaxed = true)
+            planningRepository = mockk(relaxed = true),
+            loanRepository = mockk(relaxed = true),
+            goalRepository = mockk(relaxed = true)
         )
 
         repository.sendMessageStream("how much on food?").collect()
@@ -80,7 +82,9 @@ class ChatHistoryReplayTest {
             accountBalanceRepository = mockk(relaxed = true),
             transactionRepository = mockk(relaxed = true),
             ignoredAccountsStore = mockk(relaxed = true),
-            planningRepository = mockk(relaxed = true)
+            planningRepository = mockk(relaxed = true),
+            loanRepository = mockk(relaxed = true),
+            goalRepository = mockk(relaxed = true)
         )
 
         repository.warmUp()

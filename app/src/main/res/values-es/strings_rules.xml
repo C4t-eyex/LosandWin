@@ -601,6 +601,9 @@
         <item quantity="other">%1$s en %2$s en %3$s, en %4$d transacciones.</item>
     </plurals>
     <string name="chat_reply_nothing_spent">Nada gastado en %1$s en %2$s.</string>
+    <string name="chat_reply_future">Esa fecha aún no llega, así que no hay gastos que mostrar.</string>
+    <string name="chat_reply_card_part">De eso, %1$s con tarjeta.</string>
+    <string name="chat_reply_ranked_card">%1$s (%2$s con tarjeta)</string>
     <plurals name="chat_reply_category_income">
         <item quantity="one">Recibiste %1$s como %2$s en %3$s, en %4$d transacción.</item>
         <item quantity="many">Recibiste %1$s como %2$s en %3$s, en %4$d transacciones.</item>
@@ -699,4 +702,23 @@
     <string name="import_statement_result_blocked">Bloqueada por tus reglas</string>
     <string name="rules_footer_info">Las reglas se aplican solas a las transacciones nuevas. Si dos reglas cambian lo mismo, gana la creada después.</string>
     <string name="rules_account_legacy_hint">Se guardó antes de poder elegir cuentas, así que solo pone el nombre del banco. Elige una cuenta para poner el banco y el número de cuenta juntos.</string>
+    <string name="chat_reply_accounts_title">Tus cuentas:</string>
+    <string name="chat_reply_accounts_none">No tengo saldos de tus cuentas todavía.</string>
+    <string name="chat_reply_cards_title">Tus tarjetas:</string>
+    <string name="chat_reply_cards_none">No tengo saldos de tus tarjetas. Pregunta cuánto gastaste con tarjeta o revísalo en tu banco.</string>
+    <string name="chat_reply_card_limit">cupo %1$s</string>
+    <string name="chat_reply_balance_note">Es el último dato que tiene LosandWin; confírmalo en tu banco.</string>
+    <string name="chat_reply_loans_none">No tienes préstamos activos.</string>
+    <string name="chat_reply_loans_lent">Te deben:</string>
+    <string name="chat_reply_loans_owed">Debes:</string>
+    <string name="chat_reply_goals_none">No tienes metas activas.</string>
+    <string name="chat_reply_goal_line">%1$s: llevas %2$s de %3$s</string>
+    <string name="pay_card_menu">Abonar</string>
+    <string name="pay_card_title">Abonar a la tarjeta</string>
+    <string name="pay_card_amount">Monto del abono</string>
+    <string name="pay_card_from">¿Desde qué cuenta?</string>
+    <string name="pay_card_confirm">Abonar</string>
+    <string name="pay_card_cancel">Cancelar</string>
+    <string name="pay_card_done">Abono registrado: la deuda bajó.</string>
+    <string name="pay_card_failed">No se pudo registrar el abono.</string>
 </resources>

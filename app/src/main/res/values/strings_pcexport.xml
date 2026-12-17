@@ -11,4 +11,8 @@
     <string name="pc_export_now_failed">Could not send. Check the folder and try again</string>
     <string name="pc_export_now_last">Last sent: %1$s</string>
     <string name="pc_export_now_never">Not sent yet</string>
+    <string name="pc_export_help">Experimental feature, enabled by developer mode. For personal use: keeping or studying your finances on a computer.\n1. Pick a folder in your Google Drive.\n2. Tap Send now or turn on the daily send.\n3. The folder gets losandwin-movimientos.json with your transactions (without the SMS text).\n4. On the computer open it in Excel: Data, Get data, From JSON file.\nThe file is not encrypted: don\'t share that folder.</string>
+    <string name="txn_detail_menu_spent">I spent this</string>
+    <string name="txn_spent_done">Expense recorded from the destination account.</string>
+    <string name="txn_spent_failed">Could not record it: it may already be recorded.</string>
 </resources>

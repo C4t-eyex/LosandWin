@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.data.mapper
 
+import android.content.Context
 import com.pennywiseai.tracker.data.database.entity.CategoryEntity
 import com.pennywiseai.tracker.data.database.entity.builtinKey
 
@@ -13,6 +14,13 @@ import com.pennywiseai.tracker.data.database.entity.builtinKey
 object BuiltinCategoryNames {
     @Volatile
     private var currentByKey: Map<String, String> = emptyMap()
+
+    /**
+     * Nombre visible (traducido) de una categoría. Lo conecta PennyWiseApplication
+     * porque la capa de datos no puede importar la de UI.
+     */
+    @Volatile
+    var label: (Context, String) -> String = { _, name -> name }
 
     fun update(categories: List<CategoryEntity>) {
         currentByKey = categories.mapNotNull { c -> c.builtinKey?.let { it to c.name } }

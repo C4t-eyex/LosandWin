@@ -30,8 +30,13 @@ internal fun CreditCardItem(
     onViewHistory: () -> Unit,
     onDeleteAccount: () -> Unit,
     onEditAccount: () -> Unit = {},
-    onSetStatementDay: (Int?) -> Unit = {}
+    onSetStatementDay: (Int?) -> Unit = {},
+    payFrom: List<AccountBalanceEntity> = emptyList()
 ) {
+    var showPayDialog by remember { mutableStateOf(false) }
+    if (showPayDialog) {
+        PayCardDialog(card, payFrom.filter { it.currency == card.currency }, onDismiss = { showPayDialog = false })
+    }
     var showMenu by remember { mutableStateOf(false) }
     var showStatementDayDialog by remember { mutableStateOf(false) }
     val isManualAccount = card.sourceType == "MANUAL"
@@ -162,6 +167,16 @@ internal fun CreditCardItem(
                         onUpdateBalance()
                     },
                     leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) }
+                )
+            }
+            if (payFrom.any { it.currency == card.currency }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.pay_card_menu)) },
+                    onClick = {
+                        showMenu = false
+                        showPayDialog = true
+                    },
+                    leadingIcon = { Icon(Icons.Default.Payments, contentDescription = null) }
                 )
             }
             DropdownMenuItem(

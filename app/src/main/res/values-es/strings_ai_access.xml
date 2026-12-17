@@ -32,7 +32,7 @@
     <string name="ai_access_disconnect">Desconectar</string>
     <string name="ai_access_disconnected">Desconectada.</string>
     <string name="ai_access_relay_title">Usa tu propio relay</string>
-    <string name="ai_access_relay_body">Para tener control total, implementa el relay de código abierto (relay/ en el repositorio de GitHub de PennyWise) en tu propia cuenta de Cloudflare e ingresa su dirección. Al cambiar de relay se desconectan todas las apps de AI.</string>
+    <string name="ai_access_relay_body">Para tener control total, implementa el relay de código abierto (relay/ en el repositorio de GitHub de LosandWin) en tu propia cuenta de Cloudflare e ingresa su dirección. Al cambiar de relay se desconectan todas las apps de AI.</string>
     <string name="ai_access_relay_label">Dirección del relay</string>
     <string name="ai_access_relay_save">Usar este relay</string>
     <string name="ai_access_relay_reset">Usar el relay de LosandWin</string>

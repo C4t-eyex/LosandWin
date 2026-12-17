@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -119,7 +120,9 @@ fun GreetingCard(
             // signal, no pill, no label. Solid gold = Pro member; dashed gold = free user.
             // Tapping opens Settings for everyone, like the avatar on every other tab;
             // upgrading stays on its own controls.
-            val ringColor = if (isAppInDarkTheme()) yellow_accent_dark else yellow_dark
+            // El color que el usuario elige para el perfil manda en el borde; sin elegir, dorado.
+            val gold = if (isAppInDarkTheme()) yellow_accent_dark else yellow_dark
+            val ringColor = if (profileBackgroundColor != 0) Color(profileBackgroundColor) else gold
             val cookie = MaterialShapes.Cookie9Sided.toShape()
             ProfileAvatar(
                 name = userName,

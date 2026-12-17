@@ -288,7 +288,8 @@ fun ManageAccountsScreen(
                     },
                     onSetStatementDay = { day ->
                         viewModel.setStatementDay(card.bankName, card.accountLast4, day)
-                    }
+                    },
+                    payFrom = visibleRegularAccounts
                 )
             }
 

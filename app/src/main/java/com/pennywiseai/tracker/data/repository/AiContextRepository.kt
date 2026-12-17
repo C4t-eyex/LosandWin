@@ -165,7 +165,8 @@ class AiContextRepository @Inject constructor(
     suspend fun categorySpending(category: String, today: LocalDate = LocalDate.now(), filter: SpendingFilter = SpendingFilter()): CategorySpend {
         val scope = scopeOf(filter, today)
         val rows = rows(scope, filter)
-        val credit = creditAsExpense(filter)
+        // Por categoría las compras con tarjeta cuentan siempre; la respuesta dice cuánto fue con tarjeta.
+        val credit = true
         val names = categoriesNamed(category)
         // A currency refunded in full is nothing spent, as spending() leaves it out.
         val byCurrency = SpendingComparison.spend(rows, names, credit).filterValues { it.signum() > 0 }
@@ -175,6 +176,7 @@ class AiContextRepository @Inject constructor(
             byCurrency = byCurrency,
             transactionCount = SpendingComparison.transactionsIn(rows, names, credit),
             share = shareOfSpending(rows, credit, byCurrency),
+            byCard = SpendingComparison.spend(onCard(rows), names, true).filterValues { it.signum() > 0 },
         )
     }
 
@@ -203,7 +205,8 @@ class AiContextRepository @Inject constructor(
     ): TopCategories {
         val scope = scopeOf(filter, today)
         val rows = rows(scope, filter)
-        val credit = creditAsExpense(filter, byAccount = by == SpendingQuery.GroupBy.ACCOUNT)
+        val byCategory = by == SpendingQuery.GroupBy.CATEGORY
+        val credit = byCategory || creditAsExpense(filter, byAccount = by == SpendingQuery.GroupBy.ACCOUNT)
         val key: ((TransactionEntity) -> String)? = when (by) {
             SpendingQuery.GroupBy.MERCHANT -> aliases().let { aliases -> { tx: TransactionEntity -> aliases[tx.merchantName] ?: tx.merchantName } }
             // By the account itself: two accounts aliased alike are still two (see [accountLabels]).
@@ -215,7 +218,12 @@ class AiContextRepository @Inject constructor(
             .let { if (by == SpendingQuery.GroupBy.ACCOUNT) accountLabels(it, rows) else it }
         val top = ranking.mapValues { (_, cats) -> cats.first().second }
         val forgiven = if (key == null && category == null && !filter.narrowed) forgiven(scope) else emptyMap()
-        return TopCategories(scope.chat, ranking, forgiven, shareOfSpending(rows, credit, top))
+        val byCard = if (!byCategory) {
+            emptyMap()
+        } else {
+            SpendingComparison.ranking(onCard(rows), null, names, limit = Int.MAX_VALUE).mapValues { it.value.toMap() }
+        }
+        return TopCategories(scope.chat, ranking, forgiven, shareOfSpending(rows, credit, top), byCard)
     }
 
     /**
@@ -265,6 +273,8 @@ class AiContextRepository @Inject constructor(
         val all = categoryDao.getAllCategoriesList()
         return all.expandWithChildren(listOf(all.firstOrNull { it.name.equals(asked, ignoreCase = true) }?.name ?: asked))
     }
+
+    private fun onCard(rows: List<TransactionWithSplits>) = rows.filter { it.transaction.transactionType == TransactionType.CREDIT }
 
     companion object {
         /** A ranking's name for spending on no account (cash typed in without one); the screen words it. */

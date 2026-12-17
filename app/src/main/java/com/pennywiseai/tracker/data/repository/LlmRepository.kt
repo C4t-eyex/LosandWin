@@ -6,6 +6,7 @@ import com.pennywiseai.shared.domain.mapping.SharedCategoryMapping
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.dao.ChatDao
 import com.pennywiseai.tracker.data.database.entity.ChatMessage
+import com.pennywiseai.tracker.data.database.entity.LoanDirection
 import com.pennywiseai.tracker.data.database.entity.ProfileEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
@@ -37,7 +38,6 @@ import com.pennywiseai.tracker.domain.service.LlmEvent
 import com.pennywiseai.tracker.domain.service.LlmService
 import com.pennywiseai.tracker.domain.service.TOOL_CALL_PARSE_FAILURE
 import com.pennywiseai.tracker.domain.service.isContextFull
-import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.TokenUtils
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -77,6 +77,8 @@ class LlmRepository @Inject constructor(
     private val transactionRepository: TransactionRepository,
     private val ignoredAccountsStore: IgnoredAccountsStore,
     private val planningRepository: PlanningRepository,
+    private val loanRepository: LoanRepository,
+    private val goalRepository: GoalRepository,
 ) {
 
     // A transaction the model proposed via the add_transaction tool (#170),
@@ -206,9 +208,30 @@ class LlmRepository @Inject constructor(
 
         // Una pregunta de gasto en español la responde la app con sus cifras: el modelo pequeño
         // inventa montos, monedas y fechas en español. Lo que no reconoce sigue al modelo.
+        if (SpanishQuestions.asksFuture(userMessage)) {
+            val answer = context.getString(R.string.chat_reply_future)
+            chatDao.insertMessage(ChatMessage(id = QUICK_ID + UUID.randomUUID(), message = answer, isUser = false))
+            emit(answer)
+            return@flow
+        }
+        SpanishQuestions.parseOther(userMessage)?.let { other ->
+            otherReply(other, userMessage)?.let { answer ->
+                val reply = ChatMessage(id = QUICK_ID + UUID.randomUUID(), message = answer, isUser = false)
+                _lastReply.value = (turnSubject ?: ReplySubject()).copy(messageId = reply.id)
+                addLinks(reply.id, turnLinks.distinctBy { (it as? ChatLink)?.copy(label = "") ?: it })
+                chatDao.insertMessage(reply)
+                emit(answer)
+                return@flow
+            }
+        }
         SpanishQuestions.parse(userMessage)?.let { args ->
             val named = (args["category"] as? String)?.let { args + ("category" to com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames.current(it)) } ?: args
-            val answer = handleToolCall(LlmEvent.ToolCall(PennyWiseTools.QUERY_SPENDING, named), userMessage)
+            // "en parqueadero": si es el nombre de una categoría suya, no es un comercio.
+            val own = (named["merchant"] as? String)?.let { said ->
+                categoryRepository.getAllCategories().first().firstOrNull { it.name.equals(said, ignoreCase = true) }?.name
+            }
+            val asked = if (own == null) named else named - "merchant" + ("category" to own)
+            val answer = handleToolCall(LlmEvent.ToolCall(PennyWiseTools.QUERY_SPENDING, asked), userMessage)
             if (answer != null) {
                 val reply = ChatMessage(id = QUICK_ID + UUID.randomUUID(), message = answer, isUser = false)
                 _lastReply.value = (turnSubject ?: ReplySubject()).copy(messageId = reply.id)
@@ -645,6 +668,67 @@ class LlmRepository @Inject constructor(
         else -> null
     }
 
+    private suspend fun otherReply(other: SpanishQuestions.Other, message: String): String? = when (other) {
+        SpanishQuestions.Other.BUDGETS ->
+            handleToolCall(LlmEvent.ToolCall(PennyWiseTools.PLANNING_STATUS, mapOf("kind" to "budget")), message)
+        SpanishQuestions.Other.BILLS ->
+            handleToolCall(LlmEvent.ToolCall(PennyWiseTools.PLANNING_STATUS, mapOf("kind" to "bill")), message)
+        SpanishQuestions.Other.COMPARE -> {
+            val args = SpanishQuestions.compareArgs(message)
+            val named = (args["category"] as? String)
+                ?.let { args + ("category" to com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames.current(it)) } ?: args
+            handleToolCall(LlmEvent.ToolCall(PennyWiseTools.COMPARE_SPENDING, named), message)
+        }
+        SpanishQuestions.Other.BALANCES -> accountsText(cards = false)
+        SpanishQuestions.Other.CARDS -> accountsText(cards = true)
+        SpanishQuestions.Other.LOANS -> loansText()
+        SpanishQuestions.Other.GOALS -> goalsText()
+    }
+
+    /** El último saldo que la app tiene de cada cuenta o tarjeta, cada uno en su moneda. */
+    private suspend fun accountsText(cards: Boolean): String {
+        val ignored = ignoredAccountsStore.keys()
+        val accounts = accountBalanceRepository.getAllLatestBalancesOnce().filter {
+            IgnoredAccountsStore.keyFor(it.bankName, it.accountLast4) !in ignored && it.isCreditCard == cards
+        }
+        if (accounts.isEmpty()) {
+            return context.getString(if (cards) R.string.chat_reply_cards_none else R.string.chat_reply_accounts_none)
+        }
+        return buildList {
+            add(context.getString(if (cards) R.string.chat_reply_cards_title else R.string.chat_reply_accounts_title))
+            accounts.forEach {
+                val limit = it.creditLimit?.takeIf { cards }
+                    ?.let { l -> " · " + context.getString(R.string.chat_reply_card_limit, money(l, it.currency)) }.orEmpty()
+                add("${it.alias ?: "${it.bankName} ••${it.accountLast4}"}: ${money(it.balance, it.currency)}$limit")
+            }
+            add(context.getString(R.string.chat_reply_balance_note))
+        }.joinToString("\n")
+    }
+
+    private suspend fun loansText(): String {
+        val loans = loanRepository.getActiveLoans().first()
+        if (loans.isEmpty()) return context.getString(R.string.chat_reply_loans_none)
+        return buildList {
+            loans.groupBy { it.direction }.forEach { (direction, rows) ->
+                add(context.getString(if (direction == LoanDirection.LENT) R.string.chat_reply_loans_lent else R.string.chat_reply_loans_owed))
+                rows.forEach { add("${it.personName}: ${money(it.remainingAmount, it.currency)}") }
+            }
+        }.joinToString("\n")
+    }
+
+    private suspend fun goalsText(): String {
+        val goals = goalRepository.observeActiveGoals().first()
+        if (goals.isEmpty()) return context.getString(R.string.chat_reply_goals_none)
+        return goals.joinToString("\n") {
+            context.getString(
+                R.string.chat_reply_goal_line,
+                it.goal.name,
+                money(it.saved, it.goal.currency),
+                money(it.goal.targetAmount, it.goal.currency),
+            )
+        }
+    }
+
     /**
      * Each spending limit live today on its own line, in its own window and currency: limits over
      * different days have no shared "left", so none is made up.
@@ -784,7 +868,9 @@ class LlmRepository @Inject constructor(
                         catLabel(spend.category),
                         label,
                         spend.transactionCount
-                    ).also {
+                    ).let { text ->
+                        if (spend.byCard.isEmpty()) text else text + " " + context.getString(R.string.chat_reply_card_part, amounts(spend.byCard))
+                    }.also {
                         turnSubject = turnSubject?.copy(share = spend.share)
                         if (linked) turnLinks += linksTo(spend.scope, category, spend.byCurrency.keys)
                     }
@@ -973,13 +1059,17 @@ class LlmRepository @Inject constructor(
                     label
                 )
             )
-            if (top.ranking.isNotEmpty()) add(ordered(top.ranking).joinToString("\n\n") { (c, groups) -> groups.joinToString("\n") { (n, a) -> "${name(n)}: ${money(a, c)}" } })
+            if (top.ranking.isNotEmpty()) add(ordered(top.ranking).joinToString("\n\n") { (c, groups) -> groups.joinToString("\n") { (n, a) ->
+                val line = "${name(n)}: ${money(a, c)}"
+                val card = top.byCard[c]?.get(n)?.min(a)
+                if (card == null) line else context.getString(R.string.chat_reply_ranked_card, line, money(card, c))
+            } })
             if (forgiven.isNotEmpty()) add((if (top.ranking.isEmpty()) "" else "\n") + context.getString(R.string.chat_reply_forgiven_loans, amounts(forgiven)))
         }.joinToString("\n")
     }
 
     /** Una categoría incluida con la app se muestra en el idioma de la app ("Comida y restaurantes"), no con su nombre guardado. */
-    private fun catLabel(name: String) = CategoryMapping.labelRes(name)?.let(context::getString) ?: name
+    private fun catLabel(name: String) = com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames.label(context, name)
 
     /** The user's own currency on top, the rest by code: the same order in every answer. */
     private suspend fun <V> ordered(byCurrency: Map<String, V>): List<Pair<String, V>> {

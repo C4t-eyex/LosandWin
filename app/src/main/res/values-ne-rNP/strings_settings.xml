@@ -8,7 +8,7 @@
     <string name="settings_action_cancel">रद्द गर्नुहोस्</string>
     <string name="settings_action_ok">ठीक छ</string>
     <!-- PennyWise Pro -->
-    <string name="settings_pro_title_upgrade">PennyWise Pro मा अपग्रेड गर्नुहोस्</string>
+    <string name="settings_pro_title_upgrade">LosandWin Pro मा अपग्रेड गर्नुहोस्</string>
     <string name="settings_pro_subtitle_active">सक्रिय · सबै सुविधाहरू खुला</string>
     <string name="settings_pro_subtitle_upgrade">असीमित नियम, स्टेटमेन्ट, निर्यात र अझै धेरै</string>
     <!-- Personalization -->
@@ -107,7 +107,7 @@
     <string name="settings_import_data_subtitle">ब्याकअपबाट डेटा पुनर्स्थापना गर्नुहोस्</string>
     <!-- Subtitle of Import Data while a restore runs; it can't be tapped then -->
     <string name="settings_import_csv_title">लेनदेन आयात गर्नुहोस् (CSV)</string>
-    <string name="settings_import_csv_subtitle">PennyWise CSV निर्यातबाट आयात गर्नुहोस्</string>
+    <string name="settings_import_csv_subtitle">LosandWin CSV निर्यातबाट आयात गर्नुहोस्</string>
     <string name="settings_unrecognized_sms_title">नचिनिएका SMS</string>
     <string name="settings_unrecognized_sms_subtitle">समर्थन नभएका बैंक सन्देशहरू हेर्नुहोस् र रिपोर्ट गर्नुहोस्</string>
     <string name="settings_delete_all_title">सबै लेनदेन मेटाउनुहोस्</string>
@@ -196,7 +196,7 @@
     <string name="settings_save_backup_choose">कसरी सुरक्षित गर्ने छान्नुहोस्:</string>
     <string name="settings_save_backup_to_files">फाइलमा सुरक्षित गर्नुहोस्</string>
     <string name="settings_save_backup_share">सेयर गर्नुहोस्</string>
-    <string name="settings_share_backup_subject">PennyWise ब्याकअप</string>
+    <string name="settings_share_backup_subject">LosandWin ब्याकअप</string>
     <string name="settings_share_backup_chooser">ब्याकअप सेयर गर्नुहोस्</string>
     <!-- Notifications -->
     <string name="settings_notifications_section">सूचनाहरू</string>
@@ -209,7 +209,7 @@
     <!-- #994 step 4: pick apps whose notifications become suggested transactions -->
     <string name="settings_daily_summary_title">दैनिक सारांश</string>
     <string name="settings_daily_summary_subtitle">राति 9 बजे आजको खर्चको सारांश</string>
-    <string name="settings_daily_summary_needs_permission">दैनिक सारांश पाउन PennyWise लाई सूचना अनुमति दिनुहोस्।</string>
+    <string name="settings_daily_summary_needs_permission">दैनिक सारांश पाउन LosandWin लाई सूचना अनुमति दिनुहोस्।</string>
     <!-- AI Features -->
     <string name="settings_ai_section">AI सुविधाहरू</string>
     <string name="settings_ai_chat_title">एआई च्याट सहायक</string>
@@ -329,8 +329,8 @@
     <string name="webhooks_editor_name">नाम</string>
     <string name="webhooks_editor_url">HTTPS इन्डपोइन्ट URL</string>
     <plurals name="webhooks_editor_auto_on_warning">
-        <item quantity="one">PennyWise ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
-        <item quantity="other">PennyWise ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
+        <item quantity="one">LosandWin ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
+        <item quantity="other">LosandWin ले छानिएको आर्थिक डेटा हरेक %1$d घण्टामा यो फोनबाहिर यो URL मा पठाउनेछ। Android ले ब्याकग्राउन्ड डेलिभरीमा ढिलाइ गर्न सक्छ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</item>
     </plurals>
     <string name="webhooks_editor_auto_off_warning">स्वचालित डेलिभरी बन्द छ। म्यानुअल सिंकले छानिएको आर्थिक डेटा यो फोनबाहिर यो URL मा पठाउँछ। भरोसा भएको URL मात्र प्रयोग गर्नुहोस्।</string>
     <string name="webhooks_editor_http_warning">HTTP ले डेटा र हेडर क्रेडेन्सियल इन्क्रिप्सनबिना पठाउँछ।</string>

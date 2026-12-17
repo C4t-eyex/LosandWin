@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pantalla de la Conciencia en español. -->
+<resources>
+    <string name="conscience_nav_subtitle_on">Activada · comentarios pícaros sobre tus gastos</string>
+    <string name="conscience_nav_subtitle_off">Desactivada · comentarios pícaros sobre tus gastos</string>
+    <string name="conscience_hero_title">Tus gastos tienen comentarista</string>
+    <string name="conscience_hero_body">Frases pícaras después de comer, divertirte o comprar. Y aplausos cuando te los ganas.</string>
+    <string name="conscience_switch_title">Déjala hablar</string>
+    <string name="conscience_status_off">Está durmiendo. Activa el interruptor para despertarla 😴</string>
+    <string name="conscience_status_blocked">Las notificaciones están apagadas: le habla a una pared 🧱</string>
+    <string name="conscience_status_listening">Pendiente de tu próxima compra de comida, diversión o compras 👂</string>
+    <string name="conscience_status_learning">Aún aprende tus hábitos. Los comentarios más afinados llegan con más historial 🧠</string>
+    <string name="conscience_open_notification_settings">Activar notificaciones</string>
+    <string name="conscience_examples_title">Ejemplos escuchados por ahí</string>
+    <string name="conscience_example_badge">Ejemplo</string>
+    <string name="conscience_another_example">Otro</string>
+    <string name="conscience_try_it">Envíame uno</string>
+    <string name="conscience_try_sent">¡Enviado! No suena, así que mira tus notificaciones.</string>
+    <string name="conscience_kinds_title">Sobre qué comenta</string>
+    <string name="conscience_kind_positive">Logros</string>
+    <string name="conscience_kind_positive_desc">Una semana muy por debajo de lo usual: entonces celebra</string>
+    <string name="conscience_kind_comeback">Regresos</string>
+    <string name="conscience_kind_comeback_desc">Una categoría vuelve tras una pausa larga poco común</string>
+    <string name="conscience_kind_repeat">Rachas</string>
+    <string name="conscience_kind_repeat_desc">La misma categoría una y otra vez en pocas horas</string>
+    <string name="conscience_kind_weekly">Rituales semanales</string>
+    <string name="conscience_kind_weekly_desc">La misma categoría el mismo día, semana tras semana</string>
+    <string name="conscience_kind_late_night">Trasnochos</string>
+    <string name="conscience_kind_late_night_desc">Compras después de las 11 p. m. Nunca te despierta</string>
+    <string name="conscience_kind_record_day">Días récord</string>
+    <string name="conscience_kind_record_day_desc">Tu día más alto en una categoría en dos meses</string>
+    <string name="conscience_kind_spike">Picos</string>
+    <string name="conscience_kind_spike_desc">Una semana muy por encima de lo usual en una categoría</string>
+    <string name="conscience_kind_hello">Saludos</string>
+    <string name="conscience_kind_hello_desc">Un saludo de vez en cuando, para que sepas que sigue ahí</string>
+    <string name="conscience_frequency_title">Con qué frecuencia</string>
+    <string name="conscience_frequency_normal">Normal</string>
+    <string name="conscience_frequency_less">Menos seguido</string>
+    <string name="conscience_frequency_normal_note">Máximo una vez al día y 3 veces por semana.</string>
+    <string name="conscience_frequency_less_note">Máximo una vez por semana.</string>
+    <string name="conscience_recent_title">Comentarios recientes</string>
+    <string name="conscience_recent_empty">Todavía no hay comentarios. Espera tu próxima compra de comida, diversión o compras.</string>
+    <string name="conscience_recent_saved_quietly">Guardado en silencio</string>
+    <string name="conscience_recent_show_all">Ver todos</string>
+    <string name="conscience_recent_show_less">Ver menos</string>
+    <string name="conscience_feedback_summary">😂 %1$s te gustaron · 🙅 %2$s retirados</string>
+    <string name="conscience_reset_feedback">Borrar reacciones</string>
+    <string name="conscience_reaction_liked">Te gustó 😂</string>
+    <string name="conscience_reaction_retired">Retirado para siempre 🙅</string>
+    <string name="conscience_privacy">Chistes escritos a mano, ajustados a tus patrones en este celular. Nunca muestran montos ni nombres de comercios. Solo comida, entretenimiento y compras.</string>
+</resources>

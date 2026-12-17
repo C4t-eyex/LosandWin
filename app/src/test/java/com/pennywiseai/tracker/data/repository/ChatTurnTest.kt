@@ -109,7 +109,15 @@ class ChatTurnTest {
         transactionRepository = transactions,
         ignoredAccountsStore = ignoredAccounts,
         planningRepository = planning,
+        loanRepository = mockk(relaxed = true),
+        goalRepository = mockk(relaxed = true),
     ).apply { today = { LocalDate.of(2026, 11, 16) } }
+
+    init {
+        // Lo que PennyWiseApplication conecta al arrancar.
+        com.pennywiseai.tracker.data.mapper.BuiltinCategoryNames.label =
+            com.pennywiseai.tracker.ui.icons.CategoryMapping::label
+    }
 
     private fun add(vararg amounts: Double) = LlmEvent.ToolCall(
         PennyWiseTools.ADD_TRANSACTIONS,

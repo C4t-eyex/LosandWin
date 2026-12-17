@@ -60,4 +60,34 @@ class SpanishQuestionsTest {
         assertNull(SpanishQuestions.parse("como van mis presupuestos y lo que he gastado"))
         assertNull(SpanishQuestions.parse("gaste en almuerzo"))
     }
+
+    @Test
+    fun `lo que no es categoria se busca como comercio y el futuro no se responde`() {
+        assertEquals("kfc", SpanishQuestions.parse("cuanto gaste en kfc")?.get("merchant"))
+        assertEquals("unicornios", SpanishQuestions.parse("cuanto gaste en unicornios este mes")?.get("merchant"))
+        assertEquals("parqueadero", SpanishQuestions.parse("cuanto gaste de parqueadero este mes")?.get("merchant"))
+        assertNull(SpanishQuestions.parse("cuanto gaste en total")?.get("merchant"))
+        assertNull(SpanishQuestions.parse("cuanto gaste manana"))
+        assertEquals(true, SpanishQuestions.asksFuture("cuánto gasté mañana"))
+        assertEquals(false, SpanishQuestions.asksFuture("cuanto gaste hoy"))
+        assertEquals("merchant", SpanishQuestions.parse("cuales fueron mis gastos mas grandes")?.get("groupBy"))
+    }
+
+    @Test
+    fun `other spanish questions go to their own answer`() {
+        val cases = mapOf(
+            "cómo voy de presupuesto" to SpanishQuestions.Other.BUDGETS,
+            "cuáles son mis suscripciones" to SpanishQuestions.Other.BILLS,
+            "qué debo pagar esta semana" to SpanishQuestions.Other.BILLS,
+            "compara este mes con el anterior" to SpanishQuestions.Other.COMPARE,
+            "gasté más que el mes pasado" to SpanishQuestions.Other.COMPARE,
+            "cuánto debo en la tarjeta" to SpanishQuestions.Other.CARDS,
+            "quién me debe plata" to SpanishQuestions.Other.LOANS,
+            "cuánto tengo" to SpanishQuestions.Other.BALANCES,
+            "cómo van mis metas" to SpanishQuestions.Other.GOALS,
+        )
+        cases.forEach { (said, expected) -> assertEquals(said, expected, SpanishQuestions.parseOther(said)) }
+        listOf("cuánto gasté ayer", "cuánto gasté con tarjeta", "presté 50000 a juan", "borra la factura de ayer", "hola")
+            .forEach { assertNull(it, SpanishQuestions.parseOther(it)) }
+    }
 }

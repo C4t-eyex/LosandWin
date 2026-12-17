@@ -87,7 +87,8 @@ class TransactionEventsTest {
         val holder = Regex(""":\s*(?:[\w.]+\.)?AddTransactionUseCase\b""")
         val files = Konsist.scopeFromProduction(moduleName = "app").files
         val holders = files.filter { holder.containsMatchIn(it.text) }.map { it.name }.toSet()
-        assertEquals(setOf("AddViewModel", "QuickAddViewModel", "ChatViewModel"), holders)
+        // "Abonar" y "Sí lo gasté" también son guardados que hace la persona a mano.
+        assertEquals(setOf("AddViewModel", "QuickAddViewModel", "ChatViewModel", "PayCardDialog", "MarkSpentViewModel"), holders)
         // The chat card goes through executeAll, which announces nothing; its caller does.
         val chat = files.single { it.name == "ChatViewModel" }.text
         assertTrue(Regex("""addTransactionUseCase\.execute(Transfer)?\(""").find(chat) == null)

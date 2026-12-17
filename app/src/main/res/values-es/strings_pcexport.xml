@@ -11,4 +11,8 @@
     <string name="pc_export_now_failed">No se pudo enviar. Revisa la carpeta e inténtalo de nuevo</string>
     <string name="pc_export_now_last">Último envío: %1$s</string>
     <string name="pc_export_now_never">Aún no se ha enviado</string>
+    <string name="pc_export_help">Función experimental, activada por el modo desarrollador. Para uso personal: llevar o investigar tus finanzas en el PC.\n1. Elige una carpeta de tu Google Drive.\n2. Toca Enviar ahora o activa el envío diario.\n3. En esa carpeta queda losandwin-movimientos.json con tus movimientos (sin el texto de los SMS).\n4. En el PC ábrelo con Excel: Datos, Obtener datos, Desde un archivo JSON.\nEl archivo no va cifrado: no compartas esa carpeta.</string>
+    <string name="txn_detail_menu_spent">Sí lo gasté</string>
+    <string name="txn_spent_done">Gasto registrado desde la cuenta destino.</string>
+    <string name="txn_spent_failed">No se pudo registrar: quizá ya estaba registrado.</string>
 </resources>

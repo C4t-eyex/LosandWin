@@ -132,7 +132,7 @@ class ConscienceLinesTest {
 
     @Test
     fun `every language has every line, and every line renders in every context`() {
-        assertEquals(listOf("values", "values-ar-rSA"), localeDirs.map { it.name })
+        assertEquals(listOf("values", "values-ar-rSA", "values-es"), localeDirs.map { it.name })
         localeDirs.forEach { dir ->
             val lines = strings(File(dir, "conscience_lines.xml"))
             assertTrue("${dir.name} names its language", lines["conscience_content_locale"].orEmpty().isNotBlank())

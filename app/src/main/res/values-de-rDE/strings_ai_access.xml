@@ -9,7 +9,7 @@
     <string name="ai_access_pro_only">AI-Zugriff ist eine Pro-Funktion.</string>
     <string name="ai_access_unlock">Mit Pro freischalten</string>
     <string name="ai_access_session_title">AI-Sitzung</string>
-    <string name="ai_access_session_off">Aus. Wählen Sie, wie lange PennyWise verbunden bleiben soll, oder nutzen Sie die Kachel „PennyWise AI“ in den Schnelleinstellungen.</string>
+    <string name="ai_access_session_off">Aus. Wählen Sie, wie lange LosandWin verbunden bleiben soll, oder nutzen Sie die Kachel „LosandWin AI“ in den Schnelleinstellungen.</string>
     <string name="ai_access_session_minutes">%d Min.</string>
     <string name="ai_access_session_on">An · noch %1$d:%2$02d</string>
     <string name="ai_access_session_connecting">Verbinde… · noch %1$d:%2$02d</string>
@@ -34,10 +34,10 @@
     <string name="ai_access_disconnect">Trennen</string>
     <string name="ai_access_disconnected">Getrennt.</string>
     <string name="ai_access_relay_title">Eigenes Relay verwenden</string>
-    <string name="ai_access_relay_body">Für volle Kontrolle können Sie das Open-Source-Relay (relay/ im GitHub-Repository von PennyWise) in Ihrem eigenen Cloudflare-Konto bereitstellen und dessen Adresse eingeben. Beim Wechsel des Relays werden alle AI-Apps getrennt.</string>
+    <string name="ai_access_relay_body">Für volle Kontrolle können Sie das Open-Source-Relay (relay/ im GitHub-Repository von LosandWin) in Ihrem eigenen Cloudflare-Konto bereitstellen und dessen Adresse eingeben. Beim Wechsel des Relays werden alle AI-Apps getrennt.</string>
     <string name="ai_access_relay_label">Relay-Adresse</string>
     <string name="ai_access_relay_save">Dieses Relay verwenden</string>
-    <string name="ai_access_relay_reset">Relay von PennyWise verwenden</string>
+    <string name="ai_access_relay_reset">Relay von LosandWin verwenden</string>
     <string name="ai_access_relay_busy">Beenden Sie die AI-Sitzung, bevor Sie das Relay ändern.</string>
     <string name="ai_access_relay_invalid">Geben Sie eine https://-Adresse ein, zum Beispiel https://relay.example.com</string>
     <string name="ai_access_relay_saved">Relay geändert. Verbinden Sie Ihre AI-Apps erneut.</string>
@@ -48,8 +48,8 @@
     <string name="ai_access_all_disconnected">Alle AI-Apps sind getrennt.</string>
     <string name="ai_access_offline">Das Relay ist nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</string>
     <string name="ai_session_channel">AI-Sitzung</string>
-    <string name="ai_session_channel_description">Wird angezeigt, solange verbundene AI-Apps Ihre PennyWise-Daten lesen können</string>
-    <string name="ai_session_notification_title">AI-Apps können Ihre PennyWise-Daten lesen</string>
+    <string name="ai_session_channel_description">Wird angezeigt, solange verbundene AI-Apps Ihre LosandWin-Daten lesen können</string>
+    <string name="ai_session_notification_title">AI-Apps können Ihre LosandWin-Daten lesen</string>
     <string name="ai_session_notification_connected">Verbunden · nur Lesezugriff</string>
     <string name="ai_session_notification_connecting">Verbinde…</string>
     <string name="ai_session_tile_on">An</string>

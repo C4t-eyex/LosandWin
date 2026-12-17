@@ -269,8 +269,9 @@ internal fun DataPage(
         )
     }
 
-    // LosandWin: "Enviar al PC" (función propia, ver PcExportSection).
-    PcExportSection()
+    // LosandWin: "Enviar al PC" (función propia, ver PcExportSection). Solo en modo desarrollador.
+    val developerMode by settingsViewModel.isDeveloperModeEnabled.collectAsStateWithLifecycle(initialValue = false)
+    if (developerMode) PcExportSection()
     // LosandWin: "Leer correo" (función propia, ver EmailImportSection).
     EmailImportSection()
 

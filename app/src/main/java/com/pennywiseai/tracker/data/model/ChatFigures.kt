@@ -44,6 +44,8 @@ data class CategorySpend(
     val byCurrency: Map<String, BigDecimal>,
     val transactionCount: Int,
     val share: Float? = null,
+    /** La parte de [byCurrency] que se pagó con tarjeta de crédito. */
+    val byCard: Map<String, BigDecimal> = emptyMap(),
 )
 
 /**
@@ -55,6 +57,8 @@ data class TopCategories(
     val ranking: Map<String, List<Pair<String, BigDecimal>>>,
     val forgiven: Map<String, BigDecimal> = emptyMap(),
     val share: Float? = null,
+    /** Por moneda, lo que de cada categoría del ranking se pagó con tarjeta de crédito. */
+    val byCard: Map<String, Map<String, BigDecimal>> = emptyMap(),
 )
 
 /**

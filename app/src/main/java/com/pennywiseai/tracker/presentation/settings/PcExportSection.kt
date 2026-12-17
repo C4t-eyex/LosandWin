@@ -7,6 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
@@ -74,6 +76,11 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
             enabled = hasFolder
         )
     }
+    Text(
+        text = stringResource(R.string.pc_export_help),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 /** Último tramo legible de la carpeta elegida (p. ej. "My Drive/LosandWin"). */

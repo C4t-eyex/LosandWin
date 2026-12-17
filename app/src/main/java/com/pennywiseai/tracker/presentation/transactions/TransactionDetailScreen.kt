@@ -95,6 +95,8 @@ fun TransactionDetailScreen(
     splitViewModel: SplitBillViewModel = hiltViewModel(),
     reimbursementViewModel: TransactionReimbursementViewModel = hiltViewModel()
 ) {
+    val markSpentViewModel: MarkSpentViewModel = hiltViewModel()
+
     val transaction by viewModel.transaction.collectAsStateWithLifecycle()
     val isEditMode by viewModel.isEditMode.collectAsStateWithLifecycle()
     val editableTransaction by viewModel.editableTransaction.collectAsStateWithLifecycle()
@@ -343,6 +345,19 @@ fun TransactionDetailScreen(
                                 onClick = {
                                     dismiss()
                                     reimbursementViewModel.markPending()
+                                }
+                            )
+                        }
+                        // Transferencia a una cuenta propia cuya plata allá se gastó.
+                        transaction?.takeIf {
+                            it.transactionType == TransactionType.TRANSFER && it.toAccount != null && it.toBankName != null
+                        }?.let { transfer ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.txn_detail_menu_spent)) },
+                                leadingIcon = { Icon(Icons.Default.ShoppingCart, contentDescription = null) },
+                                onClick = {
+                                    dismiss()
+                                    markSpentViewModel.markAsSpent(transfer)
                                 }
                             )
                         }
