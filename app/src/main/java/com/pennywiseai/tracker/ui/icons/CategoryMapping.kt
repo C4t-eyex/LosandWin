@@ -306,7 +306,8 @@ object IconProvider {
      * a name this build doesn't know falls back to Others' icon.
      */
     fun getCategoryIcon(merchantName: String, category: String?): IconResource.Glyph {
-        val effectiveCategory = if (category.isValidCategoryOverride()) category!!
+        // LosandWin: con "Others" el icono también se deduce del comercio (no cambia la categoría guardada).
+        val effectiveCategory = if (category.isValidCategoryOverride() && category != "Others") category!!
         else CategoryMapping.getCategory(merchantName)
 
         CategoryMapping.emojiFor(effectiveCategory)?.let {

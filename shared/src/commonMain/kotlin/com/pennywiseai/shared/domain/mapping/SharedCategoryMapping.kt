@@ -251,6 +251,8 @@ object SharedCategoryMapping {
     )
 
     private val GROCERY = setOf(
+        // LosandWin: comercios de Colombia
+        "jeronimo martins",
         "bigbasket",
         "blinkit",
         "zepto",
@@ -352,6 +354,8 @@ object SharedCategoryMapping {
     )
 
     private val TRANSPORT = setOf(
+        // LosandWin: comercios de Colombia
+        "primax", "autocentro", "metromedellin",
         "uber", "ola", "rapido", "metro", "irctc", "redbus", "makemytrip",
         "goibibo", "petrol", "fuel", "parking", "toll", "fastag",
         "indigo", "air india", "spicejet", "vistara", "cleartrip",
@@ -399,6 +403,8 @@ object SharedCategoryMapping {
     )
 
     private val SHOPPING = setOf(
+        // LosandWin: comercios de Colombia
+        "mercadolibre", "mercadolibr",
         "amazon", "flipkart", "myntra", "ajio", "nykaa", "meesho",
         "snapdeal", "shopclues", "firstcry", "pepperfry", "urban ladder",
         "store", "mart",
@@ -550,6 +556,8 @@ object SharedCategoryMapping {
     )
 
     private val UTILITIES = setOf(
+        // LosandWin: comercios de Colombia
+        "comcel", "empresas publicas de medellin",
         "electricity",
         "water",
         "gas",
@@ -590,6 +598,8 @@ object SharedCategoryMapping {
     )
 
     private val ENTERTAINMENT = setOf(
+        // LosandWin: comercios de Colombia
+        "steam", "steamgames", "cines", "royal films",
         "netflix", "spotify", "prime", "hotstar", "sony liv", "zee5",
         "voot", "youtube", "cinema", "pvr", "inox", "bookmyshow",
         "gaana", "jiosaavn", "apple music", "wynk",
@@ -613,6 +623,8 @@ object SharedCategoryMapping {
     )
 
     private val HEALTHCARE = setOf(
+        // LosandWin: comercios de Colombia
+        "cruzver", "cruz verde",
         "1mg", "pharmeasy", "netmeds", "apollo", "pharmacy", "medical",
         "hospital", "clinic", "doctor", "practo", "healthkart", "truemeds",
         "ascent e n t",
