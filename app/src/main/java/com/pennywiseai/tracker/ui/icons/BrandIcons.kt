@@ -54,6 +54,7 @@ object BrandIcons {
         "google" to R.drawable.ic_brand_google,
         "metromedellin" to R.drawable.ic_brand_metro_medellin,
         "metro de medellin" to R.drawable.ic_brand_metro_medellin,
+        "terpel" to R.drawable.ic_brand_terpel,
         "amazon" to R.drawable.ic_brand_amazon,
         "amazon pay" to R.drawable.ic_brand_amazon_pay,
         "amazon prime" to R.drawable.ic_brand_amazon_prime,

@@ -355,7 +355,7 @@ object SharedCategoryMapping {
 
     private val TRANSPORT = setOf(
         // LosandWin: comercios de Colombia
-        "primax", "autocentro", "metromedellin",
+        "primax", "terpel", "autocentro", "metromedellin",
         "uber", "ola", "rapido", "metro", "irctc", "redbus", "makemytrip",
         "goibibo", "petrol", "fuel", "parking", "toll", "fastag",
         "indigo", "air india", "spicejet", "vistara", "cleartrip",
