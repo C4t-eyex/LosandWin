@@ -6,11 +6,29 @@
 el registro de gastos para Android que lee los SMS del banco dentro del celular, sin enviar
 tus datos a ningún servidor.
 
-> **Esta app no es mía de origen.** Todo el trabajo de fondo —la lectura de SMS de más de
-> 170 bancos, la interfaz, la IA en el dispositivo, las copias de seguridad, los widgets—
+> **Esta app no es mía de origen.** Todo el trabajo de fondo (la lectura de SMS de más de
+> 170 bancos, la interfaz, la IA en el dispositivo, las copias de seguridad, los widgets)
 > es de **[Sarim Ahmed (sarim2000)](https://github.com/sarim2000)** y de quienes contribuyen a
 > PennyWise. LosandWin solo agrega lo que necesitaba para usarla en Colombia.
 > Si te sirve, **usa y apoya la app original**: [github.com/sarim2000/pennywiseai-tracker](https://github.com/sarim2000/pennywiseai-tracker).
+
+## Instalar en el celular
+
+Android 8 o posterior.
+
+1. En el celular, abre la [última versión](https://github.com/C4t-eyex/LosandWin/releases/latest)
+   y descarga `LosandWin-1.0.0.apk`.
+2. Ábrelo y permite *Instalar aplicaciones desconocidas* para el navegador.
+3. Al abrir la app, da permiso de **SMS** y de **notificaciones**. Para leer las apps del banco,
+   activa también el *acceso a notificaciones*. Si Android dice que es un *ajuste restringido*:
+   *Ajustes del celular → Aplicaciones → LosandWin → ⋮ → Permitir ajustes restringidos*.
+4. Para que no deje de leer movimientos, quita la restricción de batería de LosandWin.
+5. Para el chat, descarga el modelo desde la pantalla del chat (cerca de 1,5 GB, usa Wi-Fi).
+6. Revisa tus cuentas y tarjetas en *Cuentas*: pon el saldo, el cupo y la fecha de corte.
+
+Cada celular guarda sus propios datos; no se comparte nada entre personas. El PennyWise
+oficial puede estar instalado al mismo tiempo. Para pasar tus datos a otro celular usa la
+copia de seguridad de la app.
 
 ## Por qué existe esta variante
 
@@ -26,7 +44,10 @@ agrego lo que faltaba para ese uso personal:
 | Saldos de Bancolombia | Los avisos "a tu cuenta AHORROS" que no traen número mueven el saldo de la única cuenta de ahorros del banco, y un pago hecho el día del corte paga la factura de ese corte. |
 | Pagos a tarjeta como gasto | En *Gastado este mes*, un pago a una tarjeta de crédito cuenta como gasto (la plata ya no se puede usar) y además baja la deuda de la tarjeta. Si activas que las compras con tarjeta cuenten como gasto, el pago no se suma para no contarlo doble. |
 | Logos de bancos | Nequi, Ualá, Nu y ARQ (DolarApp) muestran su logo, como Bancolombia. |
-| Enviar al PC | En *Ajustes → Gestión de datos → Enviar al PC*: guarda todos los movimientos en un JSON dentro de una carpeta que tú eliges (por ejemplo, Google Drive), una vez al día o con el botón *Enviar ahora*. El envío diario no reescribe el archivo si nada cambió y espera si la batería está baja. No incluye el texto de los SMS. |
+| Enviar al PC (experimental) | Solo aparece con el *Modo desarrollador* activado. En *Ajustes → Gestión de datos → Enviar al PC*: guarda todos los movimientos en un JSON dentro de una carpeta que tú eliges (por ejemplo, Google Drive), una vez al día o con el botón *Enviar ahora*. El envío diario no reescribe el archivo si nada cambió y espera si la batería está baja. No incluye el texto de los SMS. |
+| Abonar a la tarjeta | En *Cuentas*, toca la tarjeta y *Abonar*: escribes el monto y la cuenta de origen, y la deuda baja. Se guarda como transferencia, así que no se cuenta dos veces. |
+| Transferencia que sí fue gasto | En el detalle de una transferencia a una cuenta tuya, *Sí lo gasté* la anota además como gasto (por ejemplo, el parqueadero pagado con Nequi). |
+| Preguntas en el chat | Responde con tus datos cuánto gastaste o recibiste (hoy, ayer, este mes, por categoría o comercio), comparaciones entre meses, saldos, tarjetas, préstamos, metas, presupuestos y suscripciones. Las demás preguntas las responde el modelo del celular, que puede equivocarse. |
 | Menos batería | Los widgets se actualizan solos cada 3 horas (y al instante cuando entra un movimiento), en vez de cada 30 minutos. |
 | Nombre e icono | Se llama LosandWin y tiene icono propio (una línea que baja y sube formando una W). |
 | IA que entiende español | Al anotar gastos por chat, la IA entiende montos como `15.000`, `15 mil`, `20 lucas` o `2 millones`; toma `$` y "pesos" como COP; reconoce gasté, pagué, recibí, me consignaron, factura, arriendo o quincena (con o sin tilde); no anota como pagado lo que es un plan ("voy a", "mañana", preguntas), y separa varios movimientos unidos con "y". |
@@ -46,7 +67,8 @@ Necesitas un JDK 21 (el script lo busca solo).
 ./gradlew :app:assembleFdroidDebug  # APK con todo desbloqueado
 ```
 
-El APK queda en `app/build/outputs/apk/fdroid/debug/`.
+El APK queda en `app/build/outputs/apk/fdroid/debug/`. Para una versión de entrega,
+`./gradlew :app:assembleFdroidRelease` y firma el APK con tu propia llave (`apksigner sign`).
 
 ## Traer cambios del original
 
