@@ -30,6 +30,8 @@ object BrandIcons {
         "tiendas ara" to R.drawable.ic_brand_ara,
         "mercadolibr" to R.drawable.ic_brand_mercado_libre,
         "mercadolibre" to R.drawable.ic_brand_mercado_libre,
+        // Las compras en Mercado Libre se cobran como "MERCPAGO*VENDEDOR"
+        "mercpago" to R.drawable.ic_brand_mercado_libre,
         "mercado libre" to R.drawable.ic_brand_mercado_libre,
         "cruz verde" to R.drawable.ic_brand_cruz_verde,
         "cruzver" to R.drawable.ic_brand_cruz_verde,
