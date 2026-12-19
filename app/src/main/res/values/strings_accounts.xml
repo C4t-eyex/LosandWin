@@ -341,4 +341,14 @@
     <string name="net_worth_assets">Accounts</string>
     <string name="net_worth_cards">Credit cards</string>
     <string name="net_worth_loans">Loans</string>
+    <string name="loans_settle_how">How was it settled?</string>
+    <string name="loans_settle_method_cash">Paid in cash</string>
+    <string name="loans_settle_method_transfer">Paid by transfer</string>
+    <string name="loans_settle_method_other">Paid another way</string>
+    <string name="loans_settle_method_forgive">No payment (forgive the balance)</string>
+    <string name="loans_settle_note_label">Note (optional)</string>
+    <string name="loans_settle_note_hint">e.g. handed over at lunch</string>
+    <string name="loans_settle_payment_message">The remaining balance is recorded as a payment and the loan is settled.</string>
+    <string name="loans_settle_forgive_message">Any amount still unpaid is forgiven and counts as spent.</string>
+    <string name="loans_settle_payment_description">Payment (%1$s) – %2$s</string>
 </resources>

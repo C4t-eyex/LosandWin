@@ -120,9 +120,12 @@ class LoansViewModel @Inject constructor(
     }
 
     /** Settles every open loan with [person]; unpaid balances are forgiven, as with a single loan. */
-    fun settleUp(person: LoanPerson) {
+    fun settleUp(person: LoanPerson, paymentDescription: String? = null) {
         viewModelScope.launch {
-            loanRepository.settleLoans(person.activeLoans.map { it.id })
+            val ids = person.activeLoans.map { it.id }
+            // LosandWin: con descripción se cobra como pago (efectivo u otro); sin ella se perdona.
+            if (paymentDescription == null) loanRepository.settleLoans(ids)
+            else loanRepository.settleWithPayment(ids, paymentDescription)
             // Forgiven balances count as spent, so the widgets' totals move (#938).
             WidgetRefresher.refreshTransactionWidgets(context)
         }

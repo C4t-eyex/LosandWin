@@ -170,9 +170,15 @@ class LoanDetailViewModel @Inject constructor(
 
     // Settling forgives what's left without a payment (#938 counts it as spent), so the
     // Chat tab doesn't celebrate it: only a repayment that clears the debt is paid off.
-    fun settleLoan() {
+    // LosandWin: con [paymentDescription] se cobra el saldo como un pago (efectivo u otro) con nota;
+    // sin ella se perdona como antes.
+    fun settleLoan(paymentDescription: String? = null) {
         viewModelScope.launch {
-            loanRepository.settleLoan(loanId)
+            if (paymentDescription == null) {
+                loanRepository.settleLoan(loanId)
+            } else if (loanRepository.settleWithPayment(listOf(loanId), paymentDescription)) {
+                mascotMoments.announce(MascotMoment.DebtPaidOff)
+            }
             _uiState.value = _uiState.value.copy(showSettleDialog = false)
             refreshLoan()
         }

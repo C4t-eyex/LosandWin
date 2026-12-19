@@ -15,6 +15,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -286,12 +287,23 @@ fun LoanDetailScreen(
 
     // Settle dialog
     if (uiState.showSettleDialog) {
+        // LosandWin: cómo se saldó (efectivo, transferencia, otro o perdonar) y una nota.
+        var settleMethod by rememberSaveable { mutableStateOf(SettleMethod.CASH) }
+        var settleNote by rememberSaveable { mutableStateOf("") }
+        val paymentDescription = settlePaymentDescription(settleMethod, loan?.personName.orEmpty(), settleNote)
         AlertDialog(
             onDismissRequest = { viewModel.hideSettleDialog() },
             title = { Text(stringResource(R.string.loan_detail_settle_title)) },
-            text = { Text(stringResource(R.string.loan_detail_settle_message)) },
+            text = {
+                SettleOptions(
+                    method = settleMethod,
+                    onMethodChange = { settleMethod = it },
+                    note = settleNote,
+                    onNoteChange = { settleNote = it },
+                )
+            },
             confirmButton = {
-                TextButton(onClick = { viewModel.settleLoan() }, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { viewModel.settleLoan(paymentDescription) }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.loan_detail_settle))
                 }
             },

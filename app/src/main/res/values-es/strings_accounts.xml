@@ -330,4 +330,14 @@
     <string name="net_worth_assets">Cuentas</string>
     <string name="net_worth_cards">Tarjetas de crédito</string>
     <string name="net_worth_loans">Préstamos</string>
+    <string name="loans_settle_how">¿Cómo se saldó?</string>
+    <string name="loans_settle_method_cash">Pagó en efectivo</string>
+    <string name="loans_settle_method_transfer">Pagó por transferencia</string>
+    <string name="loans_settle_method_other">Pagó de otra forma</string>
+    <string name="loans_settle_method_forgive">Sin pago (perdonar el saldo)</string>
+    <string name="loans_settle_note_label">Nota (opcional)</string>
+    <string name="loans_settle_note_hint">p. ej. me lo entregó en el almuerzo</string>
+    <string name="loans_settle_payment_message">El saldo restante se registra como un pago y el préstamo queda saldado.</string>
+    <string name="loans_settle_forgive_message">Lo que falte por pagar se perdona y cuenta como gasto.</string>
+    <string name="loans_settle_payment_description">Pago (%1$s) – %2$s</string>
 </resources>

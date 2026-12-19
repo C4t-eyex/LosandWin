@@ -150,4 +150,22 @@ class LoanPaidOffRepositoryTest {
         coEvery { loanDao.getLoanById(2) } returns null
         assertEquals(null, runBlocking { repo.recordManualRepayment(2, BigDecimal("30"), "Pal", "INR") })
     }
+
+    @Test
+    fun `settling with a payment records the balance as income with the note and pays it off`() {
+        val text = "Pago (Efectivo) – Pal · en mano"
+        assertTrue(runBlocking { repo.settleWithPayment(listOf(2), text) })
+        assertEquals(LoanStatus.SETTLED, loan.status)
+        val payment = rows.values.single { it.transactionType == TransactionType.INCOME }
+        assertEquals(BigDecimal("130"), payment.amount)
+        assertEquals(text, payment.description)
+        assertEquals(2L, payment.loanId)
+    }
+
+    @Test
+    fun `settling with a payment skips a loan that is already settled`() {
+        loan = loan.copy(status = LoanStatus.SETTLED, remainingAmount = BigDecimal.ZERO)
+        assertFalse(runBlocking { repo.settleWithPayment(listOf(2), "Pago") })
+        assertTrue(rows.values.none { it.transactionType == TransactionType.INCOME })
+    }
 }

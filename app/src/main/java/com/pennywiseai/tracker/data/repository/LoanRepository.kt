@@ -356,12 +356,38 @@ class LoanRepository @Inject constructor(
         database.withTransaction { recordManualRepaymentLocked(loanId, amount, personName, currency, overflow) }
     }
 
+    /**
+     * LosandWin: salda cobrando lo que falta de cada préstamo abierto como un pago (efectivo u
+     * otro medio) con su nota en [description]. A diferencia de [settleLoans], no se perdona el
+     * saldo, así que no cuenta como pérdida. Devuelve si algún préstamo quedó pagado con este pago.
+     */
+    suspend fun settleWithPayment(loanIds: List<Long>, description: String): Boolean = repaymentLock.withLock {
+        database.withTransaction {
+            var paidOff = false
+            loanIds.forEach { id ->
+                val loan = loanDao.getLoanById(id)?.takeIf { it.status == LoanStatus.ACTIVE } ?: return@forEach
+                val owed = remainingFor(loan)
+                if (owed.signum() <= 0) {
+                    // Nada que cobrar: solo se cierra.
+                    loanDao.settleLoans(listOf(id), LocalDateTime.now())
+                } else {
+                    val result = recordManualRepaymentLocked(
+                        id, owed, loan.personName, loan.currency, LoanOverflow.COUNT_AS_OWN, description
+                    )
+                    if (result?.paidOff == true) paidOff = true
+                }
+            }
+            paidOff
+        }
+    }
+
     private suspend fun recordManualRepaymentLocked(
         loanId: Long,
         amount: BigDecimal,
         personName: String,
         currency: String,
         overflow: LoanOverflow,
+        description: String? = null,
     ): ManualRepayment? {
         val loan = loanDao.getLoanById(loanId) ?: return null
         val owed = owedNow(loan)
@@ -374,7 +400,7 @@ class LoanRepository @Inject constructor(
             category = if (txType == TransactionType.INCOME) "Income" else "Others",
             transactionType = txType,
             dateTime = LocalDateTime.now(),
-            description = "Loan repayment – $personName",
+            description = description ?: "Loan repayment – $personName",
             transactionHash = "loan_repayment_${loanId}_${System.currentTimeMillis()}",
             currency = currency,
             loanId = loanId,
