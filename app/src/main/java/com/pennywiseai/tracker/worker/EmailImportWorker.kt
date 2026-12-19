@@ -9,6 +9,7 @@ import com.pennywiseai.parser.core.bank.BankParserFactory
 import com.pennywiseai.tracker.data.email.BankEmailText
 import com.pennywiseai.tracker.data.email.EmailImportPreferences
 import com.pennywiseai.tracker.data.email.GmailImapClient
+import com.pennywiseai.tracker.data.manager.OwnTransferPairing
 import com.pennywiseai.tracker.data.manager.SmsTransactionProcessor
 import com.pennywiseai.tracker.data.manager.TransactionDeduplication
 import com.pennywiseai.tracker.data.mapper.toEntity
@@ -34,7 +35,8 @@ class EmailImportWorker @AssistedInject constructor(
     private val preferences: EmailImportPreferences,
     private val client: GmailImapClient,
     private val processor: SmsTransactionProcessor,
-    private val transactionRepository: TransactionRepository
+    private val transactionRepository: TransactionRepository,
+    private val ownTransferPairing: OwnTransferPairing
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -66,7 +68,10 @@ class EmailImportWorker @AssistedInject constructor(
             if (alreadyBooked(sender, body, email.receivedAtMillis)) continue
             val result = processor.processAndSaveTransaction(sender, body, email.receivedAtMillis)
             // Solo el motivo: el texto del correo no va al registro del sistema.
-            if (result.success && result.transactionId != null) added++ else Log.d(TAG, "No se registró: ${result.reason}")
+            if (result.success && result.transactionId != null) {
+                added++
+                runCatching { ownTransferPairing.pairIfOwnTransfer(result.transactionId) }
+            } else Log.d(TAG, "No se registró: ${result.reason}")
         }
         preferences.recordCheck(now, added)
         Log.d(TAG, "Correo revisado: ${emails.size} alertas, $added movimientos nuevos")

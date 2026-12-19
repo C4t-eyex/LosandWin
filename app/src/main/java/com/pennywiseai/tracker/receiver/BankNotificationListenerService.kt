@@ -49,6 +49,7 @@ class BankNotificationListenerService : NotificationListenerService() {
     @InstallIn(SingletonComponent::class)
     interface NotificationListenerEntryPoint {
         fun smsTransactionProcessor(): SmsTransactionProcessor
+        fun ownTransferPairing(): com.pennywiseai.tracker.data.manager.OwnTransferPairing
         fun bankNotificationRepository(): BankNotificationRepository
         fun transactionRepository(): TransactionRepository
         fun trackedNotificationAppsStore(): TrackedNotificationAppsStore
@@ -242,6 +243,9 @@ class BankNotificationListenerService : NotificationListenerService() {
                 if (!result.success) {
                     Log.d(TAG, "Notification skipped: ${result.reason}")
                 } else if (result.transactionId != null) {
+                    // Plata entre tus cuentas de distintos bancos: si ya llegó la otra mitad, es una transferencia.
+                    runCatching { entryPoint.ownTransferPairing().pairIfOwnTransfer(result.transactionId) }
+                        .onFailure { if (it is CancellationException) throw it }
                     entryPoint.conscienceManager().onLiveTransaction(result.transactionId, timestamp)
                 }
             } catch (e: Exception) {

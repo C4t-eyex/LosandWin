@@ -64,6 +64,7 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
     @InstallIn(SingletonComponent::class)
     interface SmsBroadcastReceiverEntryPoint {
         fun smsTransactionProcessor(): SmsTransactionProcessor
+        fun ownTransferPairing(): com.pennywiseai.tracker.data.manager.OwnTransferPairing
         fun transactionRepository(): TransactionRepository
         fun categoryRepository(): CategoryRepository
         fun detectBalanceDiscrepancy(): com.pennywiseai.tracker.domain.usecase.DetectBalanceDiscrepancyUseCase
@@ -849,6 +850,9 @@ class SmsBroadcastReceiver : BroadcastReceiver() {
                 SmsBroadcastReceiverEntryPoint::class.java
             )
             val repository = entryPoint.transactionRepository()
+            // Plata entre tus cuentas de distintos bancos: si ya llegó la otra mitad, es una transferencia.
+            runCatching { entryPoint.ownTransferPairing().pairIfOwnTransfer(transactionId) }
+                .onFailure { if (it is CancellationException) throw it }
             val saved = repository.getTransactionById(transactionId) ?: return
             // Beside the alert, not ahead of it: its history reads mustn't hold the alert up.
             conscience = receiverScope.launch {
