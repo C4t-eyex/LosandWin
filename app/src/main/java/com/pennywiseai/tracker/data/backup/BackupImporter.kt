@@ -672,6 +672,15 @@ class BackupImporter @Inject constructor(
                     if (transaction.id != 0L) {
                         oldToNewTransactionIdMap[transaction.id] = localId
                     }
+                    // El pago ya existe aquí sin vínculo: si su préstamo entró en esta
+                    // fusión, se le pone el vínculo para no perder el historial de pagos.
+                    // Las copias del iPhone se validan aparte (restorePortableLoanRepayments).
+                    val newLoanId = transaction.loanId?.let { oldToNewLoanIdMap[it] }
+                    if (!isPortableIPhoneBackup && newLoanId != null && newLoanId in insertedLoanIds) {
+                        database.transactionDao().getTransactionById(localId)
+                            ?.let { relinkToLoan(it, transaction, newLoanId) }
+                            ?.let { database.transactionDao().updateTransaction(it) }
+                    }
                     skippedDuplicates++
                 }
             }
@@ -918,6 +927,19 @@ class BackupImporter @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * Fila local equivalente (mismo hash) ya existente: si no tiene vínculo de préstamo,
+     * devuelve una copia ligada al préstamo con el mismo aporte de la copia; si no, null.
+     */
+    internal fun relinkToLoan(local: TransactionEntity, source: TransactionEntity, localLoanId: Long): TransactionEntity? {
+        if (local.isDeleted || local.loanId != null || local.loanContribution != null || local.lentSharesTotal != null) return null
+        return local.copy(
+            loanId = localLoanId,
+            loanContribution = source.loanContribution,
+            updatedAt = LocalDateTime.now()
+        )
     }
 
     private fun sameRepayment(source: TransactionEntity, local: TransactionEntity, loan: LoanEntity): Boolean {
