@@ -32,5 +32,8 @@ class GmailNotificationTextTest {
         assertNull(GmailNotificationText.toBankMessage("2 mensajes nuevos"))
         assertNull(GmailNotificationText.toBankMessage("Oferta: recibiste 20% de descuento el 19 de diciembre de 2026"))
         assertNull(GmailNotificationText.toBankMessage("Recibiste 5 de Ana el 3 de enero de 2026, mira la foto"))
+        // Publicidad que empieza igual que un aviso del banco.
+        assertNull(GmailNotificationText.toBankMessage("Bancolombia: tu crédito preaprobado de \$28.700.000 te espera, solicítalo hoy"))
+        assertNull(GmailNotificationText.toBankMessage("Bancolombia: aprovecha el calendario de Adviento y gana premios"))
     }
 }

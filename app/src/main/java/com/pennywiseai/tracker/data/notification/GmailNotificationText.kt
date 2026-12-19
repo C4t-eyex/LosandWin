@@ -20,10 +20,18 @@ object GmailNotificationText {
     // El correo de Nequi nombra a la empresa en el pie; el cuerpo trae "Recibiste X de NOMBRE el …".
     private val nequiReceived = Regex("""recibiste\s+\$?\s?[0-9][0-9.,]*\s+de\s+.+?\s+el\s+\d{1,2}\s+de\s""", RegexOption.IGNORE_CASE)
 
+    // Un aviso de movimiento nombra un monto y un verbo de movimiento; la publicidad
+    // ("Bancolombia: tu crédito preaprobado…") no.
+    private val movement = Regex(
+        """(transferiste|recibiste|compraste|pagaste|retiraste|enviaste|te llegó|te enviaron)""",
+        RegexOption.IGNORE_CASE
+    )
+    private val amount = Regex("""[$]\s?[0-9]""")
+
     fun toBankMessage(text: String): Message? {
-        bancolombiaLine.find(text)?.value?.trim()?.let {
-            return Message(BankEmailText.BANCOLOMBIA_SMS_SENDER, it)
-        }
+        bancolombiaLine.find(text)?.value?.trim()
+            ?.takeIf { movement.containsMatchIn(it) && amount.containsMatchIn(it) }
+            ?.let { return Message(BankEmailText.BANCOLOMBIA_SMS_SENDER, it) }
         if (text.contains("nequi", ignoreCase = true) && nequiReceived.containsMatchIn(text)) {
             return Message("Nequi", text.trim())
         }
