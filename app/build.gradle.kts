@@ -414,6 +414,8 @@ configurations.matching { "AndroidTest" in it.name }.configureEach {
 // change — i.e. for exactly the pull requests it exists to check.
 tasks.withType<Test>().configureEach {
     // Las pruebas esperan textos y fechas en inglés (como en CI), sin importar el idioma del PC.
+    // Con el heap por defecto (512 MB) la suite completa se queda sin memoria.
+    maxHeapSize = "1536m"
     systemProperty("user.language", "en")
     systemProperty("user.country", "US")
     inputs.dir(layout.projectDirectory.dir("src/main/res"))
