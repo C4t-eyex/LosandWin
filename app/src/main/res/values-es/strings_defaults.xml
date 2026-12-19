@@ -15,4 +15,6 @@
     <string name="budget_group_default_monthly">Presupuesto mensual</string>
     <!-- LosandWin: traducción al español -->
     <string name="profile_default_personal">Personal</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="budget_smart_defaults_no_rate">Aún no hay tasa de cambio para %1$s. Intenta de nuevo con conexión en unos minutos.</string>
 </resources>

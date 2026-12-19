@@ -340,4 +340,26 @@
     <string name="loans_settle_payment_message">El saldo restante se registra como un pago y el préstamo queda saldado.</string>
     <string name="loans_settle_forgive_message">Lo que falte por pagar se perdona y cuenta como gasto.</string>
     <string name="loans_settle_payment_description">Pago (%1$s) – %2$s</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="add_account_current_value_label">Valor actual *</string>
+    <string name="add_account_invested_hint">Opcional: lo que pusiste, para mostrar tu ganancia. En blanco es igual al valor actual.</string>
+    <string name="add_account_invested_label">Invertido hasta ahora</string>
+    <string name="investment_current_value">Valor actual</string>
+    <string name="investment_gain">Ganancia</string>
+    <string name="investment_invested">Invertido</string>
+    <string name="investment_invested_hint">Dinero que pusiste, menos lo que retiraste</string>
+    <string name="investment_loss">Pérdida</string>
+    <string name="investment_transfers_hint">El dinero que pasas a esta cuenta cuenta como invertido</string>
+    <string name="investment_update_value">Actualizar valor</string>
+    <string name="loan_credit_keep_separate">Dejar aparte</string>
+    <string name="loan_credit_message">Su pago de %1$s fue mayor a lo que debía, así que el extra cuenta como ingreso. ¿Usarlo para esto?</string>
+    <string name="loan_credit_title">%1$s pagó %2$s de más</string>
+    <string name="loan_credit_use">Usarlo</string>
+    <string name="manage_accounts_msg_card_account_exists">Tarjeta sin cambios: ya existe una cuenta que termina en %1$s en %2$s. Cambia o elimina esa cuenta primero.</string>
+    <string name="manage_accounts_reorder_description">Arrastra las cuentas al orden que quieras. Inicio y Cuentas las muestran así.</string>
+    <string name="manage_accounts_reorder_handle">Arrastra para reordenar %1$s</string>
+    <string name="manage_accounts_reorder_title">Reordenar cuentas</string>
+    <string name="manage_accounts_section_investments">Inversiones</string>
+    <string name="net_worth_history_title">Patrimonio en el tiempo</string>
+    <string name="net_worth_investments">Inversiones</string>
 </resources>

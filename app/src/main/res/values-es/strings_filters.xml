@@ -22,4 +22,7 @@
     <string name="account_type_credit_card">Tarjeta de crédito</string>
     <string name="account_type_cash">Efectivo</string>
     <string name="account_type_loan">Préstamo</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="account_type_investment">Inversión</string>
+    <string name="account_type_wallet">Billetera</string>
 </resources>

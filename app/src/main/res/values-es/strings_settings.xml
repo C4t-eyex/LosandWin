@@ -607,4 +607,8 @@
     <string name="settings_folder_backup_name_unconfirmed">La copia se guardó en la carpeta, pero no se pudo confirmar el nombre del archivo. Si hay más de un archivo de copia, el más reciente es este.</string>
     <string name="settings_hide_sms_alerts_title">Ocultar alertas de SMS del banco</string>
     <string name="settings_hide_sms_alerts_subtitle">Quita la alerta de la app de mensajes para un SMS del banco que LosandWin ya te avisó. El SMS sigue en tus mensajes.</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="settings_hide_amounts_subtitle">Muestra •••• en lugar de los montos en todas las pantallas</string>
+    <string name="settings_show_unused_card_limit_subtitle">Una fila de total al final de la lista de cuentas bancarias de Inicio</string>
+    <string name="settings_show_unused_card_limit_title">Mostrar cupo de tarjeta sin usar</string>
 </resources>

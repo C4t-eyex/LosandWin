@@ -177,4 +177,19 @@
     <string name="payday_projection_no_income">No hay ingresos esperados configurados</string>
     <string name="payday_projection_spending_excluded">No incluye el gasto del día a día</string>
     <string name="payday_projection_partial">Aún no se conocen algunos saldos</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="insights_flow_caption">La cifra sobre cada par es lo que sobró del ingreso.</string>
+    <string name="insights_flow_figures">Ingresos %1$s · Gastado %2$s</string>
+    <string name="insights_flow_figures_rate">Ingresos %1$s · Gastado %2$s · %3$s del ingreso conservado</string>
+    <string name="insights_flow_left_so_far_in">Queda hasta ahora · %1$s</string>
+    <string name="insights_flow_no_income">Sin ingresos registrados</string>
+    <string name="insights_flow_overspent_in">Sobregasto · %1$s</string>
+    <string name="insights_flow_saved_in">Ahorrado · %1$s</string>
+    <string name="insights_flow_see_income">Ver ingresos</string>
+    <string name="insights_flow_see_spending">Ver gastos</string>
+    <string name="insights_flow_spent_in">Gastado · %1$s</string>
+    <string name="insights_flow_spoken_no_income">%1$s. Gastado %2$s, sin ingresos registrados</string>
+    <string name="insights_flow_spoken_overspent">%1$s. Ingresos %2$s, gastado %3$s, %4$s más de lo que entró</string>
+    <string name="insights_flow_spoken_saved">%1$s. Ingresos %2$s, gastado %3$s, ahorrado %4$s</string>
+    <string name="insights_flow_title">Ingresos y gastos</string>
 </resources>

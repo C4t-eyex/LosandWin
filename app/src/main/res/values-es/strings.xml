@@ -201,4 +201,9 @@
     <string name="plan_budget_pace_day_over">%1$s · gastado %2$s vs plan %3$s, %4$s por encima</string>
     <string name="plan_budget_pace_day_under">%1$s · gastado %2$s vs plan %3$s, %4$s por debajo</string>
     <string name="plan_budget_pace_day_on">%1$s · gastado %2$s vs plan %3$s, según el plan</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="amounts_hide">Ocultar montos</string>
+    <string name="discard_changes_discard">Descartar</string>
+    <string name="discard_changes_keep_editing">Seguir editando</string>
+    <string name="discard_changes_title">¿Descartar los cambios?</string>
 </resources>

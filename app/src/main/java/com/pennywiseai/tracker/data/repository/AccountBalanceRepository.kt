@@ -11,8 +11,10 @@ import com.pennywiseai.tracker.data.database.entity.TransactionType
 import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.ledger.BalanceCalculator
 import com.pennywiseai.tracker.data.ledger.TransferRows
+import com.pennywiseai.tracker.data.ledger.isManualLedger
 import com.pennywiseai.tracker.data.ledger.isPairedTransferLeg
 import com.pennywiseai.tracker.data.ledger.ledgerType
+import com.pennywiseai.tracker.data.ledger.netTransfersInto
 import com.pennywiseai.tracker.data.ledger.signedAccountSum
 import com.pennywiseai.tracker.data.preferences.NotificationPreferences
 import com.pennywiseai.tracker.data.trip.withTripGroup
@@ -52,7 +54,11 @@ open class AccountBalanceRepository @Inject constructor(
     suspend fun <T> inTransaction(block: suspend () -> T): T = database.withTransaction { block() }
 
     suspend fun insertBalance(balance: AccountBalanceEntity): Long {
-        return accountBalanceDao.insertBalance(balance)
+        if (!(balance.isLoan || balance.isInvestment) || balance.sourceType != "MANUAL") return accountBalanceDao.insertBalance(balance)
+        // A Loan or Investment account added by hand may already be named by earlier transfers (#1830).
+        return database.withTransaction {
+            accountBalanceDao.insertBalance(balance).also { transactionDao.refreshAllCountsAsSpending() }
+        }
     }
 
     suspend fun getLatestBalance(bankName: String, accountLast4: String): AccountBalanceEntity? {
@@ -272,6 +278,9 @@ open class AccountBalanceRepository @Inject constructor(
         return accountBalanceDao.getAllLatestBalances()
     }
 
+    /** Every balance row of every account, newest first. */
+    fun getAllBalances(): Flow<List<AccountBalanceEntity>> = accountBalanceDao.getAllBalances()
+
     /** (bankName, last4) of accounts with no real balance yet; see [BalanceCalculator.unanchoredAccounts]. */
     fun getUnanchoredAccounts(): Flow<Set<Pair<String, String>>> =
         accountBalanceDao.getBalanceSourceRows().map(BalanceCalculator::unanchoredAccounts)
@@ -415,6 +424,8 @@ open class AccountBalanceRepository @Inject constructor(
             }
             transactionDao.mergeAccountTransactions(oldBankName, accountLast4, newBankName, accountLast4, now)
             accountBalanceDao.updateAccountBankName(oldBankName, accountLast4, newBankName)
+                // A transfer that named only the last 4 now names the account in full (#1830).
+                .also { transactionDao.refreshAllCountsAsSpending() }
         }.also {
             // Apart from the rename, like the rearm: worst case is one repeated alert.
             runCatching { userPreferencesRepository.moveLowBalanceAlert(oldBankName, accountLast4, newBankName) }
@@ -441,13 +452,26 @@ open class AccountBalanceRepository @Inject constructor(
     /**
      * Changes an account's type on all of its balance rows, like alias/profile (#792).
      * `is_credit_card` follows the type so the card-only paths (credit limit,
-     * Credit Cards section) switch with it. Balance figures and transactions are
-     * not touched: only how the balance is counted from now on changes.
+     * Credit Cards section) switch with it. Balance figures are not touched: only
+     * how the balance is counted from now on changes. Of the transactions, only
+     * counts_as_spending follows the type (#1830).
      */
     suspend fun setAccountType(bankName: String, accountLast4: String, type: AccountType): Int =
-        accountBalanceDao.updateAccountType(
-            bankName, accountLast4, type.toDatabaseString(), isCreditCard = type == AccountType.CREDIT
-        )
+        database.withTransaction {
+            accountBalanceDao.updateAccountType(
+                bankName, accountLast4, type.toDatabaseString(), isCreditCard = type == AccountType.CREDIT
+            ).also {
+                // Transfers into it count as spending exactly while it's a Loan account (#1830),
+                // and as invested exactly while it's an Investment one (#1799).
+                transactionDao.refreshCountsAsSpendingInto(bankName, accountLast4)
+                transactionDao.refreshAllCountsAsSpending()
+                // What was put in isn't known yet: start from no gain, for the user to correct.
+                if (type == AccountType.INVESTMENT) {
+                    val latest = accountBalanceDao.getLatestBalance(bankName, accountLast4)
+                    if (latest != null && latest.investedBase == null) setInvested(latest, latest.balance)
+                }
+            }
+        }
 
     /**
      * Makes sure a card the user just marked CREDIT has its own credit card
@@ -704,7 +728,11 @@ open class AccountBalanceRepository @Inject constructor(
      */
     suspend fun restoreAccountType(snapshot: AccountBalanceEntity): Int {
         val type = snapshot.accountType ?: return 0
-        return accountBalanceDao.fillMissingAccountType(snapshot.bankName, snapshot.accountLast4, type, snapshot.isCreditCard)
+        return database.withTransaction {
+            accountBalanceDao.fillMissingAccountType(snapshot.bankName, snapshot.accountLast4, type, snapshot.isCreditCard)
+                // Transfers saved while the type was gone missed their EMI flag (#1830).
+                .also { if (it > 0) transactionDao.refreshAllCountsAsSpending() }
+        }
     }
 
     /** Sets (or, with nulls, clears) a credit card's bill on all of its rows. */
@@ -999,6 +1027,8 @@ open class AccountBalanceRepository @Inject constructor(
             fromBankName = fromBankName, toBankName = toBankName
         ))
         if (rowId != -1L) {
+            // Into a Loan account it's an EMI: spending in the totals (#1830).
+            transactionDao.refreshCountsAsSpending(listOf(rowId))
             // FROM leg: money out. Bank-aware so a shared last4 (Kotak ••9999 vs
             // HDFC ••9999) debits the account the user actually picked. Legs are
             // credit-card aware: money arriving at a card pays down outstanding.
@@ -1373,16 +1403,10 @@ open class AccountBalanceRepository @Inject constructor(
      * SMS-tracked accounts never match.
      */
     suspend fun isManualAccount(bankName: String, accountLast4: String): Boolean {
-        // Credit cards and loans are excluded — their balance is outstanding owed (spending
-        // increases it), which the income-positive recompute would get backwards.
-        accountBalanceDao.getOpeningRow(bankName, accountLast4)?.let { return !it.isLiability }
-        val latest = accountBalanceDao.getLatestBalance(bankName, accountLast4) ?: return false
-        if (latest.sourceType != SOURCE_MANUAL || latest.isLiability) return false
-        // Legacy bridge for accounts created before the OPENING model: only treat them
-        // as manual if they have no SMS-sourced history. Without this, an SMS-tracked
-        // account that merely had a one-off "Update balance" override (latest row MANUAL)
-        // would be permanently reclassified as manual on its first write. (Greptile #487)
-        return accountBalanceDao.countSmsSourcedBalances(bankName, accountLast4) == 0
+        val opening = accountBalanceDao.getOpeningRow(bankName, accountLast4)
+        return isManualLedger(opening, opening ?: accountBalanceDao.getLatestBalance(bankName, accountLast4)) {
+            accountBalanceDao.countSmsSourcedBalances(bankName, accountLast4) > 0
+        }
     }
 
     /**
@@ -1606,7 +1630,8 @@ open class AccountBalanceRepository @Inject constructor(
      */
     suspend fun manualAccountRejectsSmsBalance(bankName: String, accountLast4: String, smsCurrency: String): Boolean {
         val opening = accountBalanceDao.getOpeningRow(bankName, accountLast4) ?: return false
-        return opening.isLiability || !opening.currency.equals(smsCurrency, ignoreCase = true)
+        // An investment's value is typed by the user: a same-named wallet's SMS balance isn't it (#1799).
+        return opening.isLiability || opening.isInvestment || !opening.currency.equals(smsCurrency, ignoreCase = true)
     }
 
     /**
@@ -1631,7 +1656,7 @@ open class AccountBalanceRepository @Inject constructor(
         // One transaction: an account edit can't change the currency between the check and the write.
         database.withTransaction {
             val opening = accountBalanceDao.getOpeningRow(bankName, accountLast4) ?: return@withTransaction
-            if (opening.isLiability || !opening.currency.equals(currency, ignoreCase = true)) return@withTransaction
+            if (opening.isLiability || opening.isInvestment || !opening.currency.equals(currency, ignoreCase = true)) return@withTransaction
             val manual = accountBalanceDao.getManualCurrentRow(bankName, accountLast4)
             if (manual != null && !at.isAfter(manual.timestamp)) return@withTransaction
             val sum = signedTransactionSum(bankName, accountLast4, opening.currency)
@@ -1662,6 +1687,33 @@ open class AccountBalanceRepository @Inject constructor(
     }
 
     /**
+     * "Update value" on an investment account (#1799): what it's worth now and, when the user
+     * corrected it, what was put in. The transfers recorded so far come off [invested], so the
+     * next one adds to both figures and leaves the gain alone.
+     */
+    suspend fun updateInvestment(bankName: String, accountLast4: String, value: BigDecimal, invested: BigDecimal?) {
+        database.withTransaction {
+            setCurrentBalance(bankName, accountLast4, value)
+            if (invested != null) getLatestBalance(bankName, accountLast4)?.let { setInvested(it, invested) }
+        }
+    }
+
+    /** What was put into an investment [account], less what came out; null when it isn't known. (#1799) */
+    suspend fun investedIn(account: AccountBalanceEntity): BigDecimal? =
+        account.investedBase?.takeIf { account.isInvestment }?.let { it + transfersInto(account) }
+
+    private suspend fun transfersInto(account: AccountBalanceEntity): BigDecimal = netTransfersInto(
+        account.bankName, account.accountLast4, account.currency,
+        transactionDao.getTransfersForAccount(account.accountLast4)
+    )
+
+    /** Only for an account kept by hand: one SMS move has no transfers to tell money in from gains. */
+    private suspend fun setInvested(account: AccountBalanceEntity, invested: BigDecimal) {
+        if (!isManualAccount(account.bankName, account.accountLast4)) return
+        accountBalanceDao.setInvestedBase(account.bankName, account.accountLast4, invested - transfersInto(account))
+    }
+
+    /**
      * Atomically applies the account-edit dialog's currency + balance changes for a
      * manual account, so a failure can't leave the currency updated but the opening
      * un-back-solved (a stale balance until the next mutation). (Greptile #487)
@@ -1673,8 +1725,15 @@ open class AccountBalanceRepository @Inject constructor(
         targetBalance: BigDecimal
     ) {
         database.withTransaction {
+            val before = accountBalanceDao.getLatestBalance(bankName, accountLast4)
             accountBalanceDao.updateAccountCurrency(bankName, accountLast4, currency)
             setManualCurrentBalance(bankName, accountLast4, targetBalance)
+            // What was put in is in the old currency: it can't be set against the new value.
+            if (before?.investedBase != null && before.currency != currency) {
+                getLatestBalance(bankName, accountLast4)?.let { setInvested(it, targetBalance) }
+            }
+            // Only transfers in the account's own currency count as invested: follow the new one.
+            if (before != null && before.currency != currency) transactionDao.refreshCountsAsSpendingInto(bankName, accountLast4)
         }
     }
 
@@ -1704,8 +1763,13 @@ open class AccountBalanceRepository @Inject constructor(
      * one after them, so opening = currentBalance − Σtxns, as [setManualCurrentBalance]
      * does. Storing the typed figure as the opening counted those entries twice at the
      * next change (#1805). [template] carries currency / accountType / alias / etc.
+     * [invested] is what was put into an investment account so far (#1799), null for any other.
      */
-    suspend fun seedManualAccount(template: AccountBalanceEntity, currentBalance: BigDecimal) {
+    suspend fun seedManualAccount(
+        template: AccountBalanceEntity,
+        currentBalance: BigDecimal,
+        invested: BigDecimal? = null
+    ) {
         val now = LocalDateTime.now()
         database.withTransaction {
             val existing = signedTransactionSum(template.bankName, template.accountLast4, template.currency)
@@ -1729,6 +1793,9 @@ open class AccountBalanceRepository @Inject constructor(
                     smsSource = null
                 )
             )
+            if (invested != null) setInvested(template, invested)
+            // Added by hand, it may already be named by earlier transfers (a deleted account added again).
+            if (template.isInvestment) transactionDao.refreshAllCountsAsSpending()
         }
     }
 }

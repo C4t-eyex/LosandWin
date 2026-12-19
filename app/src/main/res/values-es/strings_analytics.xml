@@ -415,4 +415,7 @@
     <string name="analytics_ask_generic">“¿A dónde se fue la mayor parte de mi dinero?”</string>
     <string name="analytics_category_rounding_note">Los montos convertidos por categoría pueden redondear distinto al total gastado.</string>
     <string name="analytics_tag_refund_note">El total gastado incluye reembolsos. Los montos por etiqueta se muestran antes de reembolsos.</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="analytics_empty_period_description">Prueba otro periodo o quita los filtros</string>
+    <string name="analytics_empty_period_headline">Nada en este periodo</string>
 </resources>

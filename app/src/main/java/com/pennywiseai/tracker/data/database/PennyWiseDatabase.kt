@@ -73,7 +73,7 @@ import com.pennywiseai.tracker.data.database.entity.WebhookProfileEntity
  * that needs to record the version it was exported against. Bump this in lock-
  * step with any schema change.
  */
-const val SCHEMA_VERSION = 77
+const val SCHEMA_VERSION = 80
 
 /**
  * The PennyWise Room database.
@@ -152,13 +152,19 @@ const val SCHEMA_VERSION = 77
         AutoMigration(from = 74, to = 75),
         // 76→77 adds subscriptions.my_share_amount and share_split_count, a shared
         // bill's part that is yours — purely additive (ADD COLUMN).
-        AutoMigration(from = 76, to = 77)
+        AutoMigration(from = 76, to = 77),
+        // 78→79 adds transactions.counts_as_investment and account_balances.invested_base
+        // (#1799) — purely additive; no account is of the Investment type before it.
+        AutoMigration(from = 78, to = 79),
+        // 79→80 adds transactions.loan_credit (#1757), null on every existing row — purely additive.
+        AutoMigration(from = 79, to = 80)
         // 67→68 adds transactions.transfer_pair_id and links existing pairs: manual.
         // 68→69 adds the card bill columns to account_balances: manual.
         // 69→70 adds the rollover setting to budgets: manual.
         // 70→71 adds subscriptions.total_payments and payments_made: manual.
         // 71→72 adds transactions.reimbursement_status and reimbursed_by_id: manual.
         // 75→76 adds refund_links and the two refund totals, and turns reimbursement links into refund links: manual.
+        // 77→78 adds transactions.counts_as_spending and flags transfers into Loan accounts (#1830): manual.
     ]
 )
 @ColumnTypeConverters(Converters::class)

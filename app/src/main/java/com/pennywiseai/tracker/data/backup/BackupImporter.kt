@@ -485,6 +485,9 @@ class BackupImporter @Inject constructor(
                 skippedRows += backup.database.budgetCategoryMonthSnapshots.size
             }
 
+            // A backup from before counts_as_spending (#1830) restores every EMI unflagged.
+            database.transactionDao().refreshAllCountsAsSpending()
+
             // Import preferences
             importPreferences(backup.preferences) { profileIdMap[it] }
 
@@ -644,6 +647,7 @@ class BackupImporter @Inject constructor(
                         id = 0,
                         loanId = loanId,
                         loanContribution = transaction.loanContribution.takeIf { !isPortableIPhoneBackup || loanId != null },
+                        loanCredit = transaction.loanCredit.takeIf { loanId != null },
                         // Rebuilt from the shares that restore (#346).
                         lentSharesTotal = null,
                         groupId = transaction.groupId?.let { oldToNewGroupIdMap[it] },
@@ -851,6 +855,9 @@ class BackupImporter @Inject constructor(
                     }
                 }
             }
+
+            // A backup from before counts_as_spending (#1830) restores every EMI unflagged.
+            database.transactionDao().refreshAllCountsAsSpending()
 
             // Import preferences (merge with existing)
             importPreferences(backup.preferences) { profileIdMap[it] }

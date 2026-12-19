@@ -111,10 +111,10 @@ import javax.inject.Inject
 
 /**
  * Accounts that make up Home's spendable "bank" total: not credit cards or loan
- * accounts (their balance is owed, #792), and not zero-balance accounts.
+ * accounts (their balance is owed, #792), not investments (#1799), and not zero-balance accounts.
  */
 internal fun spendableAccounts(balances: List<AccountBalanceEntity>): List<AccountBalanceEntity> =
-    balances.filter { !it.isLiability && it.balance != BigDecimal.ZERO }
+    balances.filter { !it.isLiability && !it.isInvestment && it.balance != BigDecimal.ZERO }
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -514,6 +514,11 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.countCreditCardAsExpense.collect { on ->
                 _uiState.value = _uiState.value.copy(countCreditCardAsExpense = on)
+            }
+        }
+        viewModelScope.launch {
+            userPreferencesRepository.showUnusedCardLimit.collect { on ->
+                _uiState.value = _uiState.value.copy(showUnusedCardLimit = on)
             }
         }
         // Load base currency FIRST so selectedCurrency is set before data loads
@@ -1003,20 +1008,16 @@ class HomeViewModel @Inject constructor(
             val rawGroupsFlow = transactionGroupRepository.observeGroupsWithTransactions()
 
             combine(
-                combine(
-                    transactionGroupRepository.getRecentUngroupedTransactions(),
-                    _cachedAccountBalances
-                ) { ungrouped, balances ->
-                    val profileId = _uiState.value.selectedProfileId
-                    val keys = buildProfileAccountKeys(balances ?: emptyList())
-                    filterTransactionsByProfile(ungrouped, profileId, keys)
-                        .map { HomeRecentItem.SingleTransaction(it) }
-                },
+                // Filtered by profile in the query, before its limit: a profile whose rows are
+                // older than everyone's latest 50 still gets its own latest.
+                userPreferencesRepository.selectedProfileId
+                    .flatMapLatest { transactionGroupRepository.getRecentUngroupedTransactions(it) }
+                    .map { rows -> rows.map { HomeRecentItem.SingleTransaction(it) } },
                 combine(
                     rawGroupsFlow,
-                    _cachedAccountBalances
-                ) { groupPairs, balances ->
-                    val profileId = _uiState.value.selectedProfileId
+                    _cachedAccountBalances,
+                    userPreferencesRepository.selectedProfileId
+                ) { groupPairs, balances, profileId ->
                     val keys = buildProfileAccountKeys(balances ?: emptyList())
                     groupPairs.mapNotNull { (group, txns) ->
                         val filtered = filterTransactionsByProfile(txns, profileId, keys)
@@ -1789,6 +1790,8 @@ data class HomeUiState(
     // the "Money in motion" card hides its Credit chip to avoid showing the same
     // amount both inside and "outside" the cash flow.
     val countCreditCardAsExpense: Boolean = false,
+    // The "Unused card limit" row at the end of the accounts list (#1845).
+    val showUnusedCardLimit: Boolean = true,
     val currentMonthTransfer: BigDecimal = BigDecimal.ZERO,
     val currentMonthInvestment: BigDecimal = BigDecimal.ZERO,
     val lastMonthExpenses: BigDecimal = BigDecimal.ZERO,

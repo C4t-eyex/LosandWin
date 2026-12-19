@@ -112,6 +112,14 @@ data class TransactionEntity(
     @Contextual
     val loanContribution: BigDecimal? = null,
 
+    // #1757, on a loan repayment: the part the app left out (counted as income or spend)
+    // when it capped the payment at what a split bill's balance still owed. A later bill
+    // for the same person may use it, only after the user says so. Null: nothing to offer
+    // (not capped by the app, a typed amount, Settle up, or the user kept it separate).
+    @ColumnInfo(name = "loan_credit", defaultValue = "NULL")
+    @Contextual
+    val loanCredit: BigDecimal? = null,
+
     // Split bill (#346): the sum of this transaction's loan_shares rows, the
     // part other people owe you. Null when it isn't split. LoanRepository keeps
     // it in step with the rows so countedAmount() can subtract it without a join.
@@ -161,7 +169,18 @@ data class TransactionEntity(
     // rows, the part that paid back purchases and so isn't income. Null when none.
     @ColumnInfo(name = "refund_linked_total", defaultValue = "NULL")
     @Contextual
-    val refundLinkedTotal: BigDecimal? = null
+    val refundLinkedTotal: BigDecimal? = null,
+
+    // A TRANSFER into a Loan account (#1830): a loan EMI. It stays a transfer for
+    // balances and the list, but totals count it as spending (see forTotals). Kept
+    // in step with the account's type by TransactionDao.refreshCountsAsSpending.
+    @ColumnInfo(name = "counts_as_spending", defaultValue = "0")
+    val countsAsSpending: Boolean = false,
+
+    // A TRANSFER into an Investment account (#1799), a SIP say: totals count it as
+    // invested. Kept in step the same way as counts_as_spending.
+    @ColumnInfo(name = "counts_as_investment", defaultValue = "0")
+    val countsAsInvestment: Boolean = false
 )
 
 /** Whether [txn] can be marked reimbursable: money out that isn't one already. */

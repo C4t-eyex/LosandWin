@@ -48,4 +48,8 @@
     <string name="conscience_reaction_liked">Te gustó 😂</string>
     <string name="conscience_reaction_retired">Retirado para siempre 🙅</string>
     <string name="conscience_privacy">Chistes escritos a mano, ajustados a tus patrones en este celular. Nunca muestran montos ni nombres de comercios. Solo comida, entretenimiento y compras.</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="conscience_action_like">😂 Me gustó</string>
+    <string name="conscience_confirm_like">Anotado 😂 Más de eso, con los mismos límites.</string>
+    <string name="conscience_confirm_sample">Era solo una muestra, así que nada cambió 😉</string>
 </resources>

@@ -18,4 +18,6 @@
     <!-- LosandWin: traducción al español -->
     <string name="widget_budget_mood_on_track">Vas bien</string>
     <string name="widget_budget_mood_fast">Gastando rápido</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="widget_budget_fast_budget">%1$s va por delante del ritmo</string>
 </resources>

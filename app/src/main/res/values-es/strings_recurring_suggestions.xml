@@ -44,4 +44,9 @@
     <string name="subscription_suggestion_pattern">%1$s · %2$s</string>
     <string name="subscription_suggestion_amount_range">%1$s–%2$s</string>
     <string name="subscription_suggestion_sheet_subtitle">%1$s · %2$s</string>
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="subscription_suggestion_payment_hide">Ocultar detalles</string>
+    <string name="subscription_suggestion_payment_no_sms">No hay mensaje original de este pago.</string>
+    <string name="subscription_suggestion_payment_open">Abrir transacción</string>
+    <string name="subscription_suggestion_payment_show">Mostrar detalles</string>
 </resources>

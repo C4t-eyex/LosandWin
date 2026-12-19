@@ -40,6 +40,8 @@
     <string name="settings_exchange_rates_subtitle">View and customize rates</string>
     <string name="settings_card_spend_as_expense_title">Count card spend as expense</string>
     <string name="settings_card_spend_as_expense_subtitle">Include credit-card spend in \"Spent this month\"</string>
+    <string name="settings_show_unused_card_limit_title">Show unused card limit</string>
+    <string name="settings_show_unused_card_limit_subtitle">A total row at the end of Home\'s Bank Accounts list</string>
     <string name="settings_atm_cash_to_wallet_title">Send ATM cash to Cash wallet</string>
     <string name="settings_atm_cash_to_wallet_subtitle">Withdrawals go to your Cash wallet instead of counting as spending</string>
     <string name="settings_default_currency_title">Default Currency</string>
@@ -75,6 +77,7 @@
     <string name="settings_security_section">Security</string>
     <string name="settings_app_lock_title">App Lock</string>
     <string name="settings_app_lock_subtitle">Protect your data with biometric authentication</string>
+    <string name="settings_hide_amounts_subtitle">Show •••• instead of amounts on every screen</string>
     <string name="settings_shake_to_hide_title">Shake to hide amounts</string>
     <string name="settings_shake_to_hide_subtitle">Shake your phone to hide or show amounts on every screen</string>
     <string name="shake_to_hide_first_hidden">Amounts hidden. Shake again to show them.</string>

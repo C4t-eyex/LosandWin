@@ -6,4 +6,16 @@
     <!-- Error under the share field. %1$s: the bill amount with currency -->
     <!-- Under the people field. %1$s: the user's share with currency -->
     <!-- Bill row: the user's part of a shared bill. %1$s: amount with currency -->
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="bill_share_amount">Tu parte (%1$s)</string>
+    <string name="bill_share_amount_too_high">No puede ser más que la factura (%1$s)</string>
+    <string name="bill_share_each">%1$s c/u</string>
+    <string name="bill_share_hint">Tu tarjeta paga la factura completa. Tu total mensual cuenta solo tu parte.</string>
+    <string name="bill_share_mode_equal">A partes iguales</string>
+    <string name="bill_share_mode_fixed">Mi parte</string>
+    <string name="bill_share_mode_none">Solo yo</string>
+    <string name="bill_share_people">Número de personas, incluido tú</string>
+    <string name="bill_share_people_too_few">Ingresa 2 o más</string>
+    <string name="bill_share_row">Tu parte %1$s</string>
+    <string name="bill_share_title">Compartida con otros</string>
 </resources>

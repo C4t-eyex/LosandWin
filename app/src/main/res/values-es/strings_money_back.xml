@@ -26,4 +26,37 @@
     <!-- The same, on a payment excluded from analytics -->
     <!-- Transaction list: chip under a purchase's struck-through amount. %1$s is what it comes to -->
     <!-- Transaction list: chip under the struck-through amount of money received that is linked. %1$s is what still counts as income, e.g. "+EGP 150" -->
+    <!-- LosandWin: traducción al español (unión con PennyWise 2.29) -->
+    <string name="money_back_after_refunds">%1$s tras reembolsos</string>
+    <string name="money_back_error_unlink_first">Esta transacción tiene dinero devuelto vinculado. Desvincúlalo primero.</string>
+    <string name="money_back_left">Faltan %1$s por volver</string>
+    <string name="money_back_left_as_income">%1$s quedan como ingreso</string>
+    <string name="money_back_link">Vincular dinero devuelto</string>
+    <string name="money_back_link_another">Vincular otra compra</string>
+    <string name="money_back_link_purchase">Vincular a una compra</string>
+    <string name="money_back_link_purchase_hint">Elige las compras que esto devolvió</string>
+    <string name="money_back_not_linked">%1$s sin vincular, cuenta como ingreso</string>
+    <string name="money_back_not_linked_excluded">%1$s sin vincular</string>
+    <string name="money_back_pays_sheet_clears_extra">Al vincular se quita del presupuesto extra de %1$s.</string>
+    <string name="money_back_pays_sheet_clears_impact">Al vincular se quita de tu presupuesto.</string>
+    <string name="money_back_pays_sheet_clears_refund">Al vincular se quita de los reembolsos de %1$s.</string>
+    <string name="money_back_pays_sheet_empty">No hay compras en esta moneda para vincular.</string>
+    <string name="money_back_pays_sheet_hint">Compras en %1$s del %2$s al %3$s, y las que esperan devolución</string>
+    <string name="money_back_pays_sheet_other">Otras compras</string>
+    <string name="money_back_pays_sheet_progress">%1$s de %2$s usados · %3$s sigue como ingreso</string>
+    <string name="money_back_pays_sheet_progress_excluded">%1$s de %2$s usados · %3$s sin vincular</string>
+    <string name="money_back_pays_sheet_rest_excluded">%1$s no está vinculado.</string>
+    <string name="money_back_pays_sheet_rest_income">%1$s sin vincular cuenta como ingreso.</string>
+    <string name="money_back_pays_sheet_title">¿Qué devolvió?</string>
+    <string name="money_back_pays_sheet_used_up">No queda nada de este pago</string>
+    <string name="money_back_section_title">Devuelto · %1$s de %2$s</string>
+    <string name="money_back_sheet_free">%1$s libres</string>
+    <string name="money_back_sheet_link">Vincular</string>
+    <string name="money_back_sheet_moves">%1$s se descuentan del gasto de %2$s</string>
+    <string name="money_back_sheet_nothing_left">No queda nada por devolver</string>
+    <string name="money_back_sheet_progress">%1$s de %2$s · faltan %3$s</string>
+    <string name="money_back_sheet_uses">usa %1$s de %2$s</string>
+    <string name="money_back_uncounted_card">El gasto con tarjeta no se cuenta como gasto, así que el dinero devuelto no tiene de dónde descontarse. Para vincular un reembolso, activa Contar gasto de tarjeta como gasto en Ajustes → Cuentas y categorías.</string>
+    <string name="money_back_uncounted_ignored">Esta cuenta está ignorada, así que sus gastos no se cuentan y el dinero devuelto no tiene de dónde descontarse.</string>
+    <string name="money_back_unlink">Desvincular %1$s</string>
 </resources>
