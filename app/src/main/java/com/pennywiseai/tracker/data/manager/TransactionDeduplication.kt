@@ -77,8 +77,15 @@ object TransactionDeduplication {
         // Equal numbers in different currencies are different charges (a
         // multi-currency provider can post £0.24 and €0.24 together).
         if (existing.currency != incoming.currency) return false
-        return existing.merchantName.equals(incoming.merchantName, ignoreCase = true)
+        if (existing.merchantName.equals(incoming.merchantName, ignoreCase = true)) return true
+        // LosandWin: la notificación de Nequi no dice quién envió ("Bre-B Nequi"), pero el mismo
+        // aviso por Gmail sí: son el mismo movimiento si lo demás coincide.
+        return existing.transactionType == incoming.transactionType &&
+            (existing.merchantName.isNequiPlaceholder() || incoming.merchantName.isNequiPlaceholder())
     }
+
+    private fun String.isNequiPlaceholder(): Boolean =
+        equals("Bre-B Nequi", ignoreCase = true) || equals("Envío Nequi", ignoreCase = true)
 
     /**
      * Cross-channel check: when a bank both texts and pushes an app notification

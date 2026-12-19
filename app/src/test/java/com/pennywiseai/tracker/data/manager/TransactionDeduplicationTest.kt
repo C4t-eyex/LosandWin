@@ -312,6 +312,18 @@ class TransactionDeduplicationTest {
         assertFalse(TransactionDeduplication.isParseArtifact(stored, fresh))
     }
 
+    @Test
+    fun `Nequi notification without a name matches the Gmail alert that names the sender`() {
+        val notification = transaction(id = 1, bankName = "Nequi", merchantName = "Bre-B Nequi", smsSender = "Nequi", currency = "COP")
+        val gmail = transaction(id = 2, bankName = "Nequi", merchantName = "PERSONA EJEMPLO", smsSender = "Nequi", currency = "COP")
+        assertTrue(TransactionDeduplication.isSameCharge(notification, gmail))
+        // Otro banco, o distinto tipo de movimiento: no es el mismo.
+        assertFalse(TransactionDeduplication.isSameCharge(notification, gmail.copy(bankName = "Nu")))
+        assertFalse(TransactionDeduplication.isSameCharge(notification, gmail.copy(transactionType = TransactionType.EXPENSE)))
+        // Dos nombres reales distintos siguen siendo cargos distintos.
+        assertFalse(TransactionDeduplication.isSameCharge(gmail, gmail.copy(merchantName = "OTRA PERSONA")))
+    }
+
     private fun transaction(
         id: Long,
         amount: BigDecimal = BigDecimal("15000.00"),
