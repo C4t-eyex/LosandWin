@@ -59,7 +59,7 @@ class BancolombiaParser : BankParser() {
         val verb = VERB.find(message)?.value?.lowercase()?.replace(SPACES, " ") ?: return null
         return when (verb) {
             "compraste" -> if (message.contains("T.Cred", ignoreCase = true)) TransactionType.CREDIT else TransactionType.EXPENSE
-            "pagaste", "transferiste" -> TransactionType.EXPENSE
+            "pagaste", "transferiste", "retiraste" -> TransactionType.EXPENSE
             "recibiste" -> TransactionType.INCOME
             AVANCE -> TransactionType.CREDIT
             else -> null
@@ -75,6 +75,8 @@ class BancolombiaParser : BankParser() {
             "transferiste" -> "Transferencia"
             "compraste" -> "Compra"
             "pagaste" -> "Pago"
+            // Retiro en cajero: "Retiraste $50.000,00 en CAJERO de tu T.Deb **1234 …"
+            "retiraste" -> "Retiro de efectivo"
             "recibiste" -> "Dinero recibido"
             AVANCE -> "Avance"
             else -> "Bancolombia"
@@ -118,11 +120,11 @@ class BancolombiaParser : BankParser() {
         const val AVANCE = "hiciste un avance"
         val SPACES = Regex("""\s+""")
 
-        val VERB = Regex("""\b(compraste|pagaste|transferiste|recibiste|hiciste\s+un\s+avance)\b""", RegexOption.IGNORE_CASE)
+        val VERB = Regex("""\b(compraste|pagaste|transferiste|recibiste|retiraste|hiciste\s+un\s+avance)\b""", RegexOption.IGNORE_CASE)
 
         // First amount after the verb: currency token, then the number.
         val AMOUNT = Regex(
-            """\b(?:compraste|pagaste|transferiste|recibiste|hiciste\s+un\s+avance)\b.*?(COP|USD|\$)\s?([0-9][0-9.,]*[0-9]|[0-9])""",
+            """\b(?:compraste|pagaste|transferiste|recibiste|retiraste|hiciste\s+un\s+avance)\b.*?(COP|USD|\$)\s?([0-9][0-9.,]*[0-9]|[0-9])""",
             RegexOption.IGNORE_CASE
         )
 

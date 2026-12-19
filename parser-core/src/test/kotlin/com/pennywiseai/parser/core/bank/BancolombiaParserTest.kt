@@ -141,6 +141,18 @@ class BancolombiaParserTest {
                 )
             ),
             ParserTestCase(
+                name = "Cash withdrawal at an ATM with the debit card",
+                message = "Bancolombia: Retiraste \$50.000,00 en CAJERO EJEMPLO de tu T.Deb **5678 el 22/11/2026 a las 20:27. ¿Dudas?, llamanos al 018000000000. Estamos cerca",
+                sender = "85784",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("50000.00"),
+                    currency = "COP",
+                    type = TransactionType.EXPENSE,
+                    merchant = "Retiro de efectivo",
+                    accountLast4 = "5678"
+                )
+            ),
+            ParserTestCase(
                 name = "Bre-B transfer to a key",
                 message = "Bancolombia: JOHN, transferiste \$7,500.00 a la llave @johndoe123 desde tu cuenta *5678 a JANE DOE el 20/11/26 a las 18:40. Con Bre-b es de una y gratis. Dudas al 018000000000.",
                 sender = "87400",

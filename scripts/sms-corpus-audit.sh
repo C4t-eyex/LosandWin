@@ -120,11 +120,12 @@ device_shell() {
 }
 
 # --- Senders --------------------------------------------------------------------
-# Alphanumeric senders only: an address of just digits, '+' and spaces is a person.
+# Alphanumeric senders and short codes (4-6 digits, e.g. Bancolombia 85540): a number of
+# 7+ digits or starting with '+' is a person. LosandWin: the short codes are the banks.
 sender_counts="$(
     device_shell "content query --uri content://sms/inbox --projection address" |
         sed -n 's/^Row: [0-9]* address=//p' | tr -d '\r' |
-        { grep -Ev '^[+0-9 ]*$|^NULL$' || true; } |
+        { grep -Ev '^\+[0-9 ]*$|^[0-9 ]{7,}$|^NULL$|^$' || true; } |
         sort | uniq -c | sort -rn |
         sed -E 's/^ *([0-9]+) (.*)$/\1	\2/'
 )"
@@ -193,6 +194,7 @@ fi
 # \ -> \\, newline -> \n, carriage return -> \r and tab -> space.
 read -r -d '' export_py <<'PY' || true
 import re, sys
+sys.stdout.reconfigure(encoding="utf-8")
 sender = sys.argv[1]
 data = sys.stdin.buffer.read().decode("utf-8", "replace")
 if data.endswith("\n"):
@@ -266,6 +268,7 @@ SMS_CORPUS_TSV="$work/messages.tsv" SMS_CORPUS_OUT="$work/results.tsv" \
 # --- Summary -----------------------------------------------------------------------
 read -r -d '' summary_py <<'PY' || true
 import re, sys
+sys.stdout.reconfigure(encoding="utf-8")
 from collections import Counter, OrderedDict
 
 path, raw = sys.argv[1], sys.argv[2] == "true"
