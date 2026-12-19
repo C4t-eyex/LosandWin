@@ -26,12 +26,17 @@ object GmailNotificationText {
         """(transferiste|recibiste|compraste|pagaste|retiraste|enviaste|te llegó|te enviaron)""",
         RegexOption.IGNORE_CASE
     )
+    private val pseApproved = Regex("""transacci[oó]n\s+aprobada""", RegexOption.IGNORE_CASE)
     private val amount = Regex("""[$]\s?[0-9]""")
 
     fun toBankMessage(text: String): Message? {
         bancolombiaLine.find(text)?.value?.trim()
             ?.takeIf { movement.containsMatchIn(it) && amount.containsMatchIn(it) }
             ?.let { return Message(BankEmailText.BANCOLOMBIA_SMS_SENDER, it) }
+        // Correo de ACH Colombia: pago por PSE aprobado, con valor y empresa.
+        if (pseApproved.containsMatchIn(text) && text.contains("Valor:") && text.contains("Empresa:")) {
+            return Message("PSE", text.trim())
+        }
         if (text.contains("nequi", ignoreCase = true) && nequiReceived.containsMatchIn(text)) {
             return Message("Nequi", text.trim())
         }

@@ -28,6 +28,14 @@ class GmailNotificationTextTest {
     }
 
     @Test
+    fun psePagoAprobadoVaConAliasPse() {
+        val text = "PSE - Transacción Aprobada ✅ CUS 000000001\nHola, Persona! Valor: \$ 195.005,00 Empresa: EMPRESA EJEMPLO Descripción: FACTURA"
+        assertEquals("PSE", GmailNotificationText.toBankMessage(text)!!.sender)
+        // Sin la palabra "Aprobada" (rechazada, pendiente o un correo cualquiera) se ignora.
+        assertNull(GmailNotificationText.toBankMessage("PSE - Transacción Rechazada Valor: \$ 5.000,00 Empresa: EJEMPLO"))
+    }
+
+    @Test
     fun otrosCorreosSeIgnoran() {
         assertNull(GmailNotificationText.toBankMessage("2 mensajes nuevos"))
         assertNull(GmailNotificationText.toBankMessage("Oferta: recibiste 20% de descuento el 19 de diciembre de 2026"))

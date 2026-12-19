@@ -324,6 +324,19 @@ class TransactionDeduplicationTest {
         assertFalse(TransactionDeduplication.isSameCharge(gmail, gmail.copy(merchantName = "OTRA PERSONA")))
     }
 
+    @Test
+    fun `PSE email matches the bank alert of the same payment whatever the bank`() {
+        val pse = transaction(id = 1, bankName = "PSE", merchantName = "EMPRESA EJEMPLO", smsSender = "PSE", currency = "COP", accountNumber = "")
+            .copy(transactionType = TransactionType.EXPENSE)
+        val bank = transaction(id = 2, bankName = "Bancolombia", merchantName = "EMPRESA EJEMPLO SAS", smsSender = "85784", currency = "COP", accountNumber = "1925")
+            .copy(transactionType = TransactionType.EXPENSE)
+        assertTrue(TransactionDeduplication.isSameCharge(pse, bank))
+        assertFalse(TransactionDeduplication.isSameCharge(pse, bank.copy(transactionType = TransactionType.INCOME)))
+        assertFalse(TransactionDeduplication.isSameCharge(pse, bank.copy(currency = "USD")))
+        // Dos bancos distintos que no son PSE siguen siendo cargos distintos.
+        assertFalse(TransactionDeduplication.isSameCharge(bank, bank.copy(bankName = "Nu")))
+    }
+
     private fun transaction(
         id: Long,
         amount: BigDecimal = BigDecimal("15000.00"),

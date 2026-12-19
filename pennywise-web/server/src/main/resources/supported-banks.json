@@ -1,5 +1,5 @@
 {
-  "totalBanks": 190,
+  "totalBanks": 191,
   "totalCountries": 27,
   "countries": [
     {
@@ -99,6 +99,14 @@
       "banks": ["BRAC Bank", "City Bank (Bangladesh)", "IFIC Bank (Bangladesh)", "Standard Chartered Bank (Bangladesh)", "bKash"]
     },
     {
+      "country": "Colombia",
+      "flag": "🇨🇴",
+      "currency": "COP",
+      "symbol": "$",
+      "bankCount": 5,
+      "banks": ["Bancolombia", "Nequi", "Nu", "PSE", "Ualá"]
+    },
+    {
       "country": "Egypt",
       "flag": "🇪🇬",
       "currency": "EGP",
@@ -113,14 +121,6 @@
       "symbol": "JD",
       "bankCount": 5,
       "banks": ["Bank al Etihad", "Islamic International Arab Bank", "Jordan Islamic Bank", "Orange Money", "Safwa Islamic Bank"]
-    },
-    {
-      "country": "Colombia",
-      "flag": "🇨🇴",
-      "currency": "COP",
-      "symbol": "$",
-      "bankCount": 4,
-      "banks": ["Bancolombia", "Nequi", "Nu", "Ualá"]
     },
     {
       "country": "Mozambique",

@@ -40,7 +40,8 @@ object BankNotificationConfig {
     )
 
     /** Sender aliases notification-booked transactions are saved under. */
-    val notificationAliases: Set<String> by lazy { allowedPackages.values.toSet() }
+    // LosandWin: "PSE" llega por la notificación de Gmail, no por la de una app.
+    val notificationAliases: Set<String> by lazy { allowedPackages.values.toSet() + "PSE" }
 
     /**
      * Banks that can arrive by notification. Only these can have a cross-channel

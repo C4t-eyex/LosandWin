@@ -73,6 +73,12 @@ object TransactionDeduplication {
         existing: TransactionEntity,
         incoming: TransactionEntity
     ): Boolean {
+        // LosandWin: el correo de PSE no sabe de qué banco salió el pago; vale con el aviso de cualquier banco.
+        val pseVsBank = existing.bankName != incoming.bankName &&
+            (existing.bankName == "PSE" || incoming.bankName == "PSE")
+        if (pseVsBank) {
+            return existing.transactionType == incoming.transactionType && existing.currency == incoming.currency
+        }
         if (existing.bankName != incoming.bankName) return false
         // Equal numbers in different currencies are different charges (a
         // multi-currency provider can post £0.24 and €0.24 together).
