@@ -353,7 +353,10 @@ fun SettingsScreen(
 
             // App Version
             Text(
-                text = stringResource(R.string.settings_app_version, com.pennywiseai.tracker.BuildConfig.VERSION_NAME),
+                text = stringResource(
+                    R.string.settings_app_version,
+                    "${com.pennywiseai.tracker.BuildConfig.LOSANDWIN_VERSION} · base PennyWise ${com.pennywiseai.tracker.BuildConfig.VERSION_NAME}",
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier

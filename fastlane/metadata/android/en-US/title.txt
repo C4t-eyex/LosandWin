@@ -1,1 +1,1 @@
-PennyWise: SMS Expense Tracker
+LosandWin: SMS Expense Tracker

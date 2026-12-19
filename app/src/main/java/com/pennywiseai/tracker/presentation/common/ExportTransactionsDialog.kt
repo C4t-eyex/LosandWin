@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.TransactionEntity
 import com.pennywiseai.tracker.data.export.ExportResult
@@ -52,14 +51,7 @@ fun ExportTransactionsDialog(
     // moment to invite a tip. Never shown on Play builds.
     var showSupportNudge by remember { mutableStateOf(false) }
     var showSupportDialog by remember { mutableStateOf(false) }
-    LaunchedEffect(exportState) {
-        if (exportState is ExportState.Success &&
-            BuildConfig.IS_FDROID_BUILD &&
-            viewModel.claimSupportNudge()
-        ) {
-            showSupportNudge = true
-        }
-    }
+    // LosandWin: sin el aviso de propinas; nunca se invita a pagar (showSupportNudge queda en false).
     val csvLimit = com.pennywiseai.tracker.core.entitlement.FreeTierLimits.MAX_CSV_EXPORT_ROWS_PER_MONTH
     // Free users get the FIRST `csvLimit` rows on every export — never a
     // hard block. The advertised free tier is "first 100 rows," so we

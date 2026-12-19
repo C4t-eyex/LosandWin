@@ -4,7 +4,6 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.parser.core.ParsedTransaction
-import com.pennywiseai.tracker.BuildConfig
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.billing.EntitlementGate
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
@@ -259,9 +258,7 @@ class ImportStatementViewModel @Inject constructor(
                     preferences.markStatementImported(System.currentTimeMillis())
                     // Gate the claim on the flavor first so Play builds (where the
                     // nudge never renders) don't silently consume the global cap.
-                    if (BuildConfig.IS_FDROID_BUILD && preferences.claimSupportNudge()) {
-                        _showSupportNudge.value = true
-                    }
+                    // LosandWin: sin el aviso de propinas; nunca se invita a pagar.
                     WidgetRefresher.refreshTransactionWidgets(appContext)
                 }
                 val check = importStatementUseCase.balanceCheck(p.parsed, p.account)
