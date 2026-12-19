@@ -38,6 +38,17 @@ class NuParserTest {
                 )
             ),
             ParserTestCase(
+                name = "Money sent shows the masked name of the recipient",
+                message = "Enviaste \$1.000,00\nLe enviaste a Nom***** Ape**** Ejem***** en su cuenta de Bancolombia.",
+                sender = "Nu",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1000.00"),
+                    currency = "COP",
+                    type = TransactionType.EXPENSE,
+                    merchant = "Nom***** Ape**** Ejem*****"
+                )
+            ),
+            ParserTestCase(
                 name = "Promotional text is not a transaction",
                 message = "Activa tus beneficios Nu Plus",
                 sender = "Nu",

@@ -85,6 +85,28 @@ class NequiParserTest {
                 )
             ),
             ParserTestCase(
+                name = "App notification: money sent",
+                message = "Envío de plata exitoso\nTe contamos que el envío de plata por \$1.200 fue exitoso. Puedes revisar en tus movimientos el detalle del envío.",
+                sender = "Nequi",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1200"),
+                    currency = "COP",
+                    type = TransactionType.EXPENSE,
+                    merchant = "Envío Nequi"
+                )
+            ),
+            ParserTestCase(
+                name = "Email text (Gmail notification): Bre-B received with sender name",
+                message = "¡Recibiste plata por Bre-B!\n¡Hola, Persona Ejemplo!\nRecibiste 1.000 de NOMBRE EJEMPLO APELLIDO el 19 de diciembre de 2026 a las 12:46 p.m, desde el banco Ejemplo. Revisa el detalle en los movimientos de tu app.",
+                sender = "Nequi",
+                expected = ExpectedTransaction(
+                    amount = BigDecimal("1000"),
+                    currency = "COP",
+                    type = TransactionType.INCOME,
+                    merchant = "NOMBRE EJEMPLO APELLIDO"
+                )
+            ),
+            ParserTestCase(
                 name = "Insufficient funds is not a transaction",
                 message = "Nequi: No te alcanzo para pagar \$13300.00 en TIENDA DIGITAL EJEMPLO .",
                 sender = "85954",

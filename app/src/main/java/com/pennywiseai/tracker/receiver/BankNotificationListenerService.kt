@@ -14,6 +14,7 @@ import com.pennywiseai.tracker.data.manager.TransactionDeduplication
 import com.pennywiseai.tracker.data.mapper.toEntity
 import com.pennywiseai.tracker.data.notification.AlertedBankSms
 import com.pennywiseai.tracker.data.notification.BankNotificationConfig
+import com.pennywiseai.tracker.data.notification.GmailNotificationText
 import com.pennywiseai.tracker.data.preferences.ScanPreferences
 import com.pennywiseai.tracker.data.preferences.TrackedNotificationAppsStore
 import com.pennywiseai.tracker.data.repository.BankNotificationRepository
@@ -146,14 +147,19 @@ class BankNotificationListenerService : NotificationListenerService() {
 
         serviceScope.launch { tryHideIfAlerted(sbn) }
 
-        val allowed = BankNotificationConfig.isAllowed(packageName)
+        // LosandWin: la notificación de Gmail trae el cuerpo del correo del banco. Solo se
+        // toma si es un aviso de movimiento conocido; cualquier otro correo se ignora.
+        val isGmail = packageName == GmailNotificationText.GMAIL_PACKAGE
+        val allowed = isGmail || BankNotificationConfig.isAllowed(packageName)
         if (!allowed && !entryPoint.trackedNotificationAppsStore().isTracked(packageName)) {
             return
         }
 
         if (BankNotificationConfig.skipsPost(sbn.notification.flags, trackedApp = !allowed)) return
 
-        val body = BankNotificationConfig.extractMessage(sbn.notification)
+        val rawBody = BankNotificationConfig.extractMessage(sbn.notification)
+        val gmailMessage = if (isGmail) GmailNotificationText.toBankMessage(rawBody) ?: return else null
+        val body = gmailMessage?.body ?: rawBody
         if (body.isBlank()) {
             return
         }
@@ -176,7 +182,7 @@ class BankNotificationListenerService : NotificationListenerService() {
         val processor = entryPoint.smsTransactionProcessor()
         val notificationRepository = entryPoint.bankNotificationRepository()
         val transactionRepository = entryPoint.transactionRepository()
-        val senderAlias = BankNotificationConfig.senderAlias(packageName)
+        val senderAlias = gmailMessage?.sender ?: BankNotificationConfig.senderAlias(packageName)
         val timestamp = sbn.postTime
 
         serviceScope.launch {
