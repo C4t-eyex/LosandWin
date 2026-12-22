@@ -1,9 +1,11 @@
 package com.pennywiseai.tracker.worker
 
+import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionDirection
 import com.pennywiseai.tracker.data.database.entity.SubscriptionEntity
 import com.pennywiseai.tracker.data.database.entity.SubscriptionState
 import com.pennywiseai.tracker.domain.spending.CardBill
+import com.pennywiseai.tracker.domain.spending.CardBillStatus
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal
@@ -55,5 +57,23 @@ class BillReminderWorkerTest {
             bill("0007", today.plusDays(1), paid = "200")
         )
         assertEquals(listOf("0001", "0002", "0007"), BillReminderWorker.cardBillsDue(bills, today).map { it.accountLast4 })
+    }
+
+    @Test
+    fun `pide el extracto a los 3 y 6 dias del corte si no se ha anotado`() {
+        fun status(entered: LocalDate?) = CardBillStatus(
+            card = AccountBalanceEntity(
+                bankName = "Test Bank", accountLast4 = "0000", balance = BigDecimal("5000"),
+                timestamp = LocalDate.of(2026, 12, 22).atStartOfDay(), isCreditCard = true, statementDay = 22
+            ),
+            bill = null, needsBill = true, enteredStatement = entered
+        )
+        fun asked(entered: LocalDate?, day: Int) =
+            BillReminderWorker.statementsToAsk(listOf(status(entered)), LocalDate.of(2026, 12, day)).size
+
+        assertEquals(1, asked(null, 25))
+        assertEquals(1, asked(LocalDate.of(2026, 11, 22), 28))
+        assertEquals(0, asked(null, 24))
+        assertEquals(0, asked(LocalDate.of(2026, 12, 22), 25))
     }
 }

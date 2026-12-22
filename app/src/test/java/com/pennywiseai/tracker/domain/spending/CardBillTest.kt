@@ -51,6 +51,26 @@ class CardBillTest {
     )
 
     @Test
+    fun `una factura anotada antes del corte, con la anterior ya vencida, es del corte que viene`() {
+        // Corte 22, pago hasta el 11. Anotada el 18 dic: la del 22 nov ya venció.
+        val nu = card(statementDay = 22, dueDay = 11, enteredOn = "2026-12-18")
+        val bill = CardBills.status(nu, listOf(tx("2026-12-19", "1000", TransactionType.INCOME)), date("2026-12-23")).bill!!
+        assertEquals(date("2026-12-22"), bill.statementDate)
+        assertEquals(date("2027-01-11"), bill.dueDate)
+        assertEquals(d("1000"), bill.paid)
+
+        // Corte 16, pago hasta el 2.
+        val next = CardBills.status(card(statementDay = 16, dueDay = 2, enteredOn = "2026-12-10"), emptyList(), date("2026-12-10"))
+        assertEquals(date("2027-01-02"), next.bill!!.dueDate)
+        // Antes de que venza la anterior, sigue siendo la anterior.
+        val current = CardBills.status(card(statementDay = 16, dueDay = 2, enteredOn = "2026-12-02"), emptyList(), date("2026-12-02"))
+        assertEquals(date("2026-12-02"), current.bill!!.dueDate)
+        // Corte 1, pago el 15 del mismo mes: anotada el 22 dic es la del 1 de enero.
+        val sameMonth = CardBills.status(card(statementDay = 1, dueDay = 15, enteredOn = "2026-12-22"), emptyList(), date("2026-12-22"))
+        assertEquals(date("2027-01-15"), sameMonth.bill!!.dueDate)
+    }
+
+    @Test
     fun `statement date is the latest close on or before the day`() {
         assertEquals(date("2026-03-12"), CardBills.statementDate(12, date("2026-03-12")))
         assertEquals(date("2026-02-12"), CardBills.statementDate(12, date("2026-03-11")))

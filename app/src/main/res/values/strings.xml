@@ -231,4 +231,8 @@
     <string name="unrecognized_report_confirm_title">Report this message?</string>
     <string name="unrecognized_report_confirm_message">Your browser opens the PennyWise report page with this message\'s full text and sender filled in.</string>
     <string name="unrecognized_report_confirm_action">Open report page</string>
+    <string name="card_bill_cut_date">Statement closing date</string>
+    <string name="card_bill_pay_date">Last day to pay</string>
+    <string name="statement_ask_title">🔔 Knock, knock, knock…</string>
+    <string name="statement_ask_text">How much was the %1$s statement this time? Note it down to keep track.</string>
 </resources>

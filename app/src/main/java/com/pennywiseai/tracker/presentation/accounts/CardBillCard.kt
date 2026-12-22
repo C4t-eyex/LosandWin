@@ -6,20 +6,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.domain.spending.CardBillStatus
+import com.pennywiseai.tracker.domain.spending.CardBills
 import com.pennywiseai.tracker.ui.components.FormSheetButtons
 import com.pennywiseai.tracker.ui.components.PennyWiseFormSheet
 import com.pennywiseai.tracker.ui.components.RoundedField
@@ -47,7 +50,9 @@ import com.pennywiseai.tracker.ui.theme.PennyWiseText
 import com.pennywiseai.tracker.ui.theme.Spacing
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import java.math.BigDecimal
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * A credit card's "Bill" row: what's left to pay and when, or what to add so Safe
@@ -56,7 +61,7 @@ import java.time.LocalDate
 @Composable
 fun CardBillCard(
     status: CardBillStatus,
-    onSave: (dueDay: Int?, amount: BigDecimal?) -> Unit,
+    onSave: (statementDay: Int?, dueDay: Int?, amount: BigDecimal?) -> Unit,
     onClear: () -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -138,15 +143,19 @@ fun CardBillCard(
 
     if (editing) {
         CardBillDialog(
+            statementDay = card.statementDay,
             dueDay = card.cardDueDay,
+            // Fechas a mostrar: las de la factura, o las del próximo corte con los días guardados.
+            statementDate = bill?.statementDate ?: card.statementDay?.let { CardBills.statementDate(it, today.plusMonths(1)) },
+            dueDate = bill?.dueDate,
             // A paid or older bill's amount isn't offered: saved unchanged, it would
             // quietly become the new statement's. Left blank, that bill stays as it was.
             amount = card.cardBillAmount.takeUnless { status.awaitsNewStatement },
             forNewStatement = status.awaitsNewStatement,
             currency = card.currency,
             onDismiss = { editing = false },
-            onSave = { day, amount ->
-                onSave(day, amount)
+            onSave = { cut, day, amount ->
+                onSave(cut, day, amount)
                 editing = false
             },
             onClear = {
@@ -157,29 +166,65 @@ fun CardBillCard(
     }
 }
 
-// Up to two digits; anything else is rejected.
-private val DueDayInput = InputTransformation {
-    val text = asCharSequence()
-    if (text.length > 2 || !text.all(Char::isDigit)) revertAllChanges()
+/** Un botón con la fecha elegida (día y mes) que abre el calendario. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BillDateField(label: String, date: LocalDate?, onPick: (LocalDate) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    OutlinedButton(
+        onClick = { picking = true },
+        modifier = Modifier.fillMaxWidth(),
+        shapes = ButtonDefaults.shapes()
+    ) {
+        Text("$label: ${date?.format(SHORT_DATE) ?: "—"}")
+    }
+    if (picking) {
+        val state = rememberDatePickerState(
+            initialSelectedDateMillis = date?.atStartOfDay(ZoneOffset.UTC)?.toInstant()?.toEpochMilli()
+        )
+        DatePickerDialog(
+            onDismissRequest = { picking = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                        picking = false
+                    },
+                    shapes = ButtonDefaults.shapes()
+                ) { Text(stringResource(R.string.accounts_action_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { picking = false }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.accounts_action_cancel))
+                }
+            },
+        ) { DatePicker(state = state) }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CardBillDialog(
+    statementDay: Int?,
     dueDay: Int?,
+    statementDate: LocalDate?,
+    dueDate: LocalDate?,
     amount: BigDecimal?,
     forNewStatement: Boolean,
     currency: String,
     onDismiss: () -> Unit,
-    onSave: (Int?, BigDecimal?) -> Unit,
+    onSave: (Int?, Int?, BigDecimal?) -> Unit,
     onClear: () -> Unit
 ) {
-    // No day until the user types one: a made-up due day could mark the bill overdue.
-    val dayState = rememberTextFieldState(dueDay?.toString().orEmpty())
-    val dayText = dayState.text.toString()
-    val day = dayText.trim().toIntOrNull()?.takeIf { it in 1..31 }
-    val dayValid = dayText.isBlank() || day != null
-    // Saveable like the day, so a rotation keeps the two together.
+    // Sin fecha hasta que el usuario elija una: un día inventado podría marcar la factura vencida.
+    var cut by rememberSaveable { mutableStateOf(statementDate) }
+    var pay by rememberSaveable {
+        mutableStateOf(dueDate ?: statementDate?.let { s -> dueDay?.let { CardBills.dueDate(s, it) } })
+    }
+    // Se guarda el día; uno ya guardado no se pierde si el mes corto lo recorta.
+    val cutDay = cut?.let { if (it == statementDate) statementDay else it.dayOfMonth } ?: statementDay
+    val payDay = pay?.let { if (it == dueDate) dueDay else it.dayOfMonth } ?: dueDay
+    // Saveable like the dates, so a rotation keeps them together.
     var text by rememberSaveable { mutableStateOf(amount?.toPlainString().orEmpty()) }
     val parsed = text.trim().toBigDecimalOrNull()
     val amountEntry = rememberAmountEntry(text, { text = it }, currency)
@@ -196,8 +241,8 @@ private fun CardBillDialog(
                 dismissText = stringResource(R.string.accounts_action_cancel),
                 confirmText = stringResource(R.string.accounts_action_save),
                 // Read the fields now, not as last drawn: a Save in the same frame as an edit gets the edit.
-                onConfirm = withCommittedText { onSave(dayState.text.toString().trim().toIntOrNull()?.takeIf { it in 1..31 }, text.trim().toBigDecimalOrNull()) },
-                confirmEnabled = valid && dayValid
+                onConfirm = withCommittedText { onSave(cutDay, payDay, text.trim().toBigDecimalOrNull()) },
+                confirmEnabled = valid
             )
             if (dueDay != null || amount != null) {
                 TextButton(
@@ -211,28 +256,8 @@ private fun CardBillDialog(
         }
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            OutlinedTextField(
-                state = dayState,
-                inputTransformation = DueDayInput,
-                label = { Text(stringResource(R.string.card_bill_due_day_label)) },
-                supportingText = {
-                    Text(
-                        stringResource(
-                            when {
-                                !dayValid -> R.string.card_bill_due_day_error
-                                // Empty is a real state: no due day, so nothing is set aside yet.
-                                dayText.isBlank() -> R.string.card_bill_due_day_not_set
-                                else -> R.string.card_bill_due_day_description
-                            }
-                        )
-                    )
-                },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                lineLimits = TextFieldLineLimits.SingleLine,
-                isError = !dayValid,
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedField.shape
-            )
+            BillDateField(stringResource(R.string.card_bill_cut_date), cut) { cut = it }
+            BillDateField(stringResource(R.string.card_bill_pay_date), pay) { pay = it }
             OutlinedTextField(
                 state = amountEntry.state,
                 inputTransformation = amountEntry.inputTransformation,

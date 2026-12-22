@@ -288,4 +288,8 @@
         <item quantity="many">%d transacciones en otras monedas no se cuentan: aún no tienen tasa de cambio. Agrégalas o actualízalas en Ajustes › Moneda › Tasas de cambio.</item>
         <item quantity="other">%d transacciones en otras monedas no se cuentan: aún no tienen tasa de cambio. Agrégalas o actualízalas en Ajustes › Moneda › Tasas de cambio.</item>
     </plurals>
+    <string name="card_bill_cut_date">Día de corte</string>
+    <string name="card_bill_pay_date">Último día de pago</string>
+    <string name="statement_ask_title">🔔 Toc, toc, toc…</string>
+    <string name="statement_ask_text">¿De cuánto fue el extracto de %1$s esta vez? Anótalo para hacerle seguimiento.</string>
 </resources>

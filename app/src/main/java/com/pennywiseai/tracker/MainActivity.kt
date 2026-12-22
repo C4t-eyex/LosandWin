@@ -51,6 +51,8 @@ class MainActivity : FragmentActivity() {
         const val EXTRA_ADD_SMS_ID = "com.pennywiseai.tracker.ADD_SMS_ID"
 
         /** Goal widgets (#914): open a goal, the Budgets screen, or "New goal" there. */
+        const val EXTRA_OPEN_CARD_BANK = "com.pennywiseai.tracker.OPEN_CARD_BANK"
+        const val EXTRA_OPEN_CARD_LAST4 = "com.pennywiseai.tracker.OPEN_CARD_LAST4"
         const val EXTRA_OPEN_GOAL_ID = "com.pennywiseai.tracker.OPEN_GOAL_ID"
         // A trip's reminder opens that group.
         const val EXTRA_OPEN_GROUP_ID = "com.pennywiseai.tracker.OPEN_GROUP_ID"
@@ -273,7 +275,11 @@ class MainActivity : FragmentActivity() {
         val spendingStart = intent.getStringExtra(EXTRA_OPEN_SPENDING_START)
             ?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
         val groupId = intent.getLongExtra(EXTRA_OPEN_GROUP_ID, -1L)
+        val cardBank = intent.getStringExtra(EXTRA_OPEN_CARD_BANK)
+        val cardLast4 = intent.getStringExtra(EXTRA_OPEN_CARD_LAST4)
         widgetDestination = when {
+            cardBank != null && cardLast4 != null ->
+                com.pennywiseai.tracker.navigation.AccountDetail(cardBank, cardLast4)
             goalId > 0 -> com.pennywiseai.tracker.navigation.GoalDetail(goalId)
             groupId > 0 -> com.pennywiseai.tracker.navigation.TransactionGroupDetail(groupId)
             !spendingCurrency.isNullOrBlank() ->

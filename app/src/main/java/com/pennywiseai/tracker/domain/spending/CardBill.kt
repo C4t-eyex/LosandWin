@@ -164,7 +164,7 @@ object CardBills {
         if (dueDay == null || amount == null || enteredAt == null) return CardBillStatus(card, null, needsBill = owes)
 
         val asOf = enteredAt.toLocalDate()
-        val statement = card.statementDay?.let { statementDate(it, asOf) } ?: asOf
+        val statement = billStatement(card, asOf)
         // Payments after the statement's day; without a statement day, after the moment
         // the bill was entered, so one made later that same day still counts.
         // LosandWin: un pago hecho el mismo día del corte, después de anotar la factura, también la paga.
@@ -184,6 +184,17 @@ object CardBills {
             card, bill.takeIf { !it.isRetired }, needsBill = owes && newerStatement,
             enteredStatement = statement.takeIf { !newerStatement },
         )
+    }
+
+    /**
+     * El corte al que pertenece una factura anotada el [asOf]: el último cerrado, salvo
+     * que su fecha límite ya hubiera pasado al anotarla; entonces es la del corte que viene.
+     */
+    private fun billStatement(card: AccountBalanceEntity, asOf: LocalDate): LocalDate {
+        val day = card.statementDay ?: return asOf
+        val last = statementDate(day, asOf)
+        val due = card.cardDueDay ?: return last
+        return if (dueDate(last, due).isBefore(asOf)) YearMonth.from(last).plusMonths(1).dayClamped(day) else last
     }
 
     /**
@@ -212,7 +223,7 @@ object CardBills {
         val card = status.card
         val asOf = card.cardBillAsOf?.toLocalDate() ?: return false
         if (amount == null || card.cardBillAmount?.compareTo(amount) != 0) return false
-        val statement = card.statementDay?.let { statementDate(it, asOf) } ?: asOf
+        val statement = billStatement(card, asOf)
         val paidOff = status.bill == null && card.cardDueDay != null
         if (newerStatement(card, statement, today, paidOff)) return false
         return !paidOff || dueDay != card.cardDueDay

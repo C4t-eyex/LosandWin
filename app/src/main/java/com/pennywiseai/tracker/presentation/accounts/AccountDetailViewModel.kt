@@ -81,9 +81,16 @@ class AccountDetailViewModel @Inject constructor(
      * current bill unchanged, or left blank on a paid or older bill: then the
      * entered bill stays as it was ([CardBills.toSave]).
      */
-    fun setCardBill(dueDay: Int?, amount: BigDecimal?) {
-        val (billAmount, asOf) = CardBills.toSave(_uiState.value.cardBill, dueDay, amount, LocalDateTime.now())
+    fun setCardBill(statementDay: Int?, dueDay: Int?, amount: BigDecimal?) {
+        val status = _uiState.value.cardBill
+        // Con otro día de corte la factura cambia de extracto: se fecha de nuevo.
+        val moved = statementDay != null && statementDay != status?.card?.statementDay
+        val now = LocalDateTime.now()
+        val (billAmount, asOf) = CardBills.toSave(status.takeUnless { moved && amount != null }, dueDay, amount, now)
         writeCardBill(dueDay, billAmount, asOf)
+        if (moved) viewModelScope.launch {
+            accountBalanceRepository.updateStatementDay(bankName, accountLast4, statementDay)
+        }
     }
 
     /** Clears the card's due day and bill, whatever state the bill is in. */

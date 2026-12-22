@@ -25,6 +25,8 @@ import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.SubscriptionRepository
 import com.pennywiseai.tracker.domain.spending.CardBill
+import com.pennywiseai.tracker.domain.spending.CardBillStatus
+import com.pennywiseai.tracker.domain.spending.CardBills
 import com.pennywiseai.tracker.domain.spending.CardBillsLoader
 import com.pennywiseai.tracker.domain.spending.RecurringCharge
 import com.pennywiseai.tracker.receiver.BillReminderActionReceiver
@@ -83,15 +85,17 @@ class BillReminderWorker @AssistedInject constructor(
             .filterNot { sub -> sub.category?.let { categoryDao.getCategoryByName(it)?.isIncome } == true }
         val today = LocalDate.now()
         // A failed card read must not cost the subscription reminders below.
-        val cardBills = runCatching {
+        val cardStatuses = runCatching {
             val ignored = ignoredAccountsStore.keys()
             val cards = accountBalanceRepository.getAllLatestBalancesOnce()
                 .filter { it.isCreditCard && !IgnoredAccountsStore.isIgnored(ignored, it.bankName, it.accountLast4) }
-            cardBillsDue(cardBillsLoader.observe(cards, today).first().mapNotNull { it.bill }, today)
+            cardBillsLoader.observe(cards, today).first()
         }
             .onFailure { Log.e(TAG, "Card bill check failed", it) }
             .getOrDefault(emptyList())
-        if (due.isEmpty() && cardBills.isEmpty()) return Result.success()
+        val cardBills = cardBillsDue(cardStatuses.mapNotNull { it.bill }, today)
+        val toAsk = statementsToAsk(cardStatuses, today)
+        if (due.isEmpty() && cardBills.isEmpty() && toAsk.isEmpty()) return Result.success()
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(
@@ -149,6 +153,35 @@ class BillReminderWorker @AssistedInject constructor(
             }
             notificationManager.notify(notificationId, builder.build())
         }
+        // LosandWin: a los 3 días del corte (y a los 6 si sigue sin anotarse) se pide el valor del extracto.
+        toAsk.forEach { status ->
+            val card = status.card
+            val tag = "statement_${card.bankName}_${card.accountLast4}"
+            val text = context.getString(R.string.statement_ask_text, context.bidiIsolate(card.displayLabel))
+            notificationManager.notify(
+                tag,
+                CARD_NOTIFICATION_ID,
+                NotificationCompat.Builder(context, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setContentTitle(context.getString(R.string.statement_ask_title))
+                    .setContentText(text)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                    .setContentIntent(
+                        PendingIntent.getActivity(
+                            context,
+                            tag.hashCode(),
+                            Intent(context, MainActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                .putExtra(MainActivity.EXTRA_OPEN_CARD_BANK, card.bankName)
+                                .putExtra(MainActivity.EXTRA_OPEN_CARD_LAST4, card.accountLast4),
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                    )
+                    .setAutoCancel(true)
+                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                    .build()
+            )
+        }
         // No actions: the payment SMS lowers what's left, and a paid-off bill is no longer reminded.
         cardBills.forEach { bill ->
             // Tagged with the card's full identity, so two cards never share a notification.
@@ -200,6 +233,21 @@ class BillReminderWorker @AssistedInject constructor(
         /** Unpaid card bills due in three days or tomorrow as of [today]. */
         internal fun cardBillsDue(bills: List<CardBill>, today: LocalDate): List<CardBill> =
             bills.filter { !it.isRetired && ChronoUnit.DAYS.between(today, it.dueDate) in CARD_REMINDER_DAYS }
+
+        /**
+         * Tarjetas a las que se les pide hoy el valor del extracto: a los 3 o 6 días del corte,
+         * con saldo pendiente y sin la factura de ese corte anotada.
+         */
+        internal fun statementsToAsk(statuses: List<CardBillStatus>, today: LocalDate): List<CardBillStatus> =
+            statuses.filter { status ->
+                val day = status.card.statementDay ?: return@filter false
+                val cut = CardBills.statementDate(day, today)
+                ChronoUnit.DAYS.between(cut, today) in STATEMENT_ASK_DAYS &&
+                    status.card.balance.signum() > 0 &&
+                    status.enteredStatement?.isBefore(cut) != false
+            }
+
+        private val STATEMENT_ASK_DAYS = setOf(3L, 6L)
 
         /** Active expense subscriptions whose next payment falls on the day after [today]. */
         internal fun dueTomorrow(subscriptions: List<SubscriptionEntity>, today: LocalDate): List<SubscriptionEntity> {
