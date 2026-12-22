@@ -5,6 +5,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class BrandIconsTest {
+    @Test
+    fun tierraQueridaUsesItsLogo() {
+        listOf("TQ 12 OCTUBRE", "Tierra Querida Junin").forEach {
+            assertEquals(R.drawable.ic_brand_tierra_querida, BrandIcons.getIconResource(it))
+        }
+    }
+
     @Test fun `banks named "of India" get their own logo, not Bank of India's`() {
         assertEquals(R.drawable.ic_brand_union_bank, BrandIcons.getIconResource("Union Bank of India"))
         assertEquals(R.drawable.ic_brand_sbi, BrandIcons.getIconResource("State Bank of India"))

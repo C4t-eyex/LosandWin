@@ -21,6 +21,9 @@ object BrandIcons {
         "comcel" to R.drawable.ic_brand_claro,
         "claro" to R.drawable.ic_brand_claro,
         "royal films" to R.drawable.ic_brand_royal_films,
+        // Tierra Querida cobra como "TQ <sede>"
+        "tierra querida" to R.drawable.ic_brand_tierra_querida,
+        "tq" to R.drawable.ic_brand_tierra_querida,
         "cine colombia" to R.drawable.ic_brand_cine_colombia,
         "colombiana de cines" to R.drawable.ic_brand_cineprox,
         "cineprox" to R.drawable.ic_brand_cineprox,
