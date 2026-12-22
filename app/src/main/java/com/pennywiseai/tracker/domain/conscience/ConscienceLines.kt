@@ -121,6 +121,12 @@ object ConscienceLines {
         ConscienceLine("repeat_food_04", R.string.conscience_line_repeat_food_04),
         ConscienceLine("repeat_food_05", R.string.conscience_line_repeat_food_05),
         ConscienceLine("repeat_food_06", R.string.conscience_line_repeat_food_06),
+        ConscienceLine("repeat_food_07", R.string.conscience_line_repeat_food_07),
+        ConscienceLine("repeat_food_08", R.string.conscience_line_repeat_food_08),
+        ConscienceLine("repeat_food_09", R.string.conscience_line_repeat_food_09),
+        ConscienceLine("repeat_food_10", R.string.conscience_line_repeat_food_10),
+        ConscienceLine("repeat_food_11", R.string.conscience_line_repeat_food_11),
+        ConscienceLine("repeat_food_12", R.string.conscience_line_repeat_food_12),
     )
 
     private val REPEAT = listOf(
@@ -130,6 +136,12 @@ object ConscienceLines {
         ConscienceLine("repeat_04", R.string.conscience_line_repeat_04),
         ConscienceLine("repeat_05", R.string.conscience_line_repeat_05),
         ConscienceLine("repeat_06", R.string.conscience_line_repeat_06),
+        ConscienceLine("repeat_07", R.string.conscience_line_repeat_07),
+        ConscienceLine("repeat_08", R.string.conscience_line_repeat_08),
+        ConscienceLine("repeat_09", R.string.conscience_line_repeat_09),
+        ConscienceLine("repeat_10", R.string.conscience_line_repeat_10),
+        ConscienceLine("repeat_11", R.string.conscience_line_repeat_11),
+        ConscienceLine("repeat_12", R.string.conscience_line_repeat_12),
     )
 
     private val LATE_NIGHT_FOOD = listOf(
@@ -139,6 +151,11 @@ object ConscienceLines {
         ConscienceLine("late_night_food_04", R.string.conscience_line_late_night_food_04),
         ConscienceLine("late_night_food_05", R.string.conscience_line_late_night_food_05),
         ConscienceLine("late_night_food_06", R.string.conscience_line_late_night_food_06),
+        ConscienceLine("late_night_food_07", R.string.conscience_line_late_night_food_07),
+        ConscienceLine("late_night_food_08", R.string.conscience_line_late_night_food_08),
+        ConscienceLine("late_night_food_09", R.string.conscience_line_late_night_food_09),
+        ConscienceLine("late_night_food_10", R.string.conscience_line_late_night_food_10),
+        ConscienceLine("late_night_food_11", R.string.conscience_line_late_night_food_11),
     )
 
     private val LATE_NIGHT = listOf(
@@ -148,6 +165,10 @@ object ConscienceLines {
         ConscienceLine("late_night_04", R.string.conscience_line_late_night_04),
         ConscienceLine("late_night_05", R.string.conscience_line_late_night_05),
         ConscienceLine("late_night_06", R.string.conscience_line_late_night_06),
+        ConscienceLine("late_night_07", R.string.conscience_line_late_night_07),
+        ConscienceLine("late_night_08", R.string.conscience_line_late_night_08),
+        ConscienceLine("late_night_09", R.string.conscience_line_late_night_09),
+        ConscienceLine("late_night_10", R.string.conscience_line_late_night_10),
     )
 
     private val POSITIVE = listOf(
@@ -159,6 +180,10 @@ object ConscienceLines {
         ConscienceLine("positive_06", R.string.conscience_line_positive_06),
         ConscienceLine("positive_07", R.string.conscience_line_positive_07),
         ConscienceLine("positive_08", R.string.conscience_line_positive_08),
+        ConscienceLine("positive_09", R.string.conscience_line_positive_09),
+        ConscienceLine("positive_10", R.string.conscience_line_positive_10),
+        ConscienceLine("positive_11", R.string.conscience_line_positive_11),
+        ConscienceLine("positive_12", R.string.conscience_line_positive_12),
     )
 
     private val COMEBACK_FOOD = listOf(
@@ -174,6 +199,9 @@ object ConscienceLines {
         ConscienceLine("comeback_food_10", R.string.conscience_line_comeback_food_10),
         ConscienceLine("comeback_food_11", R.string.conscience_line_comeback_food_11),
         ConscienceLine("comeback_food_12", R.string.conscience_line_comeback_food_12),
+        ConscienceLine("comeback_food_13", R.string.conscience_line_comeback_food_13),
+        ConscienceLine("comeback_food_14", R.string.conscience_line_comeback_food_14),
+        ConscienceLine("comeback_food_15", R.string.conscience_line_comeback_food_15),
     )
 
     private val COMEBACK = listOf(
@@ -189,6 +217,9 @@ object ConscienceLines {
         ConscienceLine("comeback_10", R.string.conscience_line_comeback_10),
         ConscienceLine("comeback_11", R.string.conscience_line_comeback_11),
         ConscienceLine("comeback_12", R.string.conscience_line_comeback_12),
+        ConscienceLine("comeback_13", R.string.conscience_line_comeback_13),
+        ConscienceLine("comeback_14", R.string.conscience_line_comeback_14),
+        ConscienceLine("comeback_15", R.string.conscience_line_comeback_15),
     )
 
     private val RECORD_DAY = listOf(
@@ -204,6 +235,9 @@ object ConscienceLines {
         ConscienceLine("record_day_10", R.string.conscience_line_record_day_10),
         ConscienceLine("record_day_11", R.string.conscience_line_record_day_11),
         ConscienceLine("record_day_12", R.string.conscience_line_record_day_12),
+        ConscienceLine("record_day_13", R.string.conscience_line_record_day_13),
+        ConscienceLine("record_day_14", R.string.conscience_line_record_day_14),
+        ConscienceLine("record_day_15", R.string.conscience_line_record_day_15),
     )
 
     private val SPIKE = listOf(
@@ -213,6 +247,12 @@ object ConscienceLines {
         ConscienceLine("spike_04", R.string.conscience_line_spike_04),
         ConscienceLine("spike_05", R.string.conscience_line_spike_05),
         ConscienceLine("spike_06", R.string.conscience_line_spike_06),
+        ConscienceLine("spike_07", R.string.conscience_line_spike_07),
+        ConscienceLine("spike_08", R.string.conscience_line_spike_08),
+        ConscienceLine("spike_09", R.string.conscience_line_spike_09),
+        ConscienceLine("spike_10", R.string.conscience_line_spike_10),
+        ConscienceLine("spike_11", R.string.conscience_line_spike_11),
+        ConscienceLine("spike_12", R.string.conscience_line_spike_12),
     )
 
     private val WEEKLY = listOf(
@@ -222,6 +262,10 @@ object ConscienceLines {
         ConscienceLine("weekly_04", R.string.conscience_line_weekly_04),
         ConscienceLine("weekly_05", R.string.conscience_line_weekly_05),
         ConscienceLine("weekly_06", R.string.conscience_line_weekly_06),
+        ConscienceLine("weekly_07", R.string.conscience_line_weekly_07),
+        ConscienceLine("weekly_08", R.string.conscience_line_weekly_08),
+        ConscienceLine("weekly_09", R.string.conscience_line_weekly_09),
+        ConscienceLine("weekly_10", R.string.conscience_line_weekly_10),
     )
 
     private val HELLO_FOOD = listOf(
@@ -231,6 +275,8 @@ object ConscienceLines {
         ConscienceLine("hello_food_04", R.string.conscience_line_hello_food_04),
         ConscienceLine("hello_food_05", R.string.conscience_line_hello_food_05),
         ConscienceLine("hello_food_06", R.string.conscience_line_hello_food_06),
+        ConscienceLine("hello_food_07", R.string.conscience_line_hello_food_07),
+        ConscienceLine("hello_food_08", R.string.conscience_line_hello_food_08),
     )
 
     private val HELLO = listOf(
@@ -240,5 +286,7 @@ object ConscienceLines {
         ConscienceLine("hello_04", R.string.conscience_line_hello_04),
         ConscienceLine("hello_05", R.string.conscience_line_hello_05),
         ConscienceLine("hello_06", R.string.conscience_line_hello_06),
+        ConscienceLine("hello_07", R.string.conscience_line_hello_07),
+        ConscienceLine("hello_08", R.string.conscience_line_hello_08),
     )
 }
