@@ -44,7 +44,9 @@ agrego lo que faltaba para ese uso personal:
 
 | Qué agrega | Detalle |
 |---|---|
-| Bancos colombianos | Lector de SMS de **Bancolombia** actualizado (remitente 85784, montos en `COP45.900,00` y `$55,000.00`, tarjeta de crédito, compras en USD) y lectores nuevos para **Nequi**, **Nu** y **Ualá**. También lee las notificaciones de las apps de Bancolombia, Nequi, Nu y Ualá (por ahora, el dinero recibido), sin duplicar lo que ya entró por SMS. |
+| Bancos colombianos | Lector de SMS de **Bancolombia** actualizado (remitente 85784, montos en `COP45.900,00` y `$55,000.00`, tarjeta de crédito, compras en USD) y lectores nuevos para **Nequi**, **Nu** y **Ualá**. También lee las notificaciones de las apps de Bancolombia, Nequi, Nu y Ualá (dinero recibido y, en Nu, las compras), sin duplicar lo que ya entró por SMS. Las compras pagadas con Ualá o Nequi descuentan el saldo de la cuenta. |
+| Compras con Nu y Google Wallet | El aviso de Google Wallet de una compra con la tarjeta Nu se registra, y junto con el aviso de Nu cuenta como una sola compra. |
+| Compras repetidas | Dos SMS de compra idénticos (mismo valor y comercio) se registran como dos compras. |
 | Español completo | Los ~1.070 textos que faltaban, en español neutro con términos de Colombia (cupo, extracto, CDT). |
 | Leer correo (Gmail) | En *Ajustes → Datos*: revisa cada 3 horas las alertas de Bancolombia que llegan al correo y registra solo lo que no entró por SMS (sin duplicar). La contraseña de aplicación se guarda cifrada en el celular. |
 | Saldos de Bancolombia | Los avisos "a tu cuenta AHORROS" que no traen número mueven el saldo de la única cuenta de ahorros del banco, y un pago hecho el día del corte paga la factura de ese corte. |
@@ -63,7 +65,7 @@ agrego lo que faltaba para ese uso personal:
 | Sin sección de Ayuda | Se quitaron de Ajustes los enlaces a los canales de PennyWise (FAQ, guía, reportes, Discord y calificar en Play), que no aplican a esta variante. |
 | Sin avisos de propina | En la variante F-Droid, que ya trae todas las funciones Pro desbloqueadas como en el original, se quitaron los avisos de "apoya el desarrollo". El apoyo al autor sigue estando aquí arriba. |
 
-Esta variante está al día con **PennyWise 2.28.0**. La oficial y la de pruebas se compilan siempre
+Esta variante está al día con **PennyWise 2.29.0** (con los cambios posteriores hasta diciembre de 2026). La oficial y la de pruebas se compilan siempre
 sobre la edición con todo desbloqueado: LosandWin no cobra ni invita a pagar.
 
 Todo lo demás es PennyWise tal cual. El README original está en
@@ -106,3 +108,5 @@ traducir al español los textos nuevos y correr `./init.sh` antes de unir.
   código fuente completo en este repositorio.
 - "PennyWise" es el nombre del proyecto original. LosandWin no es una versión oficial ni
   está respaldada por su autor.
+- Los nombres y logos de bancos y comercios son marcas de sus dueños. Se usan solo para
+  identificar los movimientos; LosandWin no está afiliada ni respaldada por ellos.
