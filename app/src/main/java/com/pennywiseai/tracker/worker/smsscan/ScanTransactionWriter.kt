@@ -14,6 +14,7 @@ import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.ledger.BalanceCalculator
 import com.pennywiseai.tracker.data.ledger.routeAtmToCashWallet
 import com.pennywiseai.tracker.data.ledger.walletLeg
+import com.pennywiseai.tracker.data.manager.REPEAT_HASH_PREFIX
 import com.pennywiseai.tracker.data.manager.SmsTransferLinker
 import com.pennywiseai.tracker.data.manager.TransactionDeduplication
 import com.pennywiseai.tracker.data.manager.isDatedBancolombiaAlert
@@ -146,6 +147,8 @@ internal class ScanTransactionWriter(
      * bank, and an account's own SMS for that money takes such a move back.
      */
     private val rowsToSettle: MutableSet<Long> = java.util.concurrent.ConcurrentHashMap.newKeySet(),
+    /** LosandWin: ver distinctIfRepeatPurchase. */
+    private val markRepeat: (ParsedTransaction, ScannedSms) -> ParsedTransaction = { parsed, _ -> parsed },
 ) {
     /** Cached at class level — eliminates a system call on every SMS timestamp conversion. */
     private val systemZone: ZoneId = ZoneId.systemDefault()
@@ -202,7 +205,7 @@ internal class ScanTransactionWriter(
         var pendingBalance: DeferredBalanceUpdate? = null
         val outcome = BankAccountMergeStore.mutationMutex.withLock {
             coroutineScope {
-                val parsed = bankAccountMerges.resolve(parsedInput)
+                val parsed = bankAccountMerges.resolve(markRepeat(parsedInput, sms))
                 val entity = parsed.toEntity()
 
                 // Same gate as the live receiver, including the linked account
@@ -263,7 +266,7 @@ internal class ScanTransactionWriter(
                 //  - a soft-deleted row means the user deleted it — don't resurrect (#703)
                 //  - an active row means it's already booked — don't insert it twice,
                 //    and repair an amount an older parser got wrong (#886)
-                entity.smsBody?.let { body ->
+                entity.smsBody?.takeUnless { entity.transactionHash.startsWith(REPEAT_HASH_PREFIX) }?.let { body ->
                     (
                         transactionRepository.getAnyBySms(body, entity.smsSender)
                             ?: if (isDatedBancolombiaAlert(body, entity.bankName)) {

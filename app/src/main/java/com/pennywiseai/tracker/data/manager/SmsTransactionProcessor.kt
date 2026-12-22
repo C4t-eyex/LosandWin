@@ -137,7 +137,10 @@ class SmsTransactionProcessor @Inject constructor(
             Log.d(TAG, "Parsed transaction: ${parsedTransaction.amount} from ${parsedTransaction.bankName}")
 
             // Save the transaction
-            return saveParsedTransaction(parsedTransaction, body)
+            val distinct = parsedTransaction.distinctIfRepeatPurchase(appContext, timestamp)
+            // Texto sin fecha (Nu, Wallet): solo es la misma compra si además coincide la hora.
+            val window = if (distinct.transactionHash?.startsWith("at:") == true) java.time.Duration.ofSeconds(5) else null
+            return saveParsedTransaction(distinct, body, window)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
             Log.e(TAG, "Error processing SMS", e)
@@ -204,7 +207,7 @@ class SmsTransactionProcessor @Inject constructor(
 
             // Same SMS already stored under an older hash (a parser fix changed the
             // amount): never insert it twice, and repair a known-bad amount. (#886)
-            entity.smsBody?.let { body ->
+            entity.smsBody?.takeUnless { entity.transactionHash.startsWith(REPEAT_HASH_PREFIX) }?.let { body ->
                 val sameSms = if (sameEventWindow != null) {
                     transactionRepository.getAnyBySmsAround(body, entity.smsSender, entity.dateTime, sameEventWindow)
                 } else {

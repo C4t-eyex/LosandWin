@@ -184,7 +184,8 @@ class BankNotificationListenerService : NotificationListenerService() {
         val notificationRepository = entryPoint.bankNotificationRepository()
         val transactionRepository = entryPoint.transactionRepository()
         val senderAlias = gmailMessage?.sender ?: BankNotificationConfig.senderAlias(packageName)
-        val timestamp = sbn.postTime
+        // `when` no cambia si la app vuelve a publicar el mismo aviso; postTime sí.
+        val timestamp = sbn.notification.`when`.takeIf { it > 0 } ?: sbn.postTime
 
         serviceScope.launch {
             var notificationId: Long? = null
@@ -220,7 +221,13 @@ class BankNotificationListenerService : NotificationListenerService() {
                         eventTime.minusMinutes(2),
                         eventTime.plusMinutes(2)
                     )
-                    if (hashMatch || nearby.any { TransactionDeduplication.isSameSourceCharge(it, incoming) }) {
+                    // Una compra con hora en el hash solo se repite desde la otra app, no desde la misma.
+                    val timed = incoming.transactionHash.startsWith("at:")
+                    val sameCharge = nearby.any {
+                        !(timed && it.smsSender == incoming.smsSender) &&
+                            TransactionDeduplication.isSameSourceCharge(it, incoming)
+                    }
+                    if (hashMatch || sameCharge) {
                         Log.d(TAG, "Notification matches existing transaction (dedup)")
                         notificationId?.let { notificationRepository.markProcessed(it, null) }
                         return@launch

@@ -84,6 +84,10 @@ object TransactionDeduplication {
         // multi-currency provider can post £0.24 and €0.24 together).
         if (existing.currency != incoming.currency) return false
         if (existing.merchantName.equals(incoming.merchantName, ignoreCase = true)) return true
+        // LosandWin: Wallet puede escribir el comercio distinto que la app del banco.
+        if ((existing.smsSender == "Google Wallet") != (incoming.smsSender == "Google Wallet")) {
+            return existing.transactionType == incoming.transactionType
+        }
         // LosandWin: la notificación de Nequi no dice quién envió ("Bre-B Nequi"), pero el mismo
         // aviso por Gmail sí: son el mismo movimiento si lo demás coincide.
         return existing.transactionType == incoming.transactionType &&

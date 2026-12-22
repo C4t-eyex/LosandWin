@@ -36,6 +36,8 @@ object BankNotificationConfig {
         // Las claves van en minúscula (isAllowed). Alias = NequiParser / NuParser.
         "com.nequi.mobileapp" to "Nequi",
         "com.nu.production" to "Nu",
+        // Avisa antes que la app del banco al pagar con el celular. Hoy solo se lee la tarjeta Nu.
+        "com.google.android.apps.walletnfcrel" to "Google Wallet",
         "ar.com.bancar.uala" to "Ualá"
     )
 

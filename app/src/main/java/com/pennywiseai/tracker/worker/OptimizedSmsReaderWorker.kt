@@ -14,6 +14,7 @@ import com.pennywiseai.tracker.data.database.withTransaction
 import com.pennywiseai.tracker.data.ledger.cashWallets
 import com.pennywiseai.tracker.data.manager.SmsScanParamsCalculator
 import com.pennywiseai.tracker.data.manager.SmsScanParamsInput
+import com.pennywiseai.tracker.data.manager.distinctIfRepeatPurchase
 import com.pennywiseai.tracker.data.preferences.BankAccountMergeStore
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.ScanPreferences
@@ -307,6 +308,7 @@ class OptimizedSmsReaderWorker @AssistedInject constructor(
                         bankAccountMerges = bankAccountMerges,
                         scanContext = scanContext,
                         rowsToSettle = rowsToSettle,
+                        markRepeat = { parsed, sms -> parsed.distinctIfRepeatPurchase(applicationContext, sms.timestamp) },
                     )
                     val classifier = SmsScanClassifier(
                         recentSinceMillis = recentSinceMillis,
