@@ -384,6 +384,12 @@ dependencies {
 
     // PDFBox Android for PDF statement parsing
     implementation(libs.pdfbox.android)
+    // LosandWin: PDFBox trae BouncyCastle 1.72, con fallos conocidos; se sube la versión.
+    constraints {
+        implementation("org.bouncycastle:bcprov-jdk15to18:1.86")
+        implementation("org.bouncycastle:bcpkix-jdk15to18:1.86")
+        implementation("org.bouncycastle:bcutil-jdk15to18:1.86")
+    }
 
     // Google Play Billing — STANDARD FLAVOR ONLY. F-Droid forbids the
     // proprietary library; its build keeps Pro features unlocked via the
