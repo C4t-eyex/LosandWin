@@ -67,8 +67,9 @@ class NequiParser : BankParser() {
         return if (message.contains("reversamos", ignoreCase = true)) "Reverso Nequi" else "Nequi"
     }
 
-    override fun detectIsCard(message: String): Boolean =
-        SHAPE.find(message)?.groupValues?.get(1)?.lowercase() in setOf("pagaste", "reversamos")
+    // Lo que se paga con Nequi sale de la propia cuenta: marcarlo como tarjeta lo dejaba sin
+    // cuenta asignada y el saldo no se movía.
+    override fun detectIsCard(message: String): Boolean = false
 
     private companion object {
         const val SENDER = "85954"

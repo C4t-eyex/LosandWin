@@ -67,8 +67,9 @@ class UalaParser : BankParser() {
         }
     }
 
-    override fun detectIsCard(message: String): Boolean =
-        SHAPE.find(message)?.groupValues?.get(1).equals("pagaste", ignoreCase = true)
+    // Lo que se paga con Ualá sale de la propia cuenta: marcarlo como tarjeta lo dejaba sin
+    // cuenta asignada y el saldo no se movía.
+    override fun detectIsCard(message: String): Boolean = false
 
     private companion object {
         val SENDERS = setOf("890505", "890509", "890200", "890809")

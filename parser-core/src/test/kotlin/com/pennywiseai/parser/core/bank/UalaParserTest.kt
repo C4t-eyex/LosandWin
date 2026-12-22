@@ -49,7 +49,7 @@ class UalaParserTest {
                     currency = "COP",
                     type = TransactionType.EXPENSE,
                     merchant = "TIENDA EJEMPLO",
-                    isFromCard = true
+                    isFromCard = false
                 )
             ),
             ParserTestCase(
@@ -61,7 +61,7 @@ class UalaParserTest {
                     currency = "COP",
                     type = TransactionType.EXPENSE,
                     merchant = "Streaming Ejemplo",
-                    isFromCard = true
+                    isFromCard = false
                 )
             ),
             ParserTestCase(

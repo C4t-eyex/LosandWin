@@ -25,7 +25,7 @@ class NequiParserTest {
                     currency = "COP",
                     type = TransactionType.EXPENSE,
                     merchant = "TIENDA DIGITAL EJEMPLO",
-                    isFromCard = true
+                    isFromCard = false
                 )
             ),
             ParserTestCase(
