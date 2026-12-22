@@ -35,7 +35,7 @@ android {
         versionCode = 113
         versionName = "2.29.0"
         // LosandWin: versión propia que se muestra en Ajustes (versionName sigue el esquema de PennyWise).
-        buildConfigField("String", "LOSANDWIN_VERSION", "\"1.0.2\"")
+        buildConfigField("String", "LOSANDWIN_VERSION", "\"1.0.3\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
