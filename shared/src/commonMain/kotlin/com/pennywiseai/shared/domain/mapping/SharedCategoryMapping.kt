@@ -431,6 +431,10 @@ object SharedCategoryMapping {
         "clinic",
         "hospital",
         "diagnostic",
+        // "paypal" is a payment processor, not a shop: a subscription billed
+        // through it ("PAYPAL *VUCLIPM") belongs to the merchant behind it.
+        // Excluding it here lets the Entertainment rule further down claim it.
+        "vuclip",
     )
 
     private val SHOPPING_EXTENDED = setOf(
@@ -629,7 +633,11 @@ object SharedCategoryMapping {
         "scope cinemas",
         "cinemas",
         "telegram premium",
-        "anghami"
+        "anghami",
+        // Vuclip (Viu) video on demand, often billed through PayPal. Card SMS
+        // cut the name to "VUCLIPM", which the whole-word match would miss.
+        "vuclip",
+        "vuclipm"
     )
 
     private val HEALTHCARE = setOf(

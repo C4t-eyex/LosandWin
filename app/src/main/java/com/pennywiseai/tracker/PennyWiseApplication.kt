@@ -196,6 +196,7 @@ class PennyWiseApplication : Application(), Configuration.Provider {
                     AmountPrivacy.loaded = true
                 }
         }
+        AppDates.use24Hour = android.text.format.DateFormat.is24HourFormat(this)
         applicationScope.launch {
             userPreferencesRepository.dateFormatStyle.collectLatest { style ->
                 AppDates.dateFormatStyle = style

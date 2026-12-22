@@ -34,12 +34,18 @@ import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 import java.time.format.DateTimeFormatter
 
+/** An export's rows, newest first by date whatever order they came in; ties keep their order. */
+internal fun exportOrder(transactions: List<TransactionEntity>): List<TransactionEntity> =
+    transactions.sortedByDescending { it.dateTime }
+
 @Composable
 fun ExportTransactionsDialog(
     transactions: List<TransactionEntity>,
     onDismiss: () -> Unit,
     viewModel: ExportViewModel = hiltViewModel()
 ) {
+    // The list's on-screen sort must not decide the date range or which rows the free tier gets.
+    val ordered = remember(transactions) { exportOrder(transactions) }
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
@@ -59,7 +65,7 @@ fun ExportTransactionsDialog(
     // unlimited. Truncation is surfaced in the summary card + CTA label so
     // it's never a silent surprise.
     val willTruncate = !isProEntitled && transactions.size > csvLimit
-    val transactionsToExport = if (willTruncate) transactions.take(csvLimit) else transactions
+    val transactionsToExport = if (willTruncate) ordered.take(csvLimit) else ordered
 
     Dialog(onDismissRequest = {
         if (exportState !is ExportState.Exporting) {
@@ -153,8 +159,8 @@ fun ExportTransactionsDialog(
                                 Spacer(modifier = Modifier.height(8.dp))
 
                                 val dateFormatter = AppDates.dateFormatter()
-                                val startDate = transactions.last().dateTime.format(dateFormatter)
-                                val endDate = transactions.first().dateTime.format(dateFormatter)
+                                val startDate = ordered.last().dateTime.format(dateFormatter)
+                                val endDate = ordered.first().dateTime.format(dateFormatter)
 
                                 Column(
                                     modifier = Modifier.fillMaxWidth()
@@ -217,7 +223,7 @@ fun ExportTransactionsDialog(
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = state.message,
+                            text = java.text.NumberFormat.getPercentInstance().format(state.progress),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -277,7 +283,7 @@ fun ExportTransactionsDialog(
 
                     is ExportState.Error -> {
                         Text(
-                            text = state.message,
+                            text = stringResource(R.string.txn_export_error_message),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center
