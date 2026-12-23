@@ -1,5 +1,6 @@
 package com.pennywiseai.tracker.presentation.settings
 
+import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,7 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.documentfile.provider.DocumentFile
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkInfo
@@ -36,13 +40,14 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
         onResult = { uri -> uri?.let { viewModel.onFolderSelected(it) } }
     )
     val hasFolder = !treeUri.isNullOrBlank()
+    val context = LocalContext.current
 
     SectionHeaderV2(title = stringResource(R.string.pc_export_header))
     SettingsGroup {
         SettingsNavItem(
             icon = Icons.Default.FolderOpen,
             title = stringResource(R.string.pc_export_folder_title),
-            subtitle = treeUri?.let { folderName(it) } ?: stringResource(R.string.pc_export_folder_none),
+            subtitle = treeUri?.let { uri -> remember(uri) { folderName(context, uri) } } ?: stringResource(R.string.pc_export_folder_none),
             onClick = { folderLauncher.launch(null) },
             position = ListItemPosition.Top
         )
@@ -84,5 +89,7 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
 }
 
 /** Último tramo legible de la carpeta elegida (p. ej. "My Drive/LosandWin"). */
-private fun folderName(treeUri: String): String =
-    Uri.decode(treeUri).substringAfterLast(':').ifBlank { Uri.decode(treeUri) }
+// Drive entrega un identificador opaco en la URI: el nombre visible lo da DocumentFile.
+private fun folderName(context: Context, treeUri: String): String =
+    DocumentFile.fromTreeUri(context, Uri.parse(treeUri))?.name
+        ?: Uri.decode(treeUri).substringAfterLast(':').ifBlank { Uri.decode(treeUri) }
