@@ -22,6 +22,10 @@ object PcExportFormatter {
         val version: Int = FORMAT_VERSION,
         val exportedAt: String = "",
         val transactions: List<PcTransaction> = emptyList(),
+        val categories: List<PcCategory> = emptyList(),
+        val brands: Map<String, String> = emptyMap(),
+        val logos: Map<String, String> = emptyMap(),
+        val appearance: PcAppearance? = null,
     )
 
     @Serializable
@@ -48,12 +52,22 @@ object PcExportFormatter {
     // Formato fijo con segundos: LocalDateTime.toString() los omite cuando son cero.
     private val dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
 
-    fun format(transactions: List<TransactionEntity>, exportedAt: LocalDateTime): String =
+    fun format(
+        transactions: List<TransactionEntity>,
+        exportedAt: LocalDateTime,
+        extra: PcPersonalization = PcPersonalization(),
+    ): String = encode(transactions, exportedAt.format(dateFormat), extra)
+
+    private fun encode(transactions: List<TransactionEntity>, exportedAt: String, extra: PcPersonalization) =
         json.encodeToString(
             PcExportFile.serializer(),
             PcExportFile(
-                exportedAt = exportedAt.format(dateFormat),
+                exportedAt = exportedAt,
                 transactions = transactions.map { it.toPc() },
+                categories = extra.categories,
+                brands = extra.brands,
+                logos = extra.logos,
+                appearance = extra.appearance,
             ),
         )
 
@@ -61,8 +75,11 @@ object PcExportFormatter {
      * Huella (SHA-256) de los movimientos que se enviarían, sin la hora del envío:
      * si no cambia, el envío diario no reescribe el archivo (ahorra batería y datos).
      */
-    fun fingerprint(transactions: List<TransactionEntity>): String {
-        val text = json.encodeToString(PcExportFile.serializer(), PcExportFile(transactions = transactions.map { it.toPc() }))
+    fun fingerprint(
+        transactions: List<TransactionEntity>,
+        extra: PcPersonalization = PcPersonalization(),
+    ): String {
+        val text = encode(transactions, "", extra)
         return java.security.MessageDigest.getInstance("SHA-256")
             .digest(text.toByteArray())
             .joinToString("") { "%02x".format(it) }

@@ -8,6 +8,7 @@ import androidx.work.WorkerParameters
 import com.pennywiseai.tracker.backup.folder.FolderBackupWriter
 import com.pennywiseai.tracker.data.pcexport.PcExportFormatter
 import com.pennywiseai.tracker.data.pcexport.PcExportPreferences
+import com.pennywiseai.tracker.data.pcexport.PcPersonalizationReader
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -26,7 +27,8 @@ class PcExportWorker @AssistedInject constructor(
     @Assisted workerParams: WorkerParameters,
     private val transactionRepository: TransactionRepository,
     private val folderWriter: FolderBackupWriter,
-    private val preferences: PcExportPreferences
+    private val preferences: PcExportPreferences,
+    private val personalization: PcPersonalizationReader
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
@@ -42,14 +44,15 @@ class PcExportWorker @AssistedInject constructor(
 
         val transactions = transactionRepository.getAllTransactionsList()
         // El envío diario no reescribe el archivo si nada cambió; "Enviar ahora" siempre envía.
-        val fingerprint = PcExportFormatter.fingerprint(transactions)
+        val extra = personalization.read(transactions.map { it.merchantName })
+        val fingerprint = PcExportFormatter.fingerprint(transactions, extra)
         val forced = inputData.getBoolean(KEY_FORCE, false)
         if (!forced && fingerprint == preferences.lastFingerprint.first()) {
             Log.d(TAG, "Sin cambios desde el último envío; no se reescribe")
             return Result.success()
         }
 
-        val json = PcExportFormatter.format(transactions, LocalDateTime.now())
+        val json = PcExportFormatter.format(transactions, LocalDateTime.now(), extra)
         val file = File(applicationContext.cacheDir, FILE_NAME)
         val result = try {
             file.writeText(json)
