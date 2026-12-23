@@ -292,4 +292,7 @@
     <string name="card_bill_pay_date">Último día de pago</string>
     <string name="statement_ask_title">🔔 Toc, toc, toc…</string>
     <string name="statement_ask_text">¿De cuánto fue el extracto de %1$s esta vez? Anótalo para hacerle seguimiento.</string>
+    <string name="budget_edit_use_average">Usar tu media: %1$s</string>
+    <string name="average_alert_title">Gastaste más de lo usual</string>
+    <string name="average_alert_recap_title">El mes pasado te pasaste en</string>
 </resources>

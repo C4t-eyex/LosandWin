@@ -36,6 +36,9 @@ interface NotificationPreferences {
 
     suspend fun setBudgetAlertsEnabled(enabled: Boolean)
 
+    /** True at most once for this [key] and [month]. */
+    suspend fun claimAverageAlert(key: String, month: String): Boolean
+
     /** True at most once for this budget, [window] and [tier], across concurrent checks. */
     suspend fun claimBudgetAlert(budgetId: Long, window: String, tier: BudgetAlertTier): Boolean
 

@@ -106,5 +106,6 @@ worker -> core
 worker -> data
 worker -> domain
 worker -> receiver
+worker -> ui
 worker -> utils
 worker -> widget

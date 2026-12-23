@@ -9,11 +9,15 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.BudgetGroupType
 import com.pennywiseai.tracker.data.preferences.IgnoredAccountsStore
 import com.pennywiseai.tracker.data.preferences.NotificationPreferences
+import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
 import com.pennywiseai.tracker.data.repository.BudgetSummaryProvider
+import com.pennywiseai.tracker.data.repository.TransactionRepository
+import com.pennywiseai.tracker.domain.spending.CategoryAverages
 import com.pennywiseai.tracker.domain.spending.MoneyAlertRules
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -31,8 +35,34 @@ class MoneyAlertChecker @Inject constructor(
     private val budgetSummaryProvider: BudgetSummaryProvider,
     private val accountBalanceRepository: AccountBalanceRepository,
     private val userPreferencesRepository: NotificationPreferences,
-    private val ignoredAccountsStore: IgnoredAccountsStore
+    private val ignoredAccountsStore: IgnoredAccountsStore,
+    private val transactionRepository: TransactionRepository,
+    private val currencyPreferences: UserPreferencesRepository
 ) {
+    /**
+     * Categories spending more than they usually do: told once a month each, plus
+     * one recap of the month that closed. Base currency only, never a mix.
+     */
+    suspend fun checkAverages() {
+        val today = LocalDate.now()
+        val month = YearMonth.from(today)
+        val currency = currencyPreferences.baseCurrency.first()
+        val byMonth = CategoryAverages.byMonth(
+            transactionRepository
+                .getTransactionsWithSplitsFiltered(month.minusMonths(4).atDay(1), today, currency)
+                .first()
+        )
+        val recap = CategoryAverages.exceeded(month.minusMonths(1), byMonth)
+        if (userPreferencesRepository.claimAverageAlert("summary", month.toString()) && recap.isNotEmpty()) {
+            MoneyAlertNotifications.showAverageAlert(context, R.string.average_alert_recap_title, recap)
+        }
+        val over = CategoryAverages.exceeded(month, byMonth)
+            .filter { userPreferencesRepository.claimAverageAlert(it, month.toString()) }
+        if (over.isNotEmpty()) {
+            MoneyAlertNotifications.showAverageAlert(context, R.string.average_alert_title, over)
+        }
+    }
+
     /**
      * Each LIMIT budget, as the Budgets screen sees it. With [notify] off this
      * only records what is already true, so turning the alerts on doesn't
@@ -101,6 +131,8 @@ class MoneyAlertWorker @AssistedInject constructor(
             if (userPreferencesRepository.budgetAlertsEnabled.first()) {
                 runCatching { moneyAlertChecker.checkBudgets(notify = true) }
                     .onFailure { Log.e(TAG, "Budget alert check failed", it) }
+                runCatching { moneyAlertChecker.checkAverages() }
+                    .onFailure { Log.e(TAG, "Average alert check failed", it) }
             }
             runCatching { moneyAlertChecker.checkManualBalances() }
                 .onFailure { Log.e(TAG, "Manual balance check failed", it) }

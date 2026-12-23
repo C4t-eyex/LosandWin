@@ -1,4 +1,4 @@
-package com.pennywiseai.tracker.data.pcexport
+package com.pennywiseai.tracker.ui.pcexport
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -10,6 +10,11 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
+import com.pennywiseai.tracker.data.pcexport.PcAppearance
+import com.pennywiseai.tracker.data.pcexport.PcCategory
+import com.pennywiseai.tracker.data.pcexport.PcPersonalization
+import com.pennywiseai.tracker.data.pcexport.PcPersonalizationSource
+import com.pennywiseai.tracker.data.pcexport.toSvgPath
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
@@ -17,7 +22,11 @@ import com.pennywiseai.tracker.ui.icons.BrandIcons
 import com.pennywiseai.tracker.ui.icons.CategoryIconLibrary
 import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.ui.theme.fixedColorScheme
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.first
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
@@ -26,8 +35,8 @@ class PcPersonalizationReader @Inject constructor(
     @ApplicationContext private val context: Context,
     private val categoryRepository: CategoryRepository,
     private val userPreferences: UserPreferencesRepository,
-) {
-    suspend fun read(merchants: Collection<String>): PcPersonalization {
+) : PcPersonalizationSource {
+    override suspend fun read(merchants: Collection<String>): PcPersonalization {
         val brands = merchants.distinct()
             .mapNotNull { name -> BrandIcons.brandKey(name)?.let { name to it } }
             .toMap()
@@ -85,4 +94,11 @@ class PcPersonalizationReader @Inject constructor(
     private companion object {
         const val LOGO_SIZE = 64
     }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class PcPersonalizationModule {
+    @Binds
+    abstract fun source(reader: PcPersonalizationReader): PcPersonalizationSource
 }

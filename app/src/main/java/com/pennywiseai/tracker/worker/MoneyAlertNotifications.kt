@@ -12,6 +12,7 @@ import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.data.database.entity.AccountBalanceEntity
 import com.pennywiseai.tracker.data.repository.BudgetGroupSpending
 import com.pennywiseai.tracker.domain.spending.BudgetAlertTier
+import com.pennywiseai.tracker.ui.icons.CategoryMapping
 import com.pennywiseai.tracker.utils.CurrencyFormatter
 import com.pennywiseai.tracker.utils.bidiIsolate
 import com.pennywiseai.tracker.utils.inAppLanguage
@@ -59,6 +60,17 @@ object MoneyAlertNotifications {
     }
 
     /** Opens Home, where the account's card already shows red. */
+    fun showAverageAlert(context: Context, titleRes: Int, categories: List<String>) {
+        val res = context.inAppLanguage()
+        val names = categories.joinToString { res.bidiIsolate(CategoryMapping.labelRes(it)?.let(res::getString) ?: it) }
+        val intent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            data = "pennywise-alert://budgets".toUri()
+            putExtra(MainActivity.EXTRA_OPEN_BUDGETS, true)
+        }
+        post(context, "average", titleRes, res.getString(titleRes), names, intent)
+    }
+
     fun showLowBalance(context: Context, account: AccountBalanceEntity) {
         val res = context.inAppLanguage()
         val currency = account.resolvedCurrency

@@ -235,4 +235,7 @@
     <string name="card_bill_pay_date">Last day to pay</string>
     <string name="statement_ask_title">🔔 Knock, knock, knock…</string>
     <string name="statement_ask_text">How much was the %1$s statement this time? Note it down to keep track.</string>
+    <string name="budget_edit_use_average">Use your average: %1$s</string>
+    <string name="average_alert_title">Above your usual spending</string>
+    <string name="average_alert_recap_title">Last month went over your usual</string>
 </resources>

@@ -32,7 +32,7 @@ class MoneyAlertCheckerTest {
     private val balances = mockk<AccountBalanceRepository>()
     private val preferences = mockk<UserPreferencesRepository>()
     private val ignoredStore = mockk<IgnoredAccountsStore>()
-    private val checker = MoneyAlertChecker(mockk(), mockk(), balances, preferences, ignoredStore)
+    private val checker = MoneyAlertChecker(mockk(), mockk(), balances, preferences, ignoredStore, mockk(), preferences)
 
     @Before
     fun setUp() {

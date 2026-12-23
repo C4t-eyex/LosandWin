@@ -8,7 +8,7 @@ import androidx.work.WorkerParameters
 import com.pennywiseai.tracker.backup.folder.FolderBackupWriter
 import com.pennywiseai.tracker.data.pcexport.PcExportFormatter
 import com.pennywiseai.tracker.data.pcexport.PcExportPreferences
-import com.pennywiseai.tracker.data.pcexport.PcPersonalizationReader
+import com.pennywiseai.tracker.data.pcexport.PcPersonalizationSource
 import com.pennywiseai.tracker.data.repository.TransactionRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -28,7 +28,7 @@ class PcExportWorker @AssistedInject constructor(
     private val transactionRepository: TransactionRepository,
     private val folderWriter: FolderBackupWriter,
     private val preferences: PcExportPreferences,
-    private val personalization: PcPersonalizationReader
+    private val personalization: PcPersonalizationSource
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {

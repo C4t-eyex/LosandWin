@@ -684,6 +684,18 @@ open class UserPreferencesRepository internal constructor(
      * Stays on this device, outside backups: a restore can only cost one more true alert.
      */
     // ponytail: a deleted budget leaves its short key behind; sweep if budgets ever churn.
+    override suspend fun claimAverageAlert(key: String, month: String): Boolean {
+        val preference = stringPreferencesKey("average_alert_$key")
+        var claimed = false
+        dataStore.edit { preferences ->
+            if (preferences[preference] != month) {
+                preferences[preference] = month
+                claimed = true
+            }
+        }
+        return claimed
+    }
+
     override suspend fun claimBudgetAlert(budgetId: Long, window: String, tier: BudgetAlertTier): Boolean {
         val key = stringPreferencesKey("budget_alert_$budgetId")
         var claimed = false

@@ -22,6 +22,7 @@ import com.pennywiseai.tracker.domain.model.BudgetCycle
 import com.pennywiseai.tracker.domain.model.BudgetScope
 import com.pennywiseai.tracker.domain.model.BudgetScopes
 import com.pennywiseai.tracker.domain.spending.BudgetRollover
+import com.pennywiseai.tracker.domain.spending.CategoryAverages
 import com.pennywiseai.tracker.utils.inAppLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -41,7 +42,9 @@ data class CategoryBudgetItem(
     val amount: BigDecimal,
     val currentSpending: BigDecimal = BigDecimal.ZERO,
     /** Non-null → this row is a transaction-type bucket (e.g. "INVESTMENT"). */
-    val matchType: String? = null
+    val matchType: String? = null,
+    /** What this category usually costs a month; zero without enough history. */
+    val average: BigDecimal = BigDecimal.ZERO
 )
 
 /** A trackable transaction-type bucket offered in the add-bucket menu. */
@@ -60,6 +63,7 @@ data class BudgetGroupEditUiState(
     val availableTypeBuckets: List<TypeBucketOption> = emptyList(),
     /** Each category's own spending this month, its sub-categories' not in it. */
     val categorySpending: Map<String, BigDecimal> = emptyMap(),
+    val categoryAverages: Map<String, BigDecimal> = emptyMap(),
     /** Sub-category → parent name, for the rows' "Spent" hints ([withSpentHints]). */
     val parentOf: Map<String, String> = emptyMap(),
     val typeSpending: Map<String, BigDecimal> = emptyMap(),
@@ -147,6 +151,9 @@ data class BudgetGroupEditUiState(
             categories = categories.map { item ->
                 if (item.matchType != null) item.copy(currentSpending = typeSpending[item.matchType] ?: BigDecimal.ZERO)
                 else item.copy(
+                    average = categoryAverages.entries.fold(BigDecimal.ZERO) { sum, (name, amount) ->
+                        if (name == item.categoryName || lineOf[name] == item.categoryName) sum + amount else sum
+                    },
                     currentSpending = categorySpending.entries.fold(BigDecimal.ZERO) { sum, (name, amount) ->
                         if (name == item.categoryName || lineOf[name] == item.categoryName) sum + amount else sum
                     }
@@ -205,6 +212,14 @@ class BudgetGroupEditViewModel @Inject constructor(
                 transactionRepository.getTransactionsWithSplitsFiltered(startDate, endDate, currency).first()
             }
             val scopes = budgetGroupRepository.scopes().first()
+            val averages = CategoryAverages.before(
+                yearMonth,
+                CategoryAverages.byMonth(
+                    transactionRepository.getTransactionsWithSplitsFiltered(
+                        yearMonth.minusMonths(3).atDay(1), yearMonth.minusMonths(1).atEndOfMonth(), currency
+                    ).first()
+                )
+            )
 
             if (groupId > 0) {
                 val groups = budgetGroupRepository.getActiveGroups().first()
@@ -229,6 +244,7 @@ class BudgetGroupEditViewModel @Inject constructor(
                         overallAmount = if (b.limitAmount.compareTo(BigDecimal.ZERO) == 0) "" else b.limitAmount.toPlainString(),
                         categories = assignedCategories,
                         categorySpending = categorySpending,
+                        categoryAverages = averages,
                         typeSpending = typeSpending,
                         // Read as the base currency whatever the column says, as every
                         // budget screen reads it; saving puts the column right.
@@ -267,6 +283,7 @@ class BudgetGroupEditViewModel @Inject constructor(
                     name = context.inAppLanguage().getString(R.string.budget_group_default_monthly),
                     currency = currency,
                     categorySpending = categorySpending,
+                    categoryAverages = averages,
                     typeSpending = typeSpending,
                     // Creating: default to Monthly anchored to the user's
                     // global budget cycle start day. The user can flip the

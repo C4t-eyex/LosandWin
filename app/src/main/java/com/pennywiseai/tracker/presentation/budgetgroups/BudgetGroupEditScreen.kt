@@ -2,6 +2,7 @@ package com.pennywiseai.tracker.presentation.budgetgroups
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -636,7 +637,22 @@ private fun CategoryLimitRow(
                 label = { Text(stringResource(R.string.plan_budget_category_limit)) },
                 prefix = { Text(CurrencyFormatter.getCurrencySymbol(currency)) },
                 isError = sum?.isError == true,
-                supportingText = sum.orSupporting(),
+                supportingText = sum.orSupporting() ?: item.average
+                    .takeIf { it.signum() > 0 }
+                    ?.let { usual ->
+                        {
+                            Text(
+                                stringResource(
+                                    R.string.budget_edit_use_average,
+                                    CurrencyFormatter.formatCurrency(usual, currency)
+                                ),
+                                modifier = Modifier.clickable {
+                                    amountText = usual.toPlainString()
+                                    onAmountChange(usual)
+                                }
+                            )
+                        }
+                    },
                 lineLimits = TextFieldLineLimits.SingleLine,
                 modifier = fieldModifier.then(entry.modifier),
                 textStyle = MaterialTheme.typography.bodyLarge.money(),
