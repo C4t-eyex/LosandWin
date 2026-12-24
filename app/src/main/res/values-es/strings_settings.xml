@@ -514,7 +514,7 @@
     <string name="settings_hub_advanced">Avanzado</string>
     <string name="settings_hub_app">App</string>
     <string name="settings_hub_help">Ayuda</string>
-    <string name="settings_profile_privacy_pill">Tus datos nunca salen de este teléfono</string>
+    <string name="settings_profile_privacy_pill">Tus datos están en este celular</string>
     <string name="settings_profile_privacy_pill_sharing">Solo se comparten donde lo activaste</string>
     <string name="settings_profile_edit">Editar perfil</string>
     <string name="settings_profile_picture">Imagen</string>
@@ -560,7 +560,7 @@
     <string name="settings_formats_intro">Elige cómo se ven los textos, los montos y las fechas en la app.</string>
     <string name="settings_notifications_intro">Elige de qué te avisa LosandWin. Cada tipo de alerta también se puede silenciar por separado en los ajustes del sistema.</string>
     <string name="settings_security_intro">Mantén tus finanzas privadas cuando otra persona tenga tu teléfono.</string>
-    <string name="settings_data_intro">Tus datos solo viven en este teléfono, así que haz una copia antes de cambiar o restablecer tu dispositivo.</string>
+    <string name="settings_data_intro">Tus datos están en este celular, así que haz una copia antes de cambiar o restablecer tu dispositivo.</string>
     <string name="settings_ai_intro">El chat con IA funciona por completo en tu teléfono. Las apps de IA conectadas solo pueden leer tus datos mientras lo permitas.</string>
     <string name="settings_developer_intro">Herramientas para usuarios técnicos. Los webhooks envían los datos que elijas a un servidor que tú escojas.</string>
     <string name="settings_language_subtitle_device">Sigue el idioma de tu teléfono</string>

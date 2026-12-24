@@ -7,6 +7,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -25,13 +26,20 @@ import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.*
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -211,6 +219,7 @@ fun SettingsScreen(
             SettingsProfileHeader(
                 state = hub,
                 isPro = isProEntitled,
+                onDisconnectWeb = hubViewModel::disconnectWeb,
                 onEdit = { showEditProfile = true },
                 modifier = Modifier.onSizeChanged { profileHeight = it.height },
             )
@@ -454,7 +463,13 @@ private fun SettingsGroupHeader(title: String) {
 
 /** The user, big and centred, with the app's one promise under their name. Tapping them edits them. */
 @Composable
-private fun SettingsProfileHeader(state: SettingsHubState, isPro: Boolean, onEdit: () -> Unit, modifier: Modifier = Modifier) {
+private fun SettingsProfileHeader(
+    state: SettingsHubState,
+    isPro: Boolean,
+    onEdit: () -> Unit,
+    onDisconnectWeb: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -510,7 +525,11 @@ private fun SettingsProfileHeader(state: SettingsHubState, isPro: Boolean, onEdi
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 // LosandWin: todo viene desbloqueado, así que no hay sello de Pro.
-                state.isSharing?.let { PrivacyPill(isSharing = it) }
+                if (state.webConnected) {
+                    WebConnectedPill(onDisconnect = onDisconnectWeb)
+                } else {
+                    state.isSharing?.let { PrivacyPill(isSharing = it) }
+                }
             }
         }
     }
@@ -542,6 +561,44 @@ private fun PrivacyPill(isSharing: Boolean) {
                 style = MaterialTheme.typography.labelLarge,
             )
         }
+    }
+}
+
+/** LosandWin: conectado a la web, en azul. Al tocarlo se ofrece desconectar y vuelve el candado. */
+@Composable
+private fun WebConnectedPill(onDisconnect: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    val blue = if (isSystemInDarkTheme()) Color(0xFF8AB4F8) else Color(0xFF1A73E8)
+    Surface(
+        onClick = { asking = true },
+        shape = MaterialTheme.shapes.extraLarge,
+        color = blue.copy(alpha = Dimensions.Alpha.categoryTint),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = Spacing.smd, vertical = Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Default.CloudDone, contentDescription = null, tint = blue, modifier = Modifier.size(Dimensions.Icon.small))
+            Text(stringResource(R.string.pc_export_connected), style = MaterialTheme.typography.labelLarge, color = blue)
+        }
+    }
+    if (asking) {
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.pc_export_disconnect_title)) },
+            text = { Text(stringResource(R.string.pc_export_disconnect_text)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    onDisconnect()
+                }) { Text(stringResource(R.string.pc_export_disconnect)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { asking = false }) { Text(stringResource(R.string.pc_export_web_cancel)) }
+            },
+        )
     }
 }
 

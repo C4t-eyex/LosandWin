@@ -377,7 +377,7 @@
     <string name="settings_hub_help">Help</string>
 
     <!-- Settings hub: the profile block and shortcut tiles -->
-    <string name="settings_profile_privacy_pill">Your data never leaves this phone</string>
+    <string name="settings_profile_privacy_pill">Your data is on this phone</string>
     <string name="settings_profile_privacy_pill_sharing">Shared only where you turned it on</string>
     <string name="settings_profile_pro_pill">Pro</string>
     <string name="settings_profile_edit">Edit profile</string>
@@ -426,7 +426,7 @@
     <string name="settings_formats_intro">Choose how text, amounts and dates appear across the app.</string>
     <string name="settings_notifications_intro">Choose what LosandWin tells you about. Each alert type can also be silenced on its own in system settings.</string>
     <string name="settings_security_intro">Keep your finances private when someone else has your phone.</string>
-    <string name="settings_data_intro">Your data lives only on this phone, so back it up before you switch or reset your device.</string>
+    <string name="settings_data_intro">Your data is on this phone, so back it up before you switch or reset your device.</string>
     <string name="settings_ai_intro">AI chat runs entirely on your phone. Connected AI apps can read your data only while you allow it.</string>
     <string name="settings_developer_intro">Tools for technical users. Webhooks send the data you select to a server you choose.</string>
 

@@ -40,6 +40,15 @@ class WebPcExportDestination @Inject constructor(
         null
     }
 
+    /** Dirección https de la web (la fija o la publicada); null si no hay. */
+    internal suspend fun address(key: String): String? {
+        val fixed = preferences.webUrl.first().orEmpty()
+        return withContext(Dispatchers.IO) {
+            // La clave y los movimientos nunca viajan sin cifrar.
+            fixed.ifBlank { discover(key).orEmpty() }.trimEnd('/').takeIf { it.startsWith("https://") }
+        }
+    }
+
     override suspend fun send(file: File): PcExportDestination.Outcome {
         val fixed = preferences.webUrl.first().orEmpty()
         val key = preferences.webKey.first().orEmpty()
@@ -47,10 +56,9 @@ class WebPcExportDestination @Inject constructor(
         val print = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
             .take(4).joinToString("") { "%02x".format(it) }
         exportLog("web: clave largo=${key.length} huella=$print direcciónFija=${fixed.isNotBlank()}")
+        val address = address(key)
         return withContext(Dispatchers.IO) {
-            val address = fixed.ifBlank { discover(key).orEmpty() }.trimEnd('/')
-            // La clave y los movimientos nunca viajan sin cifrar.
-            if (!address.startsWith("https://")) {
+            if (address == null) {
                 exportLog("web: sin dirección https válida")
                 return@withContext PcExportDestination.Outcome.FAILED
             }

@@ -6,9 +6,13 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.AlertDialog
@@ -17,10 +21,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -30,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkInfo
 import com.pennywiseai.tracker.R
+import com.pennywiseai.tracker.data.pcexport.UsageRecords
 import com.pennywiseai.tracker.ui.components.cards.ListItemPosition
 import com.pennywiseai.tracker.ui.components.cards.SectionHeaderV2
 import com.pennywiseai.tracker.utils.AppDates
@@ -52,6 +59,8 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
     val webUrl by viewModel.webUrl.collectAsStateWithLifecycle(initialValue = null)
     val webKey by viewModel.webKey.collectAsStateWithLifecycle(initialValue = null)
     var editingWeb by remember { mutableStateOf(false) }
+    val usageSharing by viewModel.usageSharing.collectAsStateWithLifecycle(initialValue = false)
+    var askingUsage by remember { mutableStateOf(false) }
     val hasFolder = !treeUri.isNullOrBlank()
     val hasWeb = !webKey.isNullOrBlank()
     val hasDestination = hasFolder || hasWeb
@@ -76,6 +85,15 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
             },
             onClick = { editingWeb = true },
             position = ListItemPosition.Middle
+        )
+        SettingsSwitchRow(
+            icon = Icons.Default.Insights,
+            title = stringResource(R.string.pc_export_usage_title),
+            subtitle = stringResource(R.string.pc_export_usage_subtitle),
+            checked = usageSharing,
+            onCheckedChange = { if (it) askingUsage = true else viewModel.setUsageSharing(false) },
+            position = ListItemPosition.Middle,
+            enabled = hasWeb
         )
         SettingsSwitchRow(
             icon = Icons.Default.Schedule,
@@ -112,6 +130,17 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+
+    if (askingUsage) {
+        UsageConsentDialog(
+            preview = viewModel::usagePreview,
+            onDismiss = { askingUsage = false },
+            onAccept = {
+                viewModel.setUsageSharing(true)
+                askingUsage = false
+            }
+        )
+    }
 
     if (editingWeb) {
         WebDestinationDialog(
@@ -160,6 +189,50 @@ private fun WebDestinationDialog(
         confirmButton = {
             TextButton(enabled = valid, onClick = { onSave(url, key) }) {
                 Text(stringResource(R.string.pc_export_web_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.pc_export_web_cancel)) }
+        }
+    )
+}
+
+/** Consentimiento: dice qué se envía y muestra los registros antes de aceptar. */
+@Composable
+private fun UsageConsentDialog(
+    preview: suspend () -> List<UsageRecords.Row>,
+    onDismiss: () -> Unit,
+    onAccept: () -> Unit
+) {
+    var rows by remember { mutableStateOf<List<UsageRecords.Row>?>(null) }
+    LaunchedEffect(Unit) { rows = preview() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.pc_export_usage_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.pc_export_usage_consent))
+                rows?.let { list ->
+                    Text(
+                        stringResource(R.string.pc_export_usage_preview, list.size),
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    LazyColumn(modifier = Modifier.heightIn(max = 200.dp)) {
+                        items(list) {
+                            Text(
+                                listOf(it.merchant, it.category, it.bank).filter(String::isNotBlank)
+                                    .joinToString(" · ") + " ×" + it.count,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        // Solo se puede aceptar cuando ya se ve lo que se va a enviar.
+        confirmButton = {
+            TextButton(enabled = rows != null, onClick = onAccept) {
+                Text(stringResource(R.string.pc_export_usage_accept))
             }
         },
         dismissButton = {

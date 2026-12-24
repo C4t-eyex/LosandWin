@@ -36,7 +36,7 @@ data class PcPersonalization(
     val logos: Map<String, String> = emptyMap(),
     val appearance: PcAppearance? = null,
     val userName: String? = null,
-    /** Foto de perfil, PNG 128 px en base64. */
+    /** Foto de perfil, WebP 384 px en base64. */
     val photo: String? = null,
 )
 

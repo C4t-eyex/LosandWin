@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pennywiseai.tracker.R
 import com.pennywiseai.tracker.aiaccess.AiSessionState
+import com.pennywiseai.tracker.data.pcexport.PcExportPreferences
 import com.pennywiseai.tracker.data.preferences.DEFAULT_USER_NAME
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.AccountBalanceRepository
@@ -39,6 +40,7 @@ import javax.inject.Inject
 class SettingsHubViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val pcExport: PcExportPreferences,
     accountBalanceRepository: AccountBalanceRepository,
     ruleRepository: RuleRepository,
     categoryRepository: CategoryRepository,
@@ -71,7 +73,14 @@ class SettingsHubViewModel @Inject constructor(
             isSharing = sharing,
             isLoaded = true,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsHubState())
+    }
+        // LosandWin: el sello del perfil dice si el teléfono está conectado a la web.
+        .combine(pcExport.webKey) { state, key -> state.copy(webConnected = !key.isNullOrBlank()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SettingsHubState())
+
+    fun disconnectWeb() {
+        viewModelScope.launch { pcExport.disconnectWeb() }
+    }
 
     // Imports and saves take turns, so a save's sweep can't delete a photo a newer
     // editor has just imported.
@@ -118,6 +127,7 @@ data class SettingsHubState(
     val categoryCount: Int? = null,
     /** A webhook or AI access is on, so some data does leave the phone. Null until known. */
     val isSharing: Boolean? = null,
+    val webConnected: Boolean = false,
     /** False until the stored profile has been read; editing waits for it. */
     val isLoaded: Boolean = false,
 )

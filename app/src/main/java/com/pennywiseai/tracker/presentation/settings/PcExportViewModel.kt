@@ -8,11 +8,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.work.WorkInfo
 import com.pennywiseai.tracker.data.pcexport.PcExportPreferences
+import com.pennywiseai.tracker.data.pcexport.UsageRecords
+import com.pennywiseai.tracker.data.repository.TransactionRepository
 import com.pennywiseai.tracker.worker.PcExportScheduler
+import com.pennywiseai.tracker.worker.UsagePcExportDestination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -21,7 +25,9 @@ import javax.inject.Inject
 class PcExportViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val preferences: PcExportPreferences,
-    private val scheduler: PcExportScheduler
+    private val scheduler: PcExportScheduler,
+    private val transactionRepository: TransactionRepository,
+    private val usage: UsagePcExportDestination
 ) : ViewModel() {
 
     val treeUri: Flow<String?> = preferences.treeUri
@@ -30,6 +36,20 @@ class PcExportViewModel @Inject constructor(
     val dailyEnabled: Flow<Boolean> = preferences.dailyEnabled
     val lastExportAt: Flow<Long?> = preferences.lastExportAt
     val sendNowState: Flow<WorkInfo.State?> = scheduler.sendNowState()
+
+    val usageSharing: Flow<Boolean> = preferences.usageSource.map { it != null }
+
+    /** Lo que se enviaría, para que la persona lo revise antes de aceptar. */
+    suspend fun usagePreview(): List<UsageRecords.Row> =
+        UsageRecords.from(transactionRepository.getAllTransactionsList())
+
+    fun setUsageSharing(enabled: Boolean) {
+        viewModelScope.launch {
+            val previous = preferences.usageSource.first()
+            preferences.setUsageSharing(enabled)
+            if (enabled) scheduler.sendNow() else previous?.let { usage.revoke(it) }
+        }
+    }
 
     fun onFolderSelected(uri: Uri) {
         viewModelScope.launch {

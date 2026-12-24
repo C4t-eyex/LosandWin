@@ -15,4 +15,13 @@
     <string name="txn_detail_menu_spent">Sí lo gasté</string>
     <string name="txn_spent_done">Gasto registrado desde la cuenta destino.</string>
     <string name="txn_spent_failed">No se pudo registrar: quizá ya estaba registrado.</string>
+    <string name="pc_export_connected">Conectado a la web</string>
+    <string name="pc_export_disconnect_title">¿Desconectar de la web?</string>
+    <string name="pc_export_disconnect_text">Este celular deja de enviar tus movimientos. Lo que la web ya tiene se queda allí.</string>
+    <string name="pc_export_disconnect">Desconectar</string>
+    <string name="pc_export_usage_title">Compartir datos de uso</string>
+    <string name="pc_export_usage_subtitle">Ayuda a mejorar categorías y agregar bancos</string>
+    <string name="pc_export_usage_consent">Solo tus compras: comercio, categoría, banco y cuántas veces. Sin montos, fechas, cuentas, SMS, envíos ni ingresos. El nombre de un comercio podría incluir el de una persona: revisa la lista. Si lo apagas se borra lo que enviaste. Tus datos se usan solo para mejorar la app (Ley 1581).</string>
+    <string name="pc_export_usage_preview">Lo que se enviará (%1$d registros)</string>
+    <string name="pc_export_usage_accept">Acepto</string>
 </resources>

@@ -48,6 +48,26 @@ class PcExportPreferences @Inject constructor(@ApplicationContext private val co
         }
     }
 
+    // Id al azar que solo existe mientras la persona comparte datos de uso: null = no comparte.
+    private val usageKey = stringPreferencesKey("usage_source")
+    val usageSource: Flow<String?> = context.pcExportSettings.data.map { it[usageKey] }
+
+    suspend fun setUsageSharing(enabled: Boolean) {
+        context.pcExportSettings.edit {
+            if (enabled) it[usageKey] = java.util.UUID.randomUUID().toString() else it.remove(usageKey)
+            it.remove(lastFingerprintKey)
+        }
+    }
+
+    /** Quita la conexión con la web, incluido el permiso de datos de uso. */
+    suspend fun disconnectWeb() {
+        context.pcExportSettings.edit {
+            it.remove(webUrlKey)
+            it.remove(webKeyKey)
+            it.remove(usageKey)
+        }
+    }
+
     suspend fun setDailyEnabled(enabled: Boolean) {
         context.pcExportSettings.edit { it[dailyKey] = enabled }
     }
