@@ -3,8 +3,8 @@
 <img src="docs/brand/losandwin-logo-512.png" alt="Logo de LosandWin" width="96" align="right">
 
 **LosandWin** es una variante personal de **[PennyWise](https://github.com/sarim2000/pennywiseai-tracker)**,
-el registro de gastos para Android que lee los SMS del banco dentro del celular, sin enviar
-tus datos a ningún servidor.
+el registro de gastos para Android que lee los SMS del banco dentro del celular. Tus datos solo
+salen de él si tú activas *Enviar al PC* o *Enviar a la web*.
 
 > **Esta app no es mía de origen.** Todo el trabajo de fondo (la lectura de SMS de más de
 > 170 bancos, la interfaz, la IA en el dispositivo, las copias de seguridad, los widgets)
@@ -53,6 +53,7 @@ agrego lo que faltaba para ese uso personal:
 | Pagos a tarjeta como gasto | En *Gastado este mes*, un pago a una tarjeta de crédito cuenta como gasto (la plata ya no se puede usar) y además baja la deuda de la tarjeta. Si activas que las compras con tarjeta cuenten como gasto, el pago no se suma para no contarlo doble. |
 | Logos de bancos | Nequi, Ualá, Nu y ARQ (DolarApp) muestran su logo, como Bancolombia. |
 | Enviar al PC (experimental) | Solo aparece con el *Modo desarrollador* activado. En *Ajustes → Gestión de datos → Enviar al PC*: guarda todos los movimientos en un JSON dentro de una carpeta que tú eliges (por ejemplo, Google Drive), una vez al día o con el botón *Enviar ahora*. El envío diario no reescribe el archivo si nada cambió y espera si la batería está baja. No incluye el texto de los SMS. |
+| Enviar a la web (experimental) | En la misma sección: manda el mismo JSON por HTTPS a tu propia instalación de LosandWin Web, con una clave que solo sirve para importar. La dirección puede fijarse o buscarse sola (el servidor la publica firmada en ntfy.sh). Si el envío diario falla se reintenta; *Enviar ahora* muestra el fallo. Para revisar un envío: `adb logcat -s LwEnvio` (sin clave ni movimientos). |
 | Abonar a la tarjeta | En *Cuentas*, toca la tarjeta y *Abonar*: escribes el monto y la cuenta de origen, y la deuda baja. Se guarda como transferencia, así que no se cuenta dos veces. |
 | Transferencia que sí fue gasto | En el detalle de una transferencia a una cuenta tuya, *Sí lo gasté* la anota además como gasto (por ejemplo, el parqueadero pagado con Nequi). |
 | Preguntas en el chat | Responde con tus datos cuánto gastaste o recibiste (hoy, ayer, este mes, por categoría o comercio), comparaciones entre meses, saldos, tarjetas, préstamos, metas, presupuestos y suscripciones. Las demás preguntas las responde el modelo del celular, que puede equivocarse. |
@@ -97,6 +98,8 @@ traducir al español los textos nuevos y correr `./init.sh` antes de unir.
 ## Privacidad
 
 - La app procesa los SMS **solo en el celular**, igual que PennyWise.
+- *Enviar al PC* y *Enviar a la web* están apagados hasta que los configures; envían tus
+  movimientos (sin el texto de los SMS) a la carpeta o al servidor que elijas.
 - Este repositorio no contiene datos financieros reales. Los ejemplos de SMS de las pruebas
   son sintéticos.
 
