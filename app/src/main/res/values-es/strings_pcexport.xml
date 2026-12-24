@@ -8,7 +8,7 @@
     <string name="pc_export_daily_subtitle">Hacia las 2 a. m., todos los movimientos a la carpeta</string>
     <string name="pc_export_now_title">Enviar ahora</string>
     <string name="pc_export_now_sending">Enviando…</string>
-    <string name="pc_export_now_failed">No se pudo enviar. Revisa la carpeta e inténtalo de nuevo</string>
+    <string name="pc_export_now_failed">No se pudo enviar. Revisa la carpeta o la web e inténtalo de nuevo</string>
     <string name="pc_export_now_last">Último envío: %1$s</string>
     <string name="pc_export_now_never">Aún no se ha enviado</string>
     <string name="pc_export_help">Función experimental, activada por el modo desarrollador. Para uso personal: llevar o investigar tus finanzas en el PC.\n1. Elige una carpeta de tu Google Drive.\n2. Toca Enviar ahora o activa el envío diario.\n3. En esa carpeta queda losandwin-movimientos.json con tus movimientos (sin el texto de los SMS).\n4. En el PC ábrelo con Excel: Datos, Obtener datos, Desde un archivo JSON.\nEl archivo no va cifrado: no compartas esa carpeta.</string>

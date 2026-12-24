@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import com.pennywiseai.tracker.backup.folder.FolderBackupWriter
 import com.pennywiseai.tracker.data.pcexport.PcExportFormatter
 import com.pennywiseai.tracker.data.pcexport.PcExportPreferences
 import com.pennywiseai.tracker.data.pcexport.PcPersonalizationSource
@@ -17,8 +16,8 @@ import java.io.File
 import java.time.LocalDateTime
 
 /**
- * LosandWin "Enviar al PC": escribe todos los movimientos en un JSON dentro de la
- * carpeta elegida (Google Drive). El archivo se reemplaza entero en cada envío; el
+ * LosandWin "Enviar al PC": arma un JSON con todos los movimientos y lo entrega a
+ * cada [PcExportDestination] configurado. El archivo se reemplaza entero en cada envío; el
  * script del PC quita los duplicados, así que reenviar nunca duplica nada.
  */
 @HiltWorker
@@ -26,20 +25,17 @@ class PcExportWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters,
     private val transactionRepository: TransactionRepository,
-    private val folderWriter: FolderBackupWriter,
+    private val destinations: Set<@JvmSuppressWildcards PcExportDestination>,
     private val preferences: PcExportPreferences,
     private val personalization: PcPersonalizationSource
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): Result {
-        val treeUri = preferences.treeUri.first()
-        if (treeUri.isNullOrBlank()) {
-            Log.w(TAG, "No hay carpeta elegida para Enviar al PC")
+        val targets = destinations.filter { it.isConfigured() }
+        exportLog("inicio: intento=$runAttemptCount destinos=${targets.map { it.javaClass.simpleName }}")
+        if (targets.isEmpty()) {
+            Log.w(TAG, "No hay a dónde enviar")
             return Result.failure()
-        }
-        if (!folderWriter.canWriteToFolder(treeUri, FILE_NAME)) {
-            Log.w(TAG, "No se puede escribir en la carpeta de Enviar al PC")
-            return Result.retry()
         }
 
         val transactions = transactionRepository.getAllTransactionsList()
@@ -54,29 +50,23 @@ class PcExportWorker @AssistedInject constructor(
 
         val json = PcExportFormatter.format(transactions, LocalDateTime.now(), extra)
         val file = File(applicationContext.cacheDir, FILE_NAME)
-        val result = try {
+        val outcomes = try {
             file.writeText(json)
-            folderWriter.writeBackup(treeUri, file, FILE_NAME, TEMP_FILE_NAME)
+            targets.map { it.send(file) }
         } finally {
             file.delete()
         }
 
-        return when (result) {
-            is FolderBackupWriter.Result.Success -> {
-                preferences.recordExport(System.currentTimeMillis(), fingerprint)
-                Result.success()
-            }
-            FolderBackupWriter.Result.NameUnconfirmed -> {
-                // Quedó escrito, pero quizá con otro nombre: sin huella, el próximo envío lo repite.
-                Log.w(TAG, "Enviar al PC: no se pudo confirmar el nombre del archivo")
-                preferences.recordExport(System.currentTimeMillis())
-                Result.success()
-            }
-            is FolderBackupWriter.Result.Failure -> {
-                Log.e(TAG, "Enviar al PC falló: ${result.message}")
-                Result.retry()
-            }
+        exportLog("fin: $outcomes")
+        // Cada destino se intenta aunque otro falle; el reintento repite el archivo entero.
+        // "Enviar ahora" no reintenta: la pantalla muestra el fallo en vez de quedar en "Enviando…".
+        if (PcExportDestination.Outcome.FAILED in outcomes) {
+            return if (forced) Result.failure() else Result.retry()
         }
+        // Sin nombre confirmado no se guarda la huella: el próximo envío lo repite.
+        val confirmed = PcExportDestination.Outcome.UNCONFIRMED !in outcomes
+        preferences.recordExport(System.currentTimeMillis(), fingerprint.takeIf { confirmed })
+        return Result.success()
     }
 
     companion object {

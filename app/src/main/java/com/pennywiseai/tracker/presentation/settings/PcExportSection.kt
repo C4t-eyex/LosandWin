@@ -4,17 +4,27 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,7 +49,12 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
         contract = ActivityResultContracts.OpenDocumentTree(),
         onResult = { uri -> uri?.let { viewModel.onFolderSelected(it) } }
     )
+    val webUrl by viewModel.webUrl.collectAsStateWithLifecycle(initialValue = null)
+    val webKey by viewModel.webKey.collectAsStateWithLifecycle(initialValue = null)
+    var editingWeb by remember { mutableStateOf(false) }
     val hasFolder = !treeUri.isNullOrBlank()
+    val hasWeb = !webKey.isNullOrBlank()
+    val hasDestination = hasFolder || hasWeb
     val context = LocalContext.current
 
     SectionHeaderV2(title = stringResource(R.string.pc_export_header))
@@ -51,6 +66,17 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
             onClick = { folderLauncher.launch(null) },
             position = ListItemPosition.Top
         )
+        SettingsNavItem(
+            icon = Icons.Default.Language,
+            title = stringResource(R.string.pc_export_web_title),
+            subtitle = when {
+                !hasWeb -> stringResource(R.string.pc_export_web_none)
+                webUrl.isNullOrBlank() -> stringResource(R.string.pc_export_web_auto)
+                else -> webUrl.orEmpty()
+            },
+            onClick = { editingWeb = true },
+            position = ListItemPosition.Middle
+        )
         SettingsSwitchRow(
             icon = Icons.Default.Schedule,
             title = stringResource(R.string.pc_export_daily_title),
@@ -58,7 +84,7 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
             checked = dailyEnabled,
             onCheckedChange = { viewModel.setDailyEnabled(it) },
             position = ListItemPosition.Middle,
-            enabled = hasFolder
+            enabled = hasDestination
         )
         SettingsNavItem(
             icon = Icons.Default.CloudUpload,
@@ -78,13 +104,67 @@ internal fun PcExportSection(viewModel: PcExportViewModel = hiltViewModel()) {
             },
             onClick = { viewModel.sendNow() },
             position = ListItemPosition.Bottom,
-            enabled = hasFolder
+            enabled = hasDestination
         )
     }
     Text(
         text = stringResource(R.string.pc_export_help),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    if (editingWeb) {
+        WebDestinationDialog(
+            initialUrl = webUrl.orEmpty(),
+            initialKey = webKey.orEmpty(),
+            onDismiss = { editingWeb = false },
+            onSave = { url, key ->
+                viewModel.setWeb(url, key)
+                editingWeb = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun WebDestinationDialog(
+    initialUrl: String,
+    initialKey: String,
+    onDismiss: () -> Unit,
+    onSave: (String, String) -> Unit
+) {
+    var url by remember { mutableStateOf(initialUrl) }
+    var key by remember { mutableStateOf(initialKey) }
+    val valid = url.isBlank() || url.trim().startsWith("https://")
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.pc_export_web_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    label = { Text(stringResource(R.string.pc_export_web_url)) },
+                    isError = !valid,
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = key,
+                    onValueChange = { key = it },
+                    label = { Text(stringResource(R.string.pc_export_web_key)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = valid, onClick = { onSave(url, key) }) {
+                Text(stringResource(R.string.pc_export_web_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.pc_export_web_cancel)) }
+        }
     )
 }
 

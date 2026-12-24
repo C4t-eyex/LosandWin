@@ -295,4 +295,11 @@
     <string name="budget_edit_use_average">Usar tu media: %1$s</string>
     <string name="average_alert_title">Gastaste más de lo usual</string>
     <string name="average_alert_recap_title">El mes pasado te pasaste en</string>
+    <string name="pc_export_web_title">Enviar a la web</string>
+    <string name="pc_export_web_none">Sin configurar</string>
+    <string name="pc_export_web_url">Dirección (vacía = automática)</string>
+    <string name="pc_export_web_key">Clave</string>
+    <string name="pc_export_web_save">Guardar</string>
+    <string name="pc_export_web_cancel">Cancelar</string>
+    <string name="pc_export_web_auto">Dirección automática</string>
 </resources>

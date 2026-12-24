@@ -238,4 +238,11 @@
     <string name="budget_edit_use_average">Use your average: %1$s</string>
     <string name="average_alert_title">Above your usual spending</string>
     <string name="average_alert_recap_title">Last month went over your usual</string>
+    <string name="pc_export_web_title">Send to the web</string>
+    <string name="pc_export_web_none">Not set up</string>
+    <string name="pc_export_web_url">Address (empty = automatic)</string>
+    <string name="pc_export_web_key">Key</string>
+    <string name="pc_export_web_save">Save</string>
+    <string name="pc_export_web_cancel">Cancel</string>
+    <string name="pc_export_web_auto">Automatic address</string>
 </resources>

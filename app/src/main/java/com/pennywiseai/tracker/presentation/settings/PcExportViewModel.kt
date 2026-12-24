@@ -25,6 +25,8 @@ class PcExportViewModel @Inject constructor(
 ) : ViewModel() {
 
     val treeUri: Flow<String?> = preferences.treeUri
+    val webUrl: Flow<String?> = preferences.webUrl
+    val webKey: Flow<String?> = preferences.webKey
     val dailyEnabled: Flow<Boolean> = preferences.dailyEnabled
     val lastExportAt: Flow<Long?> = preferences.lastExportAt
     val sendNowState: Flow<WorkInfo.State?> = scheduler.sendNowState()
@@ -41,6 +43,13 @@ class PcExportViewModel @Inject constructor(
             } catch (e: SecurityException) {
                 Log.e(TAG, "La carpeta no dio permiso persistente", e)
             }
+        }
+    }
+
+    fun setWeb(url: String, key: String) {
+        viewModelScope.launch {
+            preferences.setWeb(url, key)
+            if (preferences.dailyEnabled.first()) scheduler.scheduleDaily()
         }
     }
 

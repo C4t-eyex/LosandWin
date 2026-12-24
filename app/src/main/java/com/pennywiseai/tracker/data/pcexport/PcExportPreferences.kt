@@ -27,8 +27,25 @@ class PcExportPreferences @Inject constructor(@ApplicationContext private val co
     val dailyEnabled: Flow<Boolean> = context.pcExportSettings.data.map { it[dailyKey] ?: false }
     val lastExportAt: Flow<Long?> = context.pcExportSettings.data.map { it[lastExportKey] }
 
+    private val webUrlKey = stringPreferencesKey("web_url")
+    private val webKeyKey = stringPreferencesKey("web_key")
+    val webUrl: Flow<String?> = context.pcExportSettings.data.map { it[webUrlKey] }
+    val webKey: Flow<String?> = context.pcExportSettings.data.map { it[webKeyKey] }
+
+    // Cambiar un destino borra la huella, para que el próximo envío diario lo llene.
     suspend fun setTreeUri(uri: String) {
-        context.pcExportSettings.edit { it[treeUriKey] = uri }
+        context.pcExportSettings.edit {
+            it[treeUriKey] = uri
+            it.remove(lastFingerprintKey)
+        }
+    }
+
+    suspend fun setWeb(url: String, key: String) {
+        context.pcExportSettings.edit {
+            it[webUrlKey] = url.trim()
+            it[webKeyKey] = key.trim()
+            it.remove(lastFingerprintKey)
+        }
     }
 
     suspend fun setDailyEnabled(enabled: Boolean) {
