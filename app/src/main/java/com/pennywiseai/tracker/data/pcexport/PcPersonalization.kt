@@ -35,6 +35,9 @@ data class PcPersonalization(
     /** Clave del logo -> PNG en base64. */
     val logos: Map<String, String> = emptyMap(),
     val appearance: PcAppearance? = null,
+    val userName: String? = null,
+    /** Foto de perfil, PNG 128 px en base64. */
+    val photo: String? = null,
 )
 
 /** El trazo del ícono como atributo "d" de SVG. */

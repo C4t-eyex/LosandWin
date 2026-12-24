@@ -26,6 +26,8 @@ object PcExportFormatter {
         val brands: Map<String, String> = emptyMap(),
         val logos: Map<String, String> = emptyMap(),
         val appearance: PcAppearance? = null,
+        val userName: String? = null,
+        val photo: String? = null,
     )
 
     @Serializable
@@ -68,6 +70,8 @@ object PcExportFormatter {
                 brands = extra.brands,
                 logos = extra.logos,
                 appearance = extra.appearance,
+                userName = extra.userName,
+                photo = extra.photo,
             ),
         )
 

@@ -2,6 +2,7 @@ package com.pennywiseai.tracker.ui.pcexport
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.os.Build
 import android.util.Base64
@@ -10,11 +11,14 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.scale
+import androidx.core.net.toUri
 import com.pennywiseai.tracker.data.pcexport.PcAppearance
 import com.pennywiseai.tracker.data.pcexport.PcCategory
 import com.pennywiseai.tracker.data.pcexport.PcPersonalization
 import com.pennywiseai.tracker.data.pcexport.PcPersonalizationSource
 import com.pennywiseai.tracker.data.pcexport.toSvgPath
+import com.pennywiseai.tracker.data.preferences.DEFAULT_USER_NAME
 import com.pennywiseai.tracker.data.preferences.ThemeStyle
 import com.pennywiseai.tracker.data.preferences.UserPreferencesRepository
 import com.pennywiseai.tracker.data.repository.CategoryRepository
@@ -36,11 +40,23 @@ class PcPersonalizationReader @Inject constructor(
     private val categoryRepository: CategoryRepository,
     private val userPreferences: UserPreferencesRepository,
 ) : PcPersonalizationSource {
+    /** La foto puede ser un avatar de la app o una imagen del teléfono; si no se puede leer, se omite. */
+    private fun photo(uri: String): String? = runCatching {
+        val source = context.contentResolver.openInputStream(uri.toUri())?.use(BitmapFactory::decodeStream)
+            ?: return null
+        val bytes = ByteArrayOutputStream()
+        source.scale(PHOTO_SIZE, PHOTO_SIZE).compress(Bitmap.CompressFormat.PNG, 100, bytes)
+        Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
+    }.getOrNull()
+
     override suspend fun read(merchants: Collection<String>): PcPersonalization {
         val brands = merchants.distinct()
             .mapNotNull { name -> BrandIcons.brandKey(name)?.let { name to it } }
             .toMap()
+        val prefs = userPreferences.userPreferences.first()
         return PcPersonalization(
+            userName = prefs.userName.takeIf { it.isNotBlank() && it != DEFAULT_USER_NAME },
+            photo = prefs.profileImageUri?.let(::photo),
             categories = categoryRepository.getAllCategories().first().map { category ->
                 val icon = CategoryIconLibrary.vectorFor(category.icon)
                     ?: CategoryMapping.builtinIcon(category.name)
@@ -93,6 +109,7 @@ class PcPersonalizationReader @Inject constructor(
 
     private companion object {
         const val LOGO_SIZE = 64
+        const val PHOTO_SIZE = 128
     }
 }
 
