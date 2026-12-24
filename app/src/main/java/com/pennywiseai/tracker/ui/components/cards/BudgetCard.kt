@@ -127,29 +127,36 @@ internal fun BudgetStatusContent(
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+            // El monto largo baja completo a otra línea en vez de cortarse o aplastar el estado.
             FlowRow(
                 modifier = Modifier.weight(1f),
                 itemVerticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs)
             ) {
-                Text(budget.name, style = MaterialTheme.typography.titleMedium)
-                if (spending.hasLimit && !AmountPrivacy.hidden) {
-                    BudgetStatusChip(
-                        text = stringResource(
-                            when {
-                                !tracksSpending && spending.remaining.signum() <= 0 -> R.string.goals_reached
-                                isOver && isLimit -> R.string.plan_budget_status_over
-                                isOver && tracksSpending -> R.string.plan_budget_over_estimate
-                                tracksSpending && spending.percentageUsed >= 70f -> R.string.plan_budget_status_close
-                                else -> R.string.plan_budget_status_on_track
-                            }
-                        ),
-                        color = statusColor
-                    )
+                FlowRow(
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs)
+                ) {
+                    Text(budget.name, style = MaterialTheme.typography.titleMedium)
+                    if (spending.hasLimit && !AmountPrivacy.hidden) {
+                        BudgetStatusChip(
+                            text = stringResource(
+                                when {
+                                    !tracksSpending && spending.remaining.signum() <= 0 -> R.string.goals_reached
+                                    isOver && isLimit -> R.string.plan_budget_status_over
+                                    isOver && tracksSpending -> R.string.plan_budget_over_estimate
+                                    tracksSpending && spending.percentageUsed >= 70f -> R.string.plan_budget_status_close
+                                    else -> R.string.plan_budget_status_on_track
+                                }
+                            ),
+                            color = statusColor
+                        )
+                    }
                 }
+                if (compact) Text(amountText, style = PennyWiseText.amountRow, color = amountColor)
             }
-            if (compact) Text(amountText, style = PennyWiseText.amountRow, color = amountColor, maxLines = 1)
             headingAction()
         }
         spending.scopeName?.let {
